@@ -1,0 +1,15 @@
+{
+  "baseline_failed": [
+    "tests/integration/test_asset_concurrency.py::test_different_method_and_identity_are_not_merged",
+    "tests/integration/test_asset_concurrency.py::test_failed_registration_does_not_roll_back_committed_observation",
+    "tests/integration/test_asset_concurrency.py::test_parallel_registration_of_same_entry_commits_once",
+    "tests/unit/test_state_upgrade_guard.py::test_business_schema_version_rejects_older_and_future_revisions"
+  ],
+  "final_failed": [
+    "tests/integration/test_asset_concurrency.py::test_different_method_and_identity_are_not_merged",
+    "tests/integration/test_asset_concurrency.py::test_failed_registration_does_not_roll_back_committed_observation",
+    "tests/integration/test_asset_concurrency.py::test_parallel_registration_of_same_entry_commits_once",
+    "tests/unit/test_state_upgrade_guard.py::test_business_schema_version_rejects_older_and_future_revisions"
+  ],
+  "new_failed_test_ids": []
+}

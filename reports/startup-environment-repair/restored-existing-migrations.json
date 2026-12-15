@@ -1,0 +1,59 @@
+{
+  "source_archive": "backups\\rollback-pre-contract-20261021T082139Z\\workspace-before.zip",
+  "restored": [
+    {
+      "path": "migrations\\versions\\a132c5e9d013_coverage_evaluation_rules.py",
+      "source_archive_entry": "migrations/versions/a132c5e9d013_coverage_evaluation_rules.py",
+      "sha256": "7b3f8b0b8625feeff6742ccd3d62f57c4d22ffca06bbe6a9695c363a88bc4c90",
+      "matches_original_bytecode": true
+    },
+    {
+      "path": "migrations\\versions\\a1c2e3f4b5d6_p9_coverage_profiles.py",
+      "source_archive_entry": "migrations/versions/a1c2e3f4b5d6_p9_coverage_profiles.py",
+      "sha256": "db9aab5fd8a147a6ef88cbf740f499dc00c64fbe97ce91130bcf6307fb1f4f87",
+      "matches_original_bytecode": true
+    },
+    {
+      "path": "migrations\\versions\\b2d4e5f6a7c8_p10_profile_hash.py",
+      "source_archive_entry": "migrations/versions/b2d4e5f6a7c8_p10_profile_hash.py",
+      "sha256": "fb234c3d6355bd112ba64409052db609c9a9087d8d367505cea902e6ca24e371",
+      "matches_original_bytecode": true
+    },
+    {
+      "path": "migrations\\versions\\b4e6f8a1c203_p0_evidence_provenance.py",
+      "source_archive_entry": "migrations/versions/b4e6f8a1c203_p0_evidence_provenance.py",
+      "sha256": "d6a6dd44a3281a8d68ea59d5af74c1d57d7dcfeac7338bd15ef1bdced884d204",
+      "matches_original_bytecode": true
+    },
+    {
+      "path": "migrations\\versions\\c2f4a7d9e110_p0_checkpoint_fencing.py",
+      "source_archive_entry": "migrations/versions/c2f4a7d9e110_p0_checkpoint_fencing.py",
+      "sha256": "ba1ce68238d56e1cd4ab8e4443649ae143067a03d7127f0c43393ce6931de2e0",
+      "matches_original_bytecode": true
+    },
+    {
+      "path": "migrations\\versions\\c416a8d2e016_service_member_versions.py",
+      "source_archive_entry": "migrations/versions/c416a8d2e016_service_member_versions.py",
+      "sha256": "782653969c279d7ab6d0eb4b59a915f2ee512f79a5cd700e29de7b629ef5380c",
+      "matches_original_bytecode": true
+    },
+    {
+      "path": "migrations\\versions\\d3a5b8e1f220_p1_plan_contracts.py",
+      "source_archive_entry": "migrations/versions/d3a5b8e1f220_p1_plan_contracts.py",
+      "sha256": "da61e4a75f1fa35ddb0571eb7e154cb06362faeceb94dcf64e556efeebcc1d4a",
+      "matches_original_bytecode": true
+    },
+    {
+      "path": "migrations\\versions\\e4b6c9d2a331_p1_coverage_v2.py",
+      "source_archive_entry": "migrations/versions/e4b6c9d2a331_p1_coverage_v2.py",
+      "sha256": "6a6099e422901705312f733a99bf18afa56c29d2e4f60b692ddc32cf7fc03e23",
+      "matches_original_bytecode": true
+    },
+    {
+      "path": "migrations\\versions\\f5c7d0e3b442_p1_asset_writer_switch.py",
+      "source_archive_entry": "migrations/versions/f5c7d0e3b442_p1_asset_writer_switch.py",
+      "sha256": "167c03c194ed32e9c042e0182ecd479d020b5e3a11f264134c5075e8c3288d8e",
+      "matches_original_bytecode": true
+    }
+  ]
+}

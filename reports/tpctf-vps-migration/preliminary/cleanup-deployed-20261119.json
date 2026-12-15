@@ -1,0 +1,12 @@
+{
+  "hashes": {
+    "src/agent_workbench/models/invocation.py": "83fd6843557ba2c7e33604a4ffeb129a99e7750119d53d7f9cc9bdc055411b49",
+    "src/agent_workbench/execution/ctfy_mcp.py": "a8d15724d69648803689110e5bca42588d6629b7fc18259d699c30b67e744db1",
+    "src/agent_workbench/tools/ctfy.py": "bbf08cfb618dcc5c6540725f76916414b7d51ec5116865a52ab5dc29b4d6d0ae",
+    "src/agent_workbench/tools/ctfy_cleanup.py": "06a43113f296d82a8d0c5c3f8c63a629fa2c93973f77c8222795a1b733780c8f",
+    "src/agent_workbench/runtime/runner.py": "c1134244cdfc314043fcb9365192d950a080a32cebe8eb5df9f71ad8b671503f",
+    "docs/decisions/0028-ctfy-solved-instance-cleanup.md": "fadef8ee7df3ef923505f86f5f57cef0a22910862d3cdc9f6a28d03ae56463b0"
+  },
+  "health": true,
+  "mismatches": []
+}

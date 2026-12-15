@@ -1,0 +1,11 @@
+{
+  "src/agent_workbench/domain/work_item_channel.py": "3bf84f395bb207936dd4df4a2e22fe159970b26238b8f940ca88bd07e65cc513",
+  "src/agent_workbench/domain/work_items.py": "f0ba5c5530780d38572110a39c81484ace6a08b86896d861438eac1f5e9bc720",
+  "src/agent_workbench/domain/work_item_inline.py": "55f0b0578c7ee0425268e43efa99a416e13dfa1f5c947b15074797730792ae9a",
+  "src/agent_workbench/domain/worker_tools.py": "6d2c889d36b18d6ecbd655047b7aeae5b54dc55f23f167b45482eef5fc1ed391",
+  "src/agent_workbench/domain/agent_delegations.py": "bf54e2cfb5757064192d5e4fed9576e97784169fe92baf861bd52f94ead99705",
+  "src/agent_workbench/runtime/work_items.py": "e105902dea3e3748a24bc8e8eb955d994fdb27b39678fde718c7220af430e0c3",
+  "worker/src/work-items.ts": "d59651f94617b948666f4fbab93412cba7624d4b7522e01e9f219ec238d74d99",
+  "tests/integration/test_inline_creation.py": "c056c49982a2782d2d096303cb97599500dfe18132683cc36e2b653e31801054",
+  "worker/test/work-items.test.ts": "84443227ca999ede2c03411d99500d060d36cff0b4f9dcb8b1cf96b7049a7446"
+}

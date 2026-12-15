@@ -1,0 +1,20 @@
+{
+  "src/agent_workbench/contracts/finding_pipeline.py": "2fc0386c4d6402bdd00bf4ea168b2c7f8361dd0c7235549db199de67173632c7",
+  "src/agent_workbench/contracts/weaknesses.py": "76280447121338c96db8beabfe4667cc533134b2067723ac94d8b61156eefc78",
+  "src/agent_workbench/contracts/delegation.py": "bfde7ad6b6a2980552509503a5ada30f472bf63bc289732c0c75f08697914989",
+  "src/agent_workbench/domain/finding_pipeline.py": "e82ca22953fc175be632219d7e7096daa0343bac8a6d33103bf3a5e4139eb28c",
+  "src/agent_workbench/domain/reports.py": "34cb689211d2d4ea5959c1ba40b9742ac81d2681c0a7eaee41931e1c28c876d3",
+  "src/agent_workbench/tools/findings.py": "881d707771baffabde25fd3286a074462bd651eddb86b932b5f67c11c1f7e74a",
+  "src/agent_workbench/tools/registry.py": "01067b7089ace869d22f420db273edcfa385bffcaa640640d429a8c1fe614cbd",
+  "src/agent_workbench/agent/prompts/system.py": "5457b1ba26bdc27f756a00bed19f4db0a2f14970fd61c2831271f067da12e3a4",
+  "src/agent_workbench/api/routes.py": "378afe35f7bbc74571a3fc6f2a7c6117e170742c713c1444dcf3badf68176582",
+  "src/agent_workbench/api/delegations.py": "3e81241ddf6d011e28b06938938e85c99778646ab225d9fe92be37b124605fc2",
+  "web/src/console/FindingContent.tsx": "07919d1c2a3a8738a2b82702542a9d694b368e5ccea37c573d30d31ee0b36a99",
+  "web/src/console/FindingContent.test.tsx": "2461238b8704acf3189b20331583b1805f1f768019e1df7c0669f1e49def0126",
+  "web/src/console/Dialogs.tsx": "2fd060a91c0e68ddce584a07a765517c4393690a159c5ffb53cfc5d1924048ea",
+  "web/src/pages/TaskResults.tsx": "6bf8965d0276a5b55952befe208714f298924283ac2755ba87f7720a47aaac62",
+  "web/src/api/client.ts": "0f53e2a3ec3a021027a281772b661cf1ce91c37013ed7bd5c39cfdcaa82e3ae7",
+  "web/src/api/generated/schema.d.ts": "4cf73e523a509d5cbae601d7b622ecbea4713e7e83228e589ac6ba1de26a41b4",
+  "tests/integration/test_src_finding_pipeline.py": "e4e55daa51191adf9bf4c2aedbbd9b091c6847188adeefd45ad38e0df82d514f",
+  "tests/unit/test_src_finding_contracts.py": "27b7f07df03d10fcb4966557bfbba0638e113ca39a230905e5f2afc479e95e23"
+}

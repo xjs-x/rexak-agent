@@ -1,0 +1,40 @@
+{
+  "run_statuses": {
+    "failed": 4,
+    "completed": 46,
+    "cancelled": 1,
+    "paused": 2
+  },
+  "sessions": [
+    51,
+    "fa10636941d0c78115cbaa55c4ef9c1a"
+  ],
+  "runs": [
+    53,
+    "32f49acece2d413458e217278abc32e8"
+  ],
+  "commands": [
+    12,
+    "47c68a6dad7122485f1d05f3c4b5d1e0"
+  ],
+  "artifacts": [
+    994,
+    "8be0f1459ef70dd4dbd9b1edc163f47d"
+  ],
+  "tool_operations": [
+    277,
+    "e9616836078522690684203386b7b6c6"
+  ],
+  "agent_checkpoint.checkpoints": [
+    5761,
+    "56c667d32024db814bb0b8014fba6a63"
+  ],
+  "agent_checkpoint.checkpoint_blobs": [
+    5215,
+    "ed45fcee1e1c59c7b3ee604f4535b977"
+  ],
+  "agent_checkpoint.checkpoint_writes": [
+    11257,
+    "03f5813f8b6ebd0d1cabfb437e85fe4c"
+  ]
+}

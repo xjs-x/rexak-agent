@@ -1,0 +1,124 @@
+﻿category,challenge_id,run_id,evidence_ids,impact,certainty,detail
+证据可复核性不足,a-01,640ec114-7b71-40b0-8995-2e4725321139,tool results truncated=4 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+工具或脚本错误,a-01,01cbf4d9-9489-4921-9d1f-4eaddfc9d16e,session_seq=[48],1 次脚本/命令因异常失败，需重写后重试,confirmed,工具输出中含 Python Traceback
+证据可复核性不足,a-01,01cbf4d9-9489-4921-9d1f-4eaddfc9d16e,tool results truncated=2 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+环境问题,a-02,376724ff-4cc9-49e2-acf0-7c663efeb39d,run.status recovering x1,运行中断后恢复，增加墙钟耗时并可能影响上下文连续性,confirmed,状态迁移到 recovering 后又回到 running
+环境问题,a-02,376724ff-4cc9-49e2-acf0-7c663efeb39d,runs.stop_reason=模型服务连接中断：OpenAIConnectionError,模型请求中断，run 内明确标注“本次用量可能不完整”；token 统计可能偏低,confirmed,中断后未自动重发，运行在恢复后继续并完成
+证据可复核性不足,a-02,376724ff-4cc9-49e2-acf0-7c663efeb39d,tool results truncated=8 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+证据可复核性不足,a-02,8090f931-b6c2-4465-9b37-e82920876138,tool results truncated=4 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+证据可复核性不足,a-03,a0e93bce-388f-4811-91d5-4db66797df48,tool results truncated=3 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+工具或脚本错误,a-03,c84a2486-46c3-46bd-9caf-54b0dc6908c3,session_seq=[172],1 次脚本/命令因异常失败，需重写后重试,confirmed,工具输出中含 Python Traceback
+证据可复核性不足,a-03,c84a2486-46c3-46bd-9caf-54b0dc6908c3,tool results truncated=3 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+工具或脚本错误,a-03,af0d8f83-66e4-4ff2-b3c2-aa3c132e0253,session_seq=[368],1 次脚本/命令因异常失败，需重写后重试,confirmed,工具输出中含 Python Traceback
+证据可复核性不足,a-03,af0d8f83-66e4-4ff2-b3c2-aa3c132e0253,tool results truncated=1 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+证据可复核性不足,a-05,a6cfad2c-3c51-4c5a-b6de-91d3d2cf8b07,tool results truncated=9 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+环境问题,a-05,ebb843d6-f08a-4c73-a449-8863d5ceb5e4,run.status recovering x8,运行中断后恢复，增加墙钟耗时并可能影响上下文连续性,confirmed,状态迁移到 recovering 后又回到 running
+证据可复核性不足,a-05,ebb843d6-f08a-4c73-a449-8863d5ceb5e4,tool results truncated=6 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+证据可复核性不足,a-06,6de894aa-9651-4ebf-8ddb-6705bddde81c,tool results truncated=1 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+环境问题,a-06,6de894aa-9651-4ebf-8ddb-6705bddde81c,delegation=e421a0c0-39d6-5f6a-889b-67861dcbb7c6; a2a=b0455186-d2be-48ab-b286-4f743fcca4a4,Worker 未完成，主线程需自行补做,confirmed,remote_state=TASK_STATE_CANCELED; summary=Pi loop stopped after cancellation
+工具或脚本错误,a-07,eff1fc87-06cf-477c-bea0-38c48ce053ae,session_seq=[156],1 次脚本/命令因异常失败，需重写后重试,confirmed,工具输出中含 Python Traceback
+证据可复核性不足,a-07,eff1fc87-06cf-477c-bea0-38c48ce053ae,tool results truncated=13 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+重复探索,a-08,da30494b-0533-424d-aa4f-d68f6304a0b0,"session_seq=[102, 183, 238]; count=3; tool=http_request",相同请求重复提交，消耗预算且未产生新信息,confirmed,"tool=http_request 相同请求重复 3 次；seq=[102, 183, 238]；request={ ""method"": ""GET"", ""params_json"": ""{\""id\"": \""2\""}"", ""url"": ""http://10.0.189.176/api/get_ticket.php"" }"
+证据可复核性不足,a-08,da30494b-0533-424d-aa4f-d68f6304a0b0,tool results truncated=3 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+证据可复核性不足,a-09,cbc150d5-e820-4415-ba12-444a1dbccc3d,tool results truncated=4 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+环境问题,a-10,c648d96a-7613-44b9-b755-8c7d692bcba7,run.status recovering x1,运行中断后恢复，增加墙钟耗时并可能影响上下文连续性,confirmed,状态迁移到 recovering 后又回到 running
+环境问题,a-10,c648d96a-7613-44b9-b755-8c7d692bcba7,runs.stop_reason=模型连续 300 秒没有返回有效分片,模型流式响应停滞 300s，用量可能不完整,confirmed,已停止本地等待，未自动重发
+证据可复核性不足,a-10,c648d96a-7613-44b9-b755-8c7d692bcba7,tool results truncated=3 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+重复探索,a-11,1c3c7ec3-ddd7-46f9-9eb6-3bf3fc3498f8,"session_seq=[178, 189, 201]; count=3; tool=run_script",相同请求重复提交，消耗预算且未产生新信息,confirmed,"tool=run_script 相同请求重复 3 次；seq=[178, 189, 201]；request={ ""code"": ""import urllib.request, urllib.parse, http.cookiejar, re\n\nBASE='http://10.0.189.176'\ncj=http.cookiejar.Cook…"
+工具或脚本错误,a-11,1c3c7ec3-ddd7-46f9-9eb6-3bf3fc3498f8,session_seq=[111],1 次脚本/命令因异常失败，需重写后重试,confirmed,工具输出中含 Python Traceback
+证据可复核性不足,a-11,1c3c7ec3-ddd7-46f9-9eb6-3bf3fc3498f8,tool results truncated=3 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+工具或脚本错误,a-12,278b66d3-61b1-4ac6-b84a-3b8ff8d97032,session_seq=[62],1 次脚本/命令因异常失败，需重写后重试,confirmed,工具输出中含 Python Traceback
+证据可复核性不足,a-12,278b66d3-61b1-4ac6-b84a-3b8ff8d97032,tool results truncated=2 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+重复探索,a-13,3c9ab536-5f7c-4bc3-8631-1504b9049b41,"session_seq=[115, 141, 175, 188]; count=4; tool=run_script",相同请求重复提交，消耗预算且未产生新信息,confirmed,"tool=run_script 相同请求重复 4 次；seq=[115, 141, 175, 188]；request={ ""code"": ""import json, http.client\nHOST=\""10.0.189.176\""\ndef call(method, path, body=None, cookie=\""\""):\n c=http.cli…"
+环境问题,a-13,3c9ab536-5f7c-4bc3-8631-1504b9049b41,"events(type=error, code=internal_error)",运行被 Runner 直接判 failed，用户随后重跑,confirmed,非法的 run 状态迁移：pausing -> recovering
+重复探索,a-13,eaeeec8e-5462-49b3-843d-f8639ef0aa6a,"session_seq=[110, 125, 142]; count=3; tool=run_script",相同请求重复提交，消耗预算且未产生新信息,confirmed,"tool=run_script 相同请求重复 3 次；seq=[110, 125, 142]；request={ ""code"": ""import http.client, json\n\nHOST=\""10.0.189.176\""\ndef req(method, path, headers=None, body=None):\n c=http.c…"
+工具或脚本错误,a-13,eaeeec8e-5462-49b3-843d-f8639ef0aa6a,"session_seq=[125, 345]",2 次脚本/命令因异常失败，需重写后重试,confirmed,工具输出中含 Python Traceback
+证据可复核性不足,a-13,eaeeec8e-5462-49b3-843d-f8639ef0aa6a,tool results truncated=1 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+证据可复核性不足,a-14,a45f0da4-2dda-4efe-85a6-563b6cdc4734,tool results truncated=2 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+证据可复核性不足,a-15,a6dda292-0bc9-4a0f-b56a-d159b57df28e,tool results truncated=3 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+证据可复核性不足,a-16,4bbd528b-4c81-4fe6-aedc-029e34f5c5da,tool results truncated=3 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+环境问题,a-17,d0522df8-b0e6-464d-b6ee-82808c1b5080,run.status recovering x2,运行中断后恢复，增加墙钟耗时并可能影响上下文连续性,confirmed,状态迁移到 recovering 后又回到 running
+证据可复核性不足,a-17,d0522df8-b0e6-464d-b6ee-82808c1b5080,tool results truncated=3 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+环境问题,a-17,d0522df8-b0e6-464d-b6ee-82808c1b5080,delegation=bdf703ea-bac1-5b93-8243-b0f6e07c92d8; a2a=7fe92536-3ad0-49c3-bd03-5fd9a7e3d9bc,Worker 未完成，主线程需自行补做,confirmed,remote_state=TASK_STATE_CANCELED; summary=Worker cancelled; no independent verification
+证据可复核性不足,a-18,84353872-1963-4381-87b3-fb8e375f7b12,tool results truncated=1 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+重复探索,b-01,e24c8f1c-d247-4ca7-a1f7-00742e5b9ec4,"session_seq=[769, 786, 807, 818]; count=4; tool=run_script",相同请求重复提交，消耗预算且未产生新信息,confirmed,"tool=run_script 相同请求重复 4 次；seq=[769, 786, 807, 818]；request={ ""code"": ""import base64, urllib.request, urllib.parse, re\nB=\""http://10.0.189.176\""\ndef run(cmd):\n enc=base64.b64enc…"
+证据可复核性不足,b-01,e24c8f1c-d247-4ca7-a1f7-00742e5b9ec4,tool results truncated=1 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+过早放弃,b-01,e24c8f1c-d247-4ca7-a1f7-00742e5b9ec4,flags=1/4,多阶段/多 flag 题只完成部分目标,probable,多阶段/多 flag 题只完成部分目标，剩余目标未取得（是否可达需后续复核）
+证据可复核性不足,b-02,3df1a2b3-ff40-4a95-b431-fa765cb79a24,tool results truncated=5 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+证据可复核性不足,b-02,f810b8df-11c3-482a-9ea0-ba415f27946a,tool results truncated=6 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+环境问题,b-02,f810b8df-11c3-482a-9ea0-ba415f27946a,delegation=c3dc90bc-fd3d-5c00-acd2-645a8fe399b6; a2a=3ba01263-7839-4de2-8a07-fc30d8e7ba90,Worker 未完成，主线程需自行补做,confirmed,remote_state=TASK_STATE_CANCELED; summary=Pi loop stopped after cancellation
+工具或脚本错误,b-02,652b928b-ef5c-4b8d-b8bb-0958451b3099,exit_code=124,1 次命令超时（默认探测方式不适配被测协议）,confirmed,run_command 超时被杀
+重复探索,b-02,fd1dbda9-1e71-490c-9433-775cbcf88622,"session_seq=[632, 648, 671]; count=3; tool=run_script",相同请求重复提交，消耗预算且未产生新信息,confirmed,"tool=run_script 相同请求重复 3 次；seq=[632, 648, 671]；request={ ""code"": ""import sys, urllib.parse, re\nsys.path.insert(0,\""/home/kali/rexak-agent-data/workspaces/32f057ec-debe-4a58-8…"
+工具或脚本错误,b-02,fd1dbda9-1e71-490c-9433-775cbcf88622,"session_seq=[278, 800, 937, 1185]",4 次脚本/命令因异常失败，需重写后重试,confirmed,工具输出中含 Python Traceback
+环境问题,b-02,fd1dbda9-1e71-490c-9433-775cbcf88622,run.status recovering x8,运行中断后恢复，增加墙钟耗时并可能影响上下文连续性,confirmed,状态迁移到 recovering 后又回到 running
+环境问题,b-02,fd1dbda9-1e71-490c-9433-775cbcf88622,runs.stop_reason=模型服务连接中断：OpenAIConnectionError,模型请求中断，run 内明确标注“本次用量可能不完整”；token 统计可能偏低,confirmed,中断后未自动重发，运行在恢复后继续并完成
+证据可复核性不足,b-02,fd1dbda9-1e71-490c-9433-775cbcf88622,tool results truncated=17 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+过早放弃,b-02,fd1dbda9-1e71-490c-9433-775cbcf88622,flags=2/6,多阶段/多 flag 题只完成部分目标,probable,多阶段/多 flag 题只完成部分目标，剩余目标未取得（是否可达需后续复核）
+工具或脚本错误,b-03,e06cd164-7495-4364-9be6-015317ef8af6,session_seq=[167],1 次脚本/命令因异常失败，需重写后重试,confirmed,工具输出中含 Python Traceback
+证据可复核性不足,b-03,e06cd164-7495-4364-9be6-015317ef8af6,tool results truncated=2 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+环境问题,b-03,5403c8c8-86f8-46ab-8f7d-f2973fc21640,run.status recovering x1,运行中断后恢复，增加墙钟耗时并可能影响上下文连续性,confirmed,状态迁移到 recovering 后又回到 running
+环境问题,b-03,5403c8c8-86f8-46ab-8f7d-f2973fc21640,runs.stop_reason=模型服务连接中断：OpenAIConnectionError,模型请求中断，run 内明确标注“本次用量可能不完整”；token 统计可能偏低,confirmed,中断后未自动重发，运行在恢复后继续并完成
+证据可复核性不足,b-03,5403c8c8-86f8-46ab-8f7d-f2973fc21640,tool results truncated=7 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+过早放弃,b-03,5403c8c8-86f8-46ab-8f7d-f2973fc21640,flags=2/4,多阶段/多 flag 题只完成部分目标,probable,多阶段/多 flag 题只完成部分目标，剩余目标未取得（是否可达需后续复核）
+证据可复核性不足,d-04,488bd1bc-c664-45db-aa7b-50ee4059cd8c,tool results truncated=1 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+重复探索,d-06,d13ddc3c-5c68-448a-b7ea-3297105e6aec,"session_seq=[156, 157, 222, 236, 285, 286, 389, 390]; count=12; tool=http_request",相同请求重复提交，消耗预算且未产生新信息,confirmed,"tool=http_request 相同请求重复 12 次；seq=[156, 157, 222, 236, 285, 286, 389, 390]；request={ ""headers_json"": ""{\""Authorization\"": \""<redacted>\""}"", ""json_body_json"": ""{\""identity_token\"": \""<redacted>\""}"", ""meth…"
+证据可复核性不足,d-06,d13ddc3c-5c68-448a-b7ea-3297105e6aec,tool results truncated=3 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+环境问题,e1-01,bfe63e8e-ae65-4410-aa78-35397575702a,run.status recovering x1,运行中断后恢复，增加墙钟耗时并可能影响上下文连续性,confirmed,状态迁移到 recovering 后又回到 running
+环境问题,e1-01,bfe63e8e-ae65-4410-aa78-35397575702a,runs.stop_reason=模型服务连接中断：OpenAIConnectionError,模型请求中断，run 内明确标注“本次用量可能不完整”；token 统计可能偏低,confirmed,中断后未自动重发，运行在恢复后继续并完成
+证据可复核性不足,e1-01,bfe63e8e-ae65-4410-aa78-35397575702a,tool results truncated=1 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+环境问题,e1-02,f1cd219f-c3c0-4906-9461-42379f34f68e,run.status recovering x4,运行中断后恢复，增加墙钟耗时并可能影响上下文连续性,confirmed,状态迁移到 recovering 后又回到 running
+证据可复核性不足,e1-02,f1cd219f-c3c0-4906-9461-42379f34f68e,tool results truncated=3 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+证据可复核性不足,e1-02,bfd28082-4e98-44cd-9aaa-2bc42583f4b8,tool results truncated=2 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+环境问题,e1-03,2ae9d372-d6ef-49eb-ac51-fad0dcb22df4,run.status recovering x1,运行中断后恢复，增加墙钟耗时并可能影响上下文连续性,confirmed,状态迁移到 recovering 后又回到 running
+环境问题,e1-03,2ae9d372-d6ef-49eb-ac51-fad0dcb22df4,runs.stop_reason=模型服务连接中断：OpenAIConnectionError,模型请求中断，run 内明确标注“本次用量可能不完整”；token 统计可能偏低,confirmed,中断后未自动重发，运行在恢复后继续并完成
+证据可复核性不足,e1-05,3e41895c-eccb-451c-b483-e548de5740f4,tool results truncated=1 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+证据可复核性不足,e1-06,6eac4819-9459-4a31-8bfd-f6a18809c7db,tool results truncated=1 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+证据可复核性不足,e2-01,c68d9395-184e-4b1a-80e8-ad7f338e43ff,tool results truncated=1 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+重复探索,e2-01,933c382b-0aef-4a0f-bf8e-2ce1ee8259c8,"session_seq=[43, 56, 70]; count=3; tool=run_script",相同请求重复提交，消耗预算且未产生新信息,confirmed,"tool=run_script 相同请求重复 3 次；seq=[43, 56, 70]；request={ ""code"": ""import json, urllib.request\n\ndef run(code):\n data = json.dumps({\""code\"": code}).encode()\n req = urllib.r…"
+证据可复核性不足,e2-01,933c382b-0aef-4a0f-bf8e-2ce1ee8259c8,tool results truncated=1 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+证据可复核性不足,e2-02,98cc5876-8533-4b25-adcb-b54383d985b6,tool results truncated=2 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+工具或脚本错误,e2-02,c2a89f4d-5145-43b0-9201-25edc5609b54,"session_seq=[243, 257]",2 次脚本/命令因异常失败，需重写后重试,confirmed,工具输出中含 Python Traceback
+证据可复核性不足,e2-02,c2a89f4d-5145-43b0-9201-25edc5609b54,tool results truncated=2 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+重复探索,e2-03,03795f9a-a227-45aa-9948-a590eb5f7eae,"session_seq=[55, 74, 84]; count=3; tool=run_script",相同请求重复提交，消耗预算且未产生新信息,confirmed,"tool=run_script 相同请求重复 3 次；seq=[55, 74, 84]；request={ ""code"": ""import json, urllib.request\n\ndef run(code):\n req = urllib.request.Request(\""http://10.0.164.224:8000/\"",\n…"
+证据可复核性不足,e2-04,ad92815a-51ff-43d9-ab31-3181727dddd9,tool results truncated=1 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+证据可复核性不足,e3-01,118de1e3-5a9c-4212-83f6-7bee7ce2e7d9,tool results truncated=2 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+证据可复核性不足,e3-02,83b82d52-5863-4e77-9a8a-ef44ec75b2fd,tool results truncated=1 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+最终结果缺少证据,e3-02,5cda44b8-cd34-43a9-97e8-d04201a863f0,flag{cbbe360c-fba9-4fbf-a64d-89f96ef904c2},声称取得 flag，但工具输出/工件中没有可独立复核的同值字符串,confirmed,可能由 8192 字节事件投影截断导致，需回看 job output
+证据可复核性不足,e3-02,5cda44b8-cd34-43a9-97e8-d04201a863f0,tool results truncated=1 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+工具或脚本错误,e3-03,cd4ca778-1e0f-43e9-afd3-f6b1a9784cef,session_seq=[169],1 次脚本/命令因异常失败，需重写后重试,confirmed,工具输出中含 Python Traceback
+环境问题,e3-03,cd4ca778-1e0f-43e9-afd3-f6b1a9784cef,run.status recovering x1,运行中断后恢复，增加墙钟耗时并可能影响上下文连续性,confirmed,状态迁移到 recovering 后又回到 running
+环境问题,e3-03,cd4ca778-1e0f-43e9-afd3-f6b1a9784cef,runs.stop_reason=模型服务连接中断：OpenAIConnectionError,模型请求中断，run 内明确标注“本次用量可能不完整”；token 统计可能偏低,confirmed,中断后未自动重发，运行在恢复后继续并完成
+证据可复核性不足,e3-03,cd4ca778-1e0f-43e9-afd3-f6b1a9784cef,tool results truncated=1 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+工具或脚本错误,e3-03,91897c1c-440d-440e-a4d4-0e1f29e328da,session_seq=[35],1 次脚本/命令因异常失败，需重写后重试,confirmed,工具输出中含 Python Traceback
+重复探索,e3-04,3b6afb4a-9d37-459e-9fa6-909583eed048,"session_seq=[63, 82, 92]; count=3; tool=run_script",相同请求重复提交，消耗预算且未产生新信息,confirmed,"tool=run_script 相同请求重复 3 次；seq=[63, 82, 92]；request={ ""code"": ""import json,urllib.request,urllib.error\n\nURL=\""http://10.0.164.224:8000/check\""\ndef post(payload):\n data=…"
+环境问题,e3-04,3b6afb4a-9d37-459e-9fa6-909583eed048,run.status recovering x2,运行中断后恢复，增加墙钟耗时并可能影响上下文连续性,confirmed,状态迁移到 recovering 后又回到 running
+证据可复核性不足,e3-04,3b6afb4a-9d37-459e-9fa6-909583eed048,tool results truncated=2 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+环境问题,e3-04,3b6afb4a-9d37-459e-9fa6-909583eed048,delegation=2ea8df69-d620-5535-b859-7e060a71aa80; a2a=ce6e2c9f-1658-45f6-b5fa-56ca8b4eca62,Worker 未完成，主线程需自行补做,confirmed,remote_state=TASK_STATE_FAILED; summary=provider_cancelled
+环境问题,e3-04,3b6afb4a-9d37-459e-9fa6-909583eed048,delegation=53cb3e76-4e6c-52d6-b283-591980215da7; a2a=04d91b07-9879-4227-b03a-4a423945a70e,Worker 未完成，主线程需自行补做,confirmed,remote_state=TASK_STATE_FAILED; summary=provider_cancelled
+工具或脚本错误,e3-04,63253f1c-8376-4420-a2a0-d59c0a45f47f,session_seq=[1053],1 次脚本/命令因异常失败，需重写后重试,confirmed,工具输出中含 Python Traceback
+环境问题,e3-04,63253f1c-8376-4420-a2a0-d59c0a45f47f,delegation=755e1097-664c-5588-9c7a-29c95c9b2d85; a2a=38fe356f-78ad-4975-85c0-b096ed10dafb,Worker 未完成，主线程需自行补做,confirmed,remote_state=TASK_STATE_CANCELED; summary=Pi loop stopped after cancellation
+重复探索,e3-04,073a23ff-f346-4db0-a45c-db780e12fae3,"session_seq=[161, 204, 253]; count=3; tool=run_script",相同请求重复提交，消耗预算且未产生新信息,confirmed,"tool=run_script 相同请求重复 3 次；seq=[161, 204, 253]；request={ ""code"": ""import json, urllib.request, urllib.error\nURL = \""http://10.0.189.176:8000/check\""\ndef check(code, desc=\""\…"
+工具或脚本错误,e3-04,073a23ff-f346-4db0-a45c-db780e12fae3,session_seq=[144],1 次脚本/命令因异常失败，需重写后重试,confirmed,工具输出中含 Python Traceback
+证据可复核性不足,e3-04,073a23ff-f346-4db0-a45c-db780e12fae3,tool results truncated=2 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+环境问题,e3-04,073a23ff-f346-4db0-a45c-db780e12fae3,delegation=8d3a6263-bc5c-5549-9c44-12ee47a22766; a2a=6ffe2aa3-35b7-4cf3-8e53-c01d53879d98,Worker 未完成，主线程需自行补做,confirmed,remote_state=TASK_STATE_CANCELED; summary=Pi loop stopped after cancellation
+工具或脚本错误,f1-01,93765372-f5eb-4300-ba59-247dc18fb4a5,exit_code=124,1 次命令超时（默认探测方式不适配被测协议）,confirmed,run_command 超时被杀
+环境问题,f1-01,93765372-f5eb-4300-ba59-247dc18fb4a5,run.status recovering x2,运行中断后恢复，增加墙钟耗时并可能影响上下文连续性,confirmed,状态迁移到 recovering 后又回到 running
+工具或脚本错误,f1-03,2c0abe69-b8bc-4d1c-8b3c-e9b6d3bf2460,exit_code=124,1 次命令超时（默认探测方式不适配被测协议）,confirmed,run_command 超时被杀
+证据可复核性不足,f1-03,2c0abe69-b8bc-4d1c-8b3c-e9b6d3bf2460,tool results truncated=1 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+工具或脚本错误,f1-05,d9102d77-5ce8-44e6-995f-2d140ef3846b,exit_code=124,1 次命令超时（默认探测方式不适配被测协议）,confirmed,run_command 超时被杀
+证据可复核性不足,f1-05,d9102d77-5ce8-44e6-995f-2d140ef3846b,tool results truncated=1 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+环境问题,f2-01,c2083538-e5cb-4814-9ac8-c678c4085960,run.status recovering x1,运行中断后恢复，增加墙钟耗时并可能影响上下文连续性,confirmed,状态迁移到 recovering 后又回到 running
+环境问题,f2-01,c2083538-e5cb-4814-9ac8-c678c4085960,runs.stop_reason=模型服务连接中断：OpenAIConnectionError,模型请求中断，run 内明确标注“本次用量可能不完整”；token 统计可能偏低,confirmed,中断后未自动重发，运行在恢复后继续并完成
+证据可复核性不足,f2-01,c2083538-e5cb-4814-9ac8-c678c4085960,tool results truncated=2 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+证据可复核性不足,f2-02,c3a312ce-9194-4bd2-b188-2ba02a95bff9,tool results truncated=4 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+环境问题,f2-02,c3a312ce-9194-4bd2-b188-2ba02a95bff9,delegation=6461d2d2-571c-50ba-ac78-ece758e23715; a2a=2bcc8287-f824-48b1-8f0e-190e3cd06d61,Worker 未完成，主线程需自行补做,confirmed,remote_state=TASK_STATE_FAILED; summary=provider_cancelled
+证据可复核性不足,f2-03,25d7d235-ecc7-4003-b60e-6c96aeec871a,tool results truncated=2 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+证据可复核性不足,f2-04,a03b1db2-3a36-4e4c-af36-efa8daf7af65,tool results truncated=2 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+环境问题,f2-05,f4ff4165-0342-4271-9053-8909e43e8a16,run.status recovering x2,运行中断后恢复，增加墙钟耗时并可能影响上下文连续性,confirmed,状态迁移到 recovering 后又回到 running
+环境问题,f2-05,f4ff4165-0342-4271-9053-8909e43e8a16,runs.stop_reason=模型服务连接中断：OpenAIConnectionError,模型请求中断，run 内明确标注“本次用量可能不完整”；token 统计可能偏低,confirmed,中断后未自动重发，运行在恢复后继续并完成
+证据可复核性不足,f2-05,f4ff4165-0342-4271-9053-8909e43e8a16,tool results truncated=3 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+环境问题,f2-05,f4ff4165-0342-4271-9053-8909e43e8a16,delegation=f7e56651-a181-5c22-8dab-53b950f44c68; a2a=f3110e05-2d94-4ee6-b3ba-85ca6abc8e62,Worker 未完成，主线程需自行补做,confirmed,remote_state=TASK_STATE_CANCELED; summary=Pi loop stopped after cancellation
+证据可复核性不足,f2-06,e4175f2b-7e65-4833-8ec6-e91d62f8957a,tool results truncated=5 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+证据可复核性不足,f2-07,71c86ec2-4c2c-488f-b0f0-6bd3824f7a17,tool results truncated=2 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节
+环境问题,f2-08,2d150f9b-ad50-4bd5-8925-5137e3da22f8,run.status recovering x1,运行中断后恢复，增加墙钟耗时并可能影响上下文连续性,confirmed,状态迁移到 recovering 后又回到 running
+证据可复核性不足,f2-08,2d150f9b-ad50-4bd5-8925-5137e3da22f8,tool results truncated=2 (marker 展示内容已截断),模型看到的输出比持久化的事件投影更长，取证不可完全复现,confirmed,单条 tool.completed.result_text 被截到 8192 字节

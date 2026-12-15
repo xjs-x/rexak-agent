@@ -1,0 +1,37 @@
+{
+  "captured_at": "2026-11-04T02:33:47.276180+00:00",
+  "passed": true,
+  "session_id": "e7b6e8dd-8f4a-4abc-b029-1eea5c4c1e95",
+  "delegation_id": "5d99475d-7af7-482d-9891-b42c36eb4ee9",
+  "operation_count": 13,
+  "tools": {
+    "write": {
+      "operation_id": "d3886b36-6482-4903-bade-cb5664d075fe",
+      "artifact_id": "d2e9ebab-e8fd-5110-8040-61c8ea6b9502"
+    },
+    "read": {
+      "operation_id": "70660467-2208-4ca2-8f96-9d7d3c7ad666",
+      "artifact_id": "5454d52a-7983-5262-8410-c1150abb1be3"
+    },
+    "edit": {
+      "operation_id": "4747faf2-f909-40ca-a301-feb5eb99a820",
+      "artifact_id": "f157ef27-4652-5872-9e09-588b42565add"
+    },
+    "grep": {
+      "operation_id": "5d311a15-d280-4085-9d10-4ccc1b5488f0",
+      "artifact_id": "4e522939-cc5e-5f3d-a338-a791c4dae0e7"
+    },
+    "find": {
+      "operation_id": "0605cd59-9b1e-436f-8bc8-9cbd73e8069b",
+      "artifact_id": "f08bd3e1-cbe7-5e27-8cff-a60d6ba0505f"
+    },
+    "bash": {
+      "operation_id": "dad9ceb8-c437-4deb-a20f-838031f5dae4",
+      "artifact_id": "e351eb0b-53f2-5679-9ca1-ef58330eb877"
+    }
+  },
+  "real_model_calls": 0,
+  "target_traffic": false,
+  "a2a_identity_lookup": "synthetic-bound-smoke-only",
+  "boundary": "Real controller/Operation/fence/Executor; official Pi factories and A2A verified separately in isolated integration."
+}

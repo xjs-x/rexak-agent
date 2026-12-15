@@ -1,0 +1,11 @@
+{
+  "removed_keys": [
+    "WORKBENCH_CTFY_MCP_CREDENTIALS_FILE",
+    "WORKBENCH_CTFY_MCP_ENABLED",
+    "WORKBENCH_CTFY_MCP_URL"
+  ],
+  "added_keys": [
+    "REXAK_KALI_SSH_PORT"
+  ],
+  "changed_retained_values": []
+}

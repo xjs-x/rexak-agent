@@ -1,0 +1,79 @@
+{
+  "health": {
+    "executor_id": "kali-docker-01",
+    "service_version": "0.1.0",
+    "boot_id": "11-d913a9a6a32b",
+    "protocol_version": 1,
+    "started_at": "2026-11-23T13:31:01.022993Z",
+    "clock_utc": "2026-11-23T13:33:58.224403Z",
+    "free_bytes": 970830299136,
+    "uptime_seconds": 177.201414,
+    "active_jobs": 1,
+    "capabilities_version": "2"
+  },
+  "capabilities": {
+    "executor_id": "kali-docker-01",
+    "service_version": "0.1.0",
+    "protocol_version": 1,
+    "boot_id": "11-d913a9a6a32b",
+    "started_at": "2026-11-23T13:31:01.022993Z",
+    "browser_available": true,
+    "browser_version": "1.63.0 (/usr/bin/chromium)",
+    "http_available": true,
+    "command_available": true,
+    "interpreter": "/opt/rexak-executor/.venv/bin/python",
+    "filesystem_available": true,
+    "network_isolation": "unavailable",
+    "capabilities_version": "2",
+    "body_modes": [
+      "raw",
+      "json",
+      "form",
+      "multipart"
+    ],
+    "execution_mode": "trusted",
+    "execution_runtime_versions": [
+      1
+    ],
+    "execution": {
+      "execution_mode": "trusted",
+      "execution_runtime_versions": [
+        1
+      ],
+      "command": "available",
+      "input_files": "available",
+      "worker_tools": "available",
+      "analysis_diagnostics": "available",
+      "script": "available",
+      "pty": "available",
+      "screen": "available",
+      "monitor": "available",
+      "durable_events": "available",
+      "detached_job_recovery": "available",
+      "skill_packages": "available",
+      "output_limit_actions": [
+        "preserve_process",
+        "terminate"
+      ],
+      "workspace_storage_enforcement": "accounting_only",
+      "dependencies": {
+        "pyte": "0.8.2"
+      },
+      "unavailable_reasons": {},
+      "notes": [
+        "detached_job_recovery：非交互任务由独立包装进程承载，服务重启不影响其运行。",
+        "interactive PTY 在 Executor 重启后会失去交互能力：保留记录、核对残留进程，不自动重建。"
+      ]
+    }
+  },
+  "installed_source_files_matched": 27,
+  "host_public_key_preserved": true,
+  "original_known_hosts_preserved": true,
+  "run_status_counts_preserved": {
+    "failed": 9,
+    "recovering": 4,
+    "completed": 174,
+    "paused": 25,
+    "cancelled": 16
+  }
+}

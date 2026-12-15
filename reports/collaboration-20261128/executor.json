@@ -1,0 +1,18 @@
+{
+  "local_files": 27,
+  "installed_files": 27,
+  "mismatches": [],
+  "extra": [],
+  "health": {
+    "executor_id": "kali-docker-01",
+    "service_version": "0.1.0",
+    "protocol_version": 1,
+    "boot_id": "11-73ff71c9e7a1",
+    "started_at": "2026-11-28T06:14:26.512723+00:00",
+    "clock_utc": "2026-11-28T08:19:51.626647+00:00",
+    "free_bytes": 970821451776,
+    "uptime_seconds": 7525.113929,
+    "active_jobs": 1,
+    "capabilities_version": "2"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "existing_table_counts_unchanged": true,
+  "new_receipt_table_count": 0,
+  "paused_snapshot_unchanged": true,
+  "env_unchanged": true,
+  "kali_boot_unchanged": true,
+  "kali_hashes_match": true
+}

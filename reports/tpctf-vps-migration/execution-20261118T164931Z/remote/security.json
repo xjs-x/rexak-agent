@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "/etc/rexak-agent/workbench.env": "0o600",
+    "/etc/rexak-agent/postgres.env": "0o600",
+    "/etc/rexak-agent/secrets": "0o700",
+    "/etc/rexak-agent/secrets/model-secrets.json": "0o600",
+    "/etc/rexak-agent/secrets/ctfy.json": "0o600",
+    "/etc/rexak-agent/secrets/ultra-worker.json": "0o600",
+    "/var/lib/rexak-workbench/kali-docker/id_ed25519": "0o600"
+  },
+  "ordinary_services_user": "rexak",
+  "source_group_or_world_writable": [],
+  "network_listeners": [
+    "State  Recv-Q Send-Q Local Address:Port  Peer Address:Port",
+    "LISTEN 0      4096       127.0.0.1:55432      0.0.0.0:*   ",
+    "LISTEN 0      4096       127.0.0.1:2222       0.0.0.0:*   ",
+    "LISTEN 0      4096      127.0.0.54:53         0.0.0.0:*   ",
+    "LISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*   ",
+    "LISTEN 0      2048       127.0.0.1:8770       0.0.0.0:*   ",
+    "LISTEN 0      511        127.0.0.1:8795       0.0.0.0:*   ",
+    "LISTEN 0      4096         0.0.0.0:22         0.0.0.0:*   ",
+    "LISTEN 0      4096            [::]:22            [::]:*   "
+  ]
+}

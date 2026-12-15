@@ -1,0 +1,78 @@
+{
+  "measured_at": "2026-11-18T17:43:30.670351+00:00",
+  "configured_dns": "Link 2 (eth0): 10.0.10.238",
+  "ntp_synchronized": "no",
+  "chrony_tracking": "Reference ID    : 00000000 ()\nStratum         : 0\nRef time (UTC)  : Thu Jan 01 00:00:00 1970\nSystem time     : 0.000000001 seconds slow of NTP time\nLast offset     : +0.000000000 seconds\nRMS offset      : 0.000000000 seconds\nFrequency       : 24.726 ppm slow\nResidual freq   : +0.000 ppm\nSkew            : 0.000 ppm\nRoot delay      : 1.000000000 seconds\nRoot dispersion : 1.000000000 seconds\nUpdate interval : 0.0 seconds\nLeap status     : Not synchronised\n",
+  "selected_provider": "bailian",
+  "selected_model": "deepseek-v4.1-flash",
+  "providers": [
+    {
+      "id": "xiaomi",
+      "host": "api.xiaomimimo.com",
+      "credential_loaded": true,
+      "dns": "PASS",
+      "tls": "FAIL",
+      "error_class": "TLS"
+    },
+    {
+      "id": "bailian",
+      "host": "ws-dlbo10ttwg3cx1r0.cn-beijing.maas.aliyuncs.com",
+      "credential_loaded": true,
+      "dns": "FAIL",
+      "error_class": "DNS"
+    },
+    {
+      "id": "bailian22",
+      "host": "ws-2oebqe7a84ui9n5l.cn-beijing.maas.aliyuncs.com",
+      "credential_loaded": true,
+      "dns": "FAIL",
+      "error_class": "DNS"
+    }
+  ],
+  "dependency_domains": {
+    "mirrors.tuna.tsinghua.edu.cn": {
+      "dns_status": "NOERROR"
+    },
+    "archive.ubuntu.com": {
+      "dns_status": "NXDOMAIN"
+    },
+    "pypi.org": {
+      "dns_status": "NXDOMAIN"
+    },
+    "files.pythonhosted.org": {
+      "dns_status": "NXDOMAIN"
+    },
+    "registry.npmjs.org": {
+      "dns_status": "NXDOMAIN"
+    },
+    "registry-1.docker.io": {
+      "dns_status": "NXDOMAIN"
+    },
+    "ntp.cloud.aliyuncs.com": {
+      "dns_status": "NXDOMAIN"
+    },
+    "ntp.aliyun.com": {
+      "dns_status": "NXDOMAIN"
+    },
+    "ntp.tuna.tsinghua.edu.cn": {
+      "dns_status": "NXDOMAIN"
+    },
+    "ctfy.tsinghua.edu.cn": {
+      "dns_status": "NOERROR"
+    }
+  },
+  "mcp": {
+    "initialize": "PASS",
+    "tools_list": "PASS",
+    "tool_count": 99,
+    "tools_called": 0
+  },
+  "approved_ubuntu_https": {
+    "tls": "PASS",
+    "http": 200
+  },
+  "approved_pypi_https": {
+    "tls": "PASS",
+    "http": 200
+  }
+}

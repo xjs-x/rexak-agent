@@ -1,0 +1,164 @@
+{
+  "live-r1": {
+    "database": "workbench_architecture_live_0aec22c79e354be49ca591f583b47709",
+    "cases": [
+      {
+        "case": "AB:artifacts_only",
+        "marker": true,
+        "unresolved_preserved": true,
+        "source": {
+          "calls": 7,
+          "input_tokens": 44174,
+          "output_tokens": 1901,
+          "unknown_usage": 0
+        },
+        "target": {
+          "calls": 15,
+          "input_tokens": 154750,
+          "output_tokens": 8041,
+          "unknown_usage": 0
+        }
+      },
+      {
+        "case": "AB:traces",
+        "marker": true,
+        "unresolved_preserved": true,
+        "source": {
+          "calls": 9,
+          "input_tokens": 60696,
+          "output_tokens": 2016,
+          "unknown_usage": 0
+        },
+        "target": {
+          "calls": 13,
+          "input_tokens": 162429,
+          "output_tokens": 5905,
+          "unknown_usage": 0
+        }
+      },
+      {
+        "case": "AB:traces_and_message",
+        "marker": true,
+        "unresolved_preserved": true,
+        "source": {
+          "calls": 11,
+          "input_tokens": 84934,
+          "output_tokens": 2451,
+          "unknown_usage": 0
+        },
+        "target": {
+          "calls": 20,
+          "input_tokens": 255508,
+          "output_tokens": 8805,
+          "unknown_usage": 0
+        }
+      }
+    ],
+    "error_type": "TypeError"
+  },
+  "live-cd-r2": {
+    "database": "workbench_architecture_live_49ceca5258da4537a9dd112f7683bb94",
+    "cases": [
+      {
+        "case": "C:event_only",
+        "calls": 2,
+        "schema_bytes": [
+          1480,
+          1480
+        ],
+        "input_tokens": 8956,
+        "output_tokens": 870,
+        "automatic_host_projection_in_saved_human_messages": 0
+      },
+      {
+        "case": "C:changes",
+        "calls": 2,
+        "schema_bytes": [
+          1480,
+          1480
+        ],
+        "input_tokens": 9421,
+        "output_tokens": 2038,
+        "automatic_host_projection_in_saved_human_messages": 0
+      },
+      {
+        "case": "D:static",
+        "calls": 2,
+        "schema_bytes": [
+          5870,
+          5870
+        ],
+        "input_tokens": 3274,
+        "output_tokens": 524,
+        "automatic_host_projection_in_saved_human_messages": 0
+      }
+    ],
+    "error_type": "ValueError"
+  },
+  "live-d-final": {
+    "database": "workbench_architecture_live_fe482e0aba2e428191442fddf421771b",
+    "cases": [
+      {
+        "case": "D:static",
+        "calls": 3,
+        "schema_bytes": [
+          6110,
+          6110,
+          6110
+        ],
+        "input_tokens": 6476,
+        "output_tokens": 1133,
+        "automatic_host_projection_in_saved_human_messages": 0
+      },
+      {
+        "case": "D:deferred",
+        "calls": 5,
+        "schema_bytes": [
+          746,
+          746,
+          1058,
+          1058,
+          1058
+        ],
+        "input_tokens": 9854,
+        "output_tokens": 830,
+        "automatic_host_projection_in_saved_human_messages": 0
+      }
+    ],
+    "error_type": null
+  },
+  "live-sleep": {
+    "database": "workbench_architecture_live_8f55a4ecfa8941658a12a884643e9a1d",
+    "cases": [
+      {
+        "case": "sleep:full-runtime",
+        "passed": false,
+        "runs": 1,
+        "sleep_samples": 53,
+        "main_calls": 24,
+        "workers": [
+          "completed",
+          "completed"
+        ]
+      }
+    ],
+    "error_type": null
+  },
+  "live-sleep-fixed": {
+    "database": "workbench_architecture_live_d1e884f2ec5d4179bb66390bfc3b96e5",
+    "cases": [
+      {
+        "case": "sleep:full-runtime",
+        "passed": true,
+        "runs": 3,
+        "sleep_samples": 58,
+        "main_calls": 13,
+        "workers": [
+          "completed",
+          "completed"
+        ]
+      }
+    ],
+    "error_type": null
+  }
+}

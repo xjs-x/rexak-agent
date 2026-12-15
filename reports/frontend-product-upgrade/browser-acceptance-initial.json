@@ -1,0 +1,28 @@
+{
+  "browser": "158.0.4370.45",
+  "viewport": [
+    1440,
+    900
+  ],
+  "narrow": [
+    390,
+    844
+  ],
+  "versions_before": 2,
+  "new_version": 3,
+  "historical_preserved": true,
+  "downloads": {
+    "Markdown": {
+      "bytes": 32633,
+      "sha256": "bc3b8c1c7d32e3753829684919dcbc022569fb6c3fef31bef461b7d0cd03d244"
+    },
+    "HTML": {
+      "bytes": 38033,
+      "sha256": "eede0060922d6a414511e4f0259d5b920d6cc1b5aac9a21aa4ecda984d9161e5"
+    }
+  },
+  "page_errors": [],
+  "console_errors": [
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ]
+}

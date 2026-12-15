@@ -1,0 +1,6 @@
+{
+  "ProcessId": 30412,
+  "ParentProcessId": 23388,
+  "CreationDate": "2026-11-04T13:38:25.203816+08:00",
+  "CommandLine": "\"C:\\Program Files\\nodejs\\node.EXE\" C:\\xjs\\rexak-agent\\worker\\dist\\server.js"
+}

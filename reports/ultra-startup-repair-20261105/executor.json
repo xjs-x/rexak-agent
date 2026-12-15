@@ -1,0 +1,118 @@
+{
+  "hashes_match": true,
+  "files": 24,
+  "health": {
+    "executor_id": "kali-01",
+    "service_version": "0.1.0",
+    "protocol_version": 1,
+    "boot_id": "2545606-24b37a753ef1",
+    "started_at": "2026-11-04T14:37:57.256683+00:00",
+    "clock_utc": "2026-11-05T02:33:26.148425+00:00",
+    "free_bytes": 56560545792,
+    "uptime_seconds": 42928.891903,
+    "active_jobs": 0,
+    "capabilities_version": "2"
+  },
+  "capabilities": {
+    "executor_id": "kali-01",
+    "service_version": "0.1.0",
+    "protocol_version": 1,
+    "boot_id": "2545606-24b37a753ef1",
+    "started_at": "2026-11-04T14:37:57.256683+00:00",
+    "browser_available": true,
+    "browser_version": "1.63.0 (/usr/bin/chromium)",
+    "browser_note": "browser_available 依据**是否存在可用可执行文件**判定，不只看 playwright 包是否安装。",
+    "http_available": true,
+    "command_available": true,
+    "command_unattended_allowed": false,
+    "interpreter": "/home/kali/rexak-agent-executor/.venv/bin/python",
+    "filesystem_available": true,
+    "network_isolation": "unavailable",
+    "capabilities_version": "2",
+    "body_modes": [
+      "raw",
+      "json",
+      "form",
+      "multipart"
+    ],
+    "details": {
+      "platform": "linux",
+      "pid_start_ticks_supported": true,
+      "env_allowlist": [
+        "PATH",
+        "LANG",
+        "LC_ALL",
+        "LC_CTYPE",
+        "TZ",
+        "HOME",
+        "TERM",
+        "PYTHONIOENCODING",
+        "PYTHONUNBUFFERED",
+        "SSL_CERT_FILE",
+        "SSL_CERT_DIR",
+        "REQUESTS_CA_BUNDLE",
+        "http_proxy",
+        "https_proxy",
+        "no_proxy"
+      ],
+      "control_link_age_seconds": 0.06484270095825195,
+      "disconnect_grace_seconds": 300,
+      "execution": {
+        "execution_mode": "trusted",
+        "execution_runtime_versions": [
+          1
+        ],
+        "command": "available",
+        "worker_tools": "available",
+        "script": "available",
+        "pty": "available",
+        "screen": "available",
+        "monitor": "available",
+        "durable_events": "available",
+        "detached_job_recovery": "available",
+        "skill_packages": "available",
+        "output_limit_actions": [
+          "preserve_process",
+          "terminate"
+        ],
+        "workspace_storage_enforcement": "accounting_only",
+        "dependencies": {
+          "pyte": "0.8.2"
+        },
+        "unavailable_reasons": {},
+        "notes": [
+          "detached_job_recovery：非交互任务由独立包装进程承载，服务重启不影响其运行。",
+          "interactive PTY 在 Executor 重启后会失去交互能力：保留记录、核对残留进程，不自动重建。"
+        ]
+      },
+      "execution_mode": "trusted",
+      "execution_runtime_versions": [
+        1
+      ],
+      "command": "available",
+      "worker_tools": "available",
+      "script": "available",
+      "pty": "available",
+      "screen": "available",
+      "monitor": "available",
+      "durable_events": "available",
+      "detached_job_recovery": "available",
+      "skill_packages": "available",
+      "output_limit_actions": [
+        "preserve_process",
+        "terminate"
+      ],
+      "workspace_storage_enforcement": "accounting_only",
+      "dependencies": {
+        "pyte": "0.8.2"
+      },
+      "unavailable_reasons": {},
+      "notes": [
+        "通用命令模式的无人值守使用要求执行环境级出站约束；当前 network_isolation=unavailable，因此执行底座以**显式 trusted 配置**为准，且该配置是用户已确认的产品决策：network_isolation 依旧如实报告 unavailable，不因此谎称已隔离。",
+        "正则命令黑名单、工作目录与提示词均不构成网络隔离。",
+        "body_modes 声明结构化请求体能力；旧控制端不发送结构化体时行为不变。",
+        "execution 子协议（/execution/v1）与旧接口并存；旧接口行为不变。"
+      ]
+    }
+  }
+}

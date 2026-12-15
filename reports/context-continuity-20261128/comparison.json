@@ -1,0 +1,4496 @@
+{
+  "synthetic_before": {
+    "mode": "synthetic_no_provider_calls",
+    "token_method": "utf8_bytes_div_3_estimate",
+    "context_limit": 1000000,
+    "output_reserve": 393216,
+    "system_stable": true,
+    "factual_prefix_stable": true,
+    "checkpoint_projection_count": 120,
+    "estimated_trigger_tokens": 327663,
+    "samples": [
+      {
+        "turn": 1,
+        "estimated_input_tokens": 2681,
+        "message_count": 3,
+        "projection_count": 2,
+        "projection_chars": 6534,
+        "content_chars": 6567
+      },
+      {
+        "turn": 2,
+        "estimated_input_tokens": 5257,
+        "message_count": 7,
+        "projection_count": 4,
+        "projection_chars": 13068,
+        "content_chars": 13161
+      },
+      {
+        "turn": 3,
+        "estimated_input_tokens": 7833,
+        "message_count": 11,
+        "projection_count": 6,
+        "projection_chars": 19602,
+        "content_chars": 19755
+      },
+      {
+        "turn": 4,
+        "estimated_input_tokens": 10409,
+        "message_count": 15,
+        "projection_count": 8,
+        "projection_chars": 26136,
+        "content_chars": 26349
+      },
+      {
+        "turn": 5,
+        "estimated_input_tokens": 12985,
+        "message_count": 19,
+        "projection_count": 10,
+        "projection_chars": 32670,
+        "content_chars": 32943
+      },
+      {
+        "turn": 6,
+        "estimated_input_tokens": 15561,
+        "message_count": 23,
+        "projection_count": 12,
+        "projection_chars": 39204,
+        "content_chars": 39537
+      },
+      {
+        "turn": 7,
+        "estimated_input_tokens": 18137,
+        "message_count": 27,
+        "projection_count": 14,
+        "projection_chars": 45738,
+        "content_chars": 46131
+      },
+      {
+        "turn": 8,
+        "estimated_input_tokens": 20713,
+        "message_count": 31,
+        "projection_count": 16,
+        "projection_chars": 52272,
+        "content_chars": 52725
+      },
+      {
+        "turn": 9,
+        "estimated_input_tokens": 23289,
+        "message_count": 35,
+        "projection_count": 18,
+        "projection_chars": 58806,
+        "content_chars": 59319
+      },
+      {
+        "turn": 10,
+        "estimated_input_tokens": 25865,
+        "message_count": 39,
+        "projection_count": 20,
+        "projection_chars": 65340,
+        "content_chars": 65913
+      },
+      {
+        "turn": 11,
+        "estimated_input_tokens": 28443,
+        "message_count": 43,
+        "projection_count": 22,
+        "projection_chars": 71877,
+        "content_chars": 72510
+      },
+      {
+        "turn": 12,
+        "estimated_input_tokens": 31022,
+        "message_count": 47,
+        "projection_count": 24,
+        "projection_chars": 78414,
+        "content_chars": 79109
+      },
+      {
+        "turn": 13,
+        "estimated_input_tokens": 33601,
+        "message_count": 51,
+        "projection_count": 26,
+        "projection_chars": 84951,
+        "content_chars": 85708
+      },
+      {
+        "turn": 14,
+        "estimated_input_tokens": 36180,
+        "message_count": 55,
+        "projection_count": 28,
+        "projection_chars": 91488,
+        "content_chars": 92307
+      },
+      {
+        "turn": 15,
+        "estimated_input_tokens": 38759,
+        "message_count": 59,
+        "projection_count": 30,
+        "projection_chars": 98025,
+        "content_chars": 98906
+      },
+      {
+        "turn": 16,
+        "estimated_input_tokens": 41338,
+        "message_count": 63,
+        "projection_count": 32,
+        "projection_chars": 104562,
+        "content_chars": 105505
+      },
+      {
+        "turn": 17,
+        "estimated_input_tokens": 43917,
+        "message_count": 67,
+        "projection_count": 34,
+        "projection_chars": 111099,
+        "content_chars": 112104
+      },
+      {
+        "turn": 18,
+        "estimated_input_tokens": 46496,
+        "message_count": 71,
+        "projection_count": 36,
+        "projection_chars": 117636,
+        "content_chars": 118703
+      },
+      {
+        "turn": 19,
+        "estimated_input_tokens": 49075,
+        "message_count": 75,
+        "projection_count": 38,
+        "projection_chars": 124173,
+        "content_chars": 125302
+      },
+      {
+        "turn": 20,
+        "estimated_input_tokens": 51654,
+        "message_count": 79,
+        "projection_count": 40,
+        "projection_chars": 130710,
+        "content_chars": 131901
+      },
+      {
+        "turn": 21,
+        "estimated_input_tokens": 54233,
+        "message_count": 83,
+        "projection_count": 42,
+        "projection_chars": 137247,
+        "content_chars": 138500
+      },
+      {
+        "turn": 22,
+        "estimated_input_tokens": 56812,
+        "message_count": 87,
+        "projection_count": 44,
+        "projection_chars": 143784,
+        "content_chars": 145099
+      },
+      {
+        "turn": 23,
+        "estimated_input_tokens": 59391,
+        "message_count": 91,
+        "projection_count": 46,
+        "projection_chars": 150321,
+        "content_chars": 151698
+      },
+      {
+        "turn": 24,
+        "estimated_input_tokens": 61970,
+        "message_count": 95,
+        "projection_count": 48,
+        "projection_chars": 156858,
+        "content_chars": 158297
+      },
+      {
+        "turn": 25,
+        "estimated_input_tokens": 64549,
+        "message_count": 99,
+        "projection_count": 50,
+        "projection_chars": 163395,
+        "content_chars": 164896
+      },
+      {
+        "turn": 26,
+        "estimated_input_tokens": 67128,
+        "message_count": 103,
+        "projection_count": 52,
+        "projection_chars": 169932,
+        "content_chars": 171495
+      },
+      {
+        "turn": 27,
+        "estimated_input_tokens": 69707,
+        "message_count": 107,
+        "projection_count": 54,
+        "projection_chars": 176469,
+        "content_chars": 178094
+      },
+      {
+        "turn": 28,
+        "estimated_input_tokens": 72286,
+        "message_count": 111,
+        "projection_count": 56,
+        "projection_chars": 183006,
+        "content_chars": 184693
+      },
+      {
+        "turn": 29,
+        "estimated_input_tokens": 74865,
+        "message_count": 115,
+        "projection_count": 58,
+        "projection_chars": 189543,
+        "content_chars": 191292
+      },
+      {
+        "turn": 30,
+        "estimated_input_tokens": 77444,
+        "message_count": 119,
+        "projection_count": 60,
+        "projection_chars": 196080,
+        "content_chars": 197891
+      },
+      {
+        "turn": 31,
+        "estimated_input_tokens": 80023,
+        "message_count": 123,
+        "projection_count": 62,
+        "projection_chars": 202617,
+        "content_chars": 204490
+      },
+      {
+        "turn": 32,
+        "estimated_input_tokens": 82602,
+        "message_count": 127,
+        "projection_count": 64,
+        "projection_chars": 209154,
+        "content_chars": 211089
+      },
+      {
+        "turn": 33,
+        "estimated_input_tokens": 85181,
+        "message_count": 131,
+        "projection_count": 66,
+        "projection_chars": 215691,
+        "content_chars": 217688
+      },
+      {
+        "turn": 34,
+        "estimated_input_tokens": 87760,
+        "message_count": 135,
+        "projection_count": 68,
+        "projection_chars": 222228,
+        "content_chars": 224287
+      },
+      {
+        "turn": 35,
+        "estimated_input_tokens": 90339,
+        "message_count": 139,
+        "projection_count": 70,
+        "projection_chars": 228765,
+        "content_chars": 230886
+      },
+      {
+        "turn": 36,
+        "estimated_input_tokens": 92918,
+        "message_count": 143,
+        "projection_count": 72,
+        "projection_chars": 235302,
+        "content_chars": 237485
+      },
+      {
+        "turn": 37,
+        "estimated_input_tokens": 95497,
+        "message_count": 147,
+        "projection_count": 74,
+        "projection_chars": 241839,
+        "content_chars": 244084
+      },
+      {
+        "turn": 38,
+        "estimated_input_tokens": 98076,
+        "message_count": 151,
+        "projection_count": 76,
+        "projection_chars": 248376,
+        "content_chars": 250683
+      },
+      {
+        "turn": 39,
+        "estimated_input_tokens": 100655,
+        "message_count": 155,
+        "projection_count": 78,
+        "projection_chars": 254913,
+        "content_chars": 257282
+      },
+      {
+        "turn": 40,
+        "estimated_input_tokens": 103234,
+        "message_count": 159,
+        "projection_count": 80,
+        "projection_chars": 261450,
+        "content_chars": 263881
+      },
+      {
+        "turn": 41,
+        "estimated_input_tokens": 105813,
+        "message_count": 163,
+        "projection_count": 82,
+        "projection_chars": 267987,
+        "content_chars": 270480
+      },
+      {
+        "turn": 42,
+        "estimated_input_tokens": 108392,
+        "message_count": 167,
+        "projection_count": 84,
+        "projection_chars": 274524,
+        "content_chars": 277079
+      },
+      {
+        "turn": 43,
+        "estimated_input_tokens": 110971,
+        "message_count": 171,
+        "projection_count": 86,
+        "projection_chars": 281061,
+        "content_chars": 283678
+      },
+      {
+        "turn": 44,
+        "estimated_input_tokens": 113550,
+        "message_count": 175,
+        "projection_count": 88,
+        "projection_chars": 287598,
+        "content_chars": 290277
+      },
+      {
+        "turn": 45,
+        "estimated_input_tokens": 116129,
+        "message_count": 179,
+        "projection_count": 90,
+        "projection_chars": 294135,
+        "content_chars": 296876
+      },
+      {
+        "turn": 46,
+        "estimated_input_tokens": 118708,
+        "message_count": 183,
+        "projection_count": 92,
+        "projection_chars": 300672,
+        "content_chars": 303475
+      },
+      {
+        "turn": 47,
+        "estimated_input_tokens": 121287,
+        "message_count": 187,
+        "projection_count": 94,
+        "projection_chars": 307209,
+        "content_chars": 310074
+      },
+      {
+        "turn": 48,
+        "estimated_input_tokens": 123866,
+        "message_count": 191,
+        "projection_count": 96,
+        "projection_chars": 313746,
+        "content_chars": 316673
+      },
+      {
+        "turn": 49,
+        "estimated_input_tokens": 126445,
+        "message_count": 195,
+        "projection_count": 98,
+        "projection_chars": 320283,
+        "content_chars": 323272
+      },
+      {
+        "turn": 50,
+        "estimated_input_tokens": 129024,
+        "message_count": 199,
+        "projection_count": 100,
+        "projection_chars": 326820,
+        "content_chars": 329871
+      },
+      {
+        "turn": 51,
+        "estimated_input_tokens": 131603,
+        "message_count": 203,
+        "projection_count": 102,
+        "projection_chars": 333357,
+        "content_chars": 336470
+      },
+      {
+        "turn": 52,
+        "estimated_input_tokens": 134182,
+        "message_count": 207,
+        "projection_count": 104,
+        "projection_chars": 339894,
+        "content_chars": 343069
+      },
+      {
+        "turn": 53,
+        "estimated_input_tokens": 136761,
+        "message_count": 211,
+        "projection_count": 106,
+        "projection_chars": 346431,
+        "content_chars": 349668
+      },
+      {
+        "turn": 54,
+        "estimated_input_tokens": 139340,
+        "message_count": 215,
+        "projection_count": 108,
+        "projection_chars": 352968,
+        "content_chars": 356267
+      },
+      {
+        "turn": 55,
+        "estimated_input_tokens": 141919,
+        "message_count": 219,
+        "projection_count": 110,
+        "projection_chars": 359505,
+        "content_chars": 362866
+      },
+      {
+        "turn": 56,
+        "estimated_input_tokens": 144498,
+        "message_count": 223,
+        "projection_count": 112,
+        "projection_chars": 366042,
+        "content_chars": 369465
+      },
+      {
+        "turn": 57,
+        "estimated_input_tokens": 147077,
+        "message_count": 227,
+        "projection_count": 114,
+        "projection_chars": 372579,
+        "content_chars": 376064
+      },
+      {
+        "turn": 58,
+        "estimated_input_tokens": 149656,
+        "message_count": 231,
+        "projection_count": 116,
+        "projection_chars": 379116,
+        "content_chars": 382663
+      },
+      {
+        "turn": 59,
+        "estimated_input_tokens": 152235,
+        "message_count": 235,
+        "projection_count": 118,
+        "projection_chars": 385653,
+        "content_chars": 389262
+      },
+      {
+        "turn": 60,
+        "estimated_input_tokens": 154814,
+        "message_count": 239,
+        "projection_count": 120,
+        "projection_chars": 392190,
+        "content_chars": 395861
+      }
+    ],
+    "system_message_sha256": "91e52b8038e5422b7ede9dd85fe88398499cbf562880a6d93a6854987457b4eb"
+  },
+  "synthetic_after": {
+    "mode": "synthetic_no_provider_calls",
+    "token_method": "utf8_bytes_div_3_estimate",
+    "context_limit": 1000000,
+    "output_reserve": 393216,
+    "system_stable": true,
+    "factual_prefix_stable": true,
+    "checkpoint_projection_count": 0,
+    "estimated_trigger_tokens": 327663,
+    "samples": [
+      {
+        "turn": 1,
+        "estimated_input_tokens": 2681,
+        "message_count": 3,
+        "projection_count": 2,
+        "projection_chars": 6534,
+        "content_chars": 6567
+      },
+      {
+        "turn": 2,
+        "estimated_input_tokens": 2774,
+        "message_count": 5,
+        "projection_count": 2,
+        "projection_chars": 6534,
+        "content_chars": 6627
+      },
+      {
+        "turn": 3,
+        "estimated_input_tokens": 2867,
+        "message_count": 7,
+        "projection_count": 2,
+        "projection_chars": 6534,
+        "content_chars": 6687
+      },
+      {
+        "turn": 4,
+        "estimated_input_tokens": 2960,
+        "message_count": 9,
+        "projection_count": 2,
+        "projection_chars": 6534,
+        "content_chars": 6747
+      },
+      {
+        "turn": 5,
+        "estimated_input_tokens": 3053,
+        "message_count": 11,
+        "projection_count": 2,
+        "projection_chars": 6534,
+        "content_chars": 6807
+      },
+      {
+        "turn": 6,
+        "estimated_input_tokens": 3146,
+        "message_count": 13,
+        "projection_count": 2,
+        "projection_chars": 6534,
+        "content_chars": 6867
+      },
+      {
+        "turn": 7,
+        "estimated_input_tokens": 3239,
+        "message_count": 15,
+        "projection_count": 2,
+        "projection_chars": 6534,
+        "content_chars": 6927
+      },
+      {
+        "turn": 8,
+        "estimated_input_tokens": 3332,
+        "message_count": 17,
+        "projection_count": 2,
+        "projection_chars": 6534,
+        "content_chars": 6987
+      },
+      {
+        "turn": 9,
+        "estimated_input_tokens": 3425,
+        "message_count": 19,
+        "projection_count": 2,
+        "projection_chars": 6534,
+        "content_chars": 7047
+      },
+      {
+        "turn": 10,
+        "estimated_input_tokens": 3518,
+        "message_count": 21,
+        "projection_count": 2,
+        "projection_chars": 6534,
+        "content_chars": 7107
+      },
+      {
+        "turn": 11,
+        "estimated_input_tokens": 3613,
+        "message_count": 23,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 7170
+      },
+      {
+        "turn": 12,
+        "estimated_input_tokens": 3707,
+        "message_count": 25,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 7232
+      },
+      {
+        "turn": 13,
+        "estimated_input_tokens": 3801,
+        "message_count": 27,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 7294
+      },
+      {
+        "turn": 14,
+        "estimated_input_tokens": 3895,
+        "message_count": 29,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 7356
+      },
+      {
+        "turn": 15,
+        "estimated_input_tokens": 3989,
+        "message_count": 31,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 7418
+      },
+      {
+        "turn": 16,
+        "estimated_input_tokens": 4083,
+        "message_count": 33,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 7480
+      },
+      {
+        "turn": 17,
+        "estimated_input_tokens": 4177,
+        "message_count": 35,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 7542
+      },
+      {
+        "turn": 18,
+        "estimated_input_tokens": 4271,
+        "message_count": 37,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 7604
+      },
+      {
+        "turn": 19,
+        "estimated_input_tokens": 4365,
+        "message_count": 39,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 7666
+      },
+      {
+        "turn": 20,
+        "estimated_input_tokens": 4459,
+        "message_count": 41,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 7728
+      },
+      {
+        "turn": 21,
+        "estimated_input_tokens": 4553,
+        "message_count": 43,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 7790
+      },
+      {
+        "turn": 22,
+        "estimated_input_tokens": 4647,
+        "message_count": 45,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 7852
+      },
+      {
+        "turn": 23,
+        "estimated_input_tokens": 4741,
+        "message_count": 47,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 7914
+      },
+      {
+        "turn": 24,
+        "estimated_input_tokens": 4835,
+        "message_count": 49,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 7976
+      },
+      {
+        "turn": 25,
+        "estimated_input_tokens": 4929,
+        "message_count": 51,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 8038
+      },
+      {
+        "turn": 26,
+        "estimated_input_tokens": 5023,
+        "message_count": 53,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 8100
+      },
+      {
+        "turn": 27,
+        "estimated_input_tokens": 5117,
+        "message_count": 55,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 8162
+      },
+      {
+        "turn": 28,
+        "estimated_input_tokens": 5211,
+        "message_count": 57,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 8224
+      },
+      {
+        "turn": 29,
+        "estimated_input_tokens": 5305,
+        "message_count": 59,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 8286
+      },
+      {
+        "turn": 30,
+        "estimated_input_tokens": 5399,
+        "message_count": 61,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 8348
+      },
+      {
+        "turn": 31,
+        "estimated_input_tokens": 5493,
+        "message_count": 63,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 8410
+      },
+      {
+        "turn": 32,
+        "estimated_input_tokens": 5587,
+        "message_count": 65,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 8472
+      },
+      {
+        "turn": 33,
+        "estimated_input_tokens": 5681,
+        "message_count": 67,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 8534
+      },
+      {
+        "turn": 34,
+        "estimated_input_tokens": 5775,
+        "message_count": 69,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 8596
+      },
+      {
+        "turn": 35,
+        "estimated_input_tokens": 5869,
+        "message_count": 71,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 8658
+      },
+      {
+        "turn": 36,
+        "estimated_input_tokens": 5963,
+        "message_count": 73,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 8720
+      },
+      {
+        "turn": 37,
+        "estimated_input_tokens": 6057,
+        "message_count": 75,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 8782
+      },
+      {
+        "turn": 38,
+        "estimated_input_tokens": 6151,
+        "message_count": 77,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 8844
+      },
+      {
+        "turn": 39,
+        "estimated_input_tokens": 6245,
+        "message_count": 79,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 8906
+      },
+      {
+        "turn": 40,
+        "estimated_input_tokens": 6339,
+        "message_count": 81,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 8968
+      },
+      {
+        "turn": 41,
+        "estimated_input_tokens": 6433,
+        "message_count": 83,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 9030
+      },
+      {
+        "turn": 42,
+        "estimated_input_tokens": 6527,
+        "message_count": 85,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 9092
+      },
+      {
+        "turn": 43,
+        "estimated_input_tokens": 6621,
+        "message_count": 87,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 9154
+      },
+      {
+        "turn": 44,
+        "estimated_input_tokens": 6715,
+        "message_count": 89,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 9216
+      },
+      {
+        "turn": 45,
+        "estimated_input_tokens": 6809,
+        "message_count": 91,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 9278
+      },
+      {
+        "turn": 46,
+        "estimated_input_tokens": 6903,
+        "message_count": 93,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 9340
+      },
+      {
+        "turn": 47,
+        "estimated_input_tokens": 6997,
+        "message_count": 95,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 9402
+      },
+      {
+        "turn": 48,
+        "estimated_input_tokens": 7091,
+        "message_count": 97,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 9464
+      },
+      {
+        "turn": 49,
+        "estimated_input_tokens": 7185,
+        "message_count": 99,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 9526
+      },
+      {
+        "turn": 50,
+        "estimated_input_tokens": 7279,
+        "message_count": 101,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 9588
+      },
+      {
+        "turn": 51,
+        "estimated_input_tokens": 7373,
+        "message_count": 103,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 9650
+      },
+      {
+        "turn": 52,
+        "estimated_input_tokens": 7467,
+        "message_count": 105,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 9712
+      },
+      {
+        "turn": 53,
+        "estimated_input_tokens": 7561,
+        "message_count": 107,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 9774
+      },
+      {
+        "turn": 54,
+        "estimated_input_tokens": 7655,
+        "message_count": 109,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 9836
+      },
+      {
+        "turn": 55,
+        "estimated_input_tokens": 7749,
+        "message_count": 111,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 9898
+      },
+      {
+        "turn": 56,
+        "estimated_input_tokens": 7843,
+        "message_count": 113,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 9960
+      },
+      {
+        "turn": 57,
+        "estimated_input_tokens": 7937,
+        "message_count": 115,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 10022
+      },
+      {
+        "turn": 58,
+        "estimated_input_tokens": 8031,
+        "message_count": 117,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 10084
+      },
+      {
+        "turn": 59,
+        "estimated_input_tokens": 8125,
+        "message_count": 119,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 10146
+      },
+      {
+        "turn": 60,
+        "estimated_input_tokens": 8219,
+        "message_count": 121,
+        "projection_count": 2,
+        "projection_chars": 6537,
+        "content_chars": 10208
+      }
+    ],
+    "system_message_sha256": "91e52b8038e5422b7ede9dd85fe88398499cbf562880a6d93a6854987457b4eb"
+  },
+  "compression_trigger_fixture": {
+    "mode": "synthetic_no_provider_calls",
+    "legacy_projection_count": 50,
+    "test_trigger_estimated_tokens": 10000,
+    "results": {
+      "before": {
+        "summary_requests": 1,
+        "compacted": true
+      },
+      "after": {
+        "summary_requests": 0,
+        "compacted": false
+      }
+    }
+  },
+  "historical_requests": [
+    {
+      "label": "A",
+      "local_start": "2026-11-27 15:47:27.689303",
+      "run_id": "72fe122d-ee7a-49f0-adde-344c6a9393de",
+      "checkpoint_id": "1f1ea3a9-b7bc-6d4f-8485-0f3dabd51bf6",
+      "checkpoint_messages": 68,
+      "usage_by_phase": [
+        {
+          "phase": "agent",
+          "calls": 113,
+          "total_input_tokens": 19362478,
+          "peak_input_tokens": 317874
+        },
+        {
+          "phase": "compaction",
+          "calls": 3,
+          "total_input_tokens": 1005046,
+          "peak_input_tokens": 344520
+        }
+      ],
+      "compaction_events": [
+        {
+          "from_messages": "144",
+          "to_messages": "12"
+        },
+        {
+          "from_messages": "104",
+          "to_messages": "8"
+        },
+        {
+          "from_messages": "121",
+          "to_messages": "10"
+        }
+      ],
+      "requests": [
+        {
+          "sequence": 4,
+          "phase": "agent",
+          "model_call_id": "71fb2602-c568-4709-b4d0-81b90e5afb47",
+          "manifest_sha256": "58101ca024a38269573c84842a63f4b4ff4641ab4410ca87edd525d6a9a50131",
+          "reported_input_tokens": 25226,
+          "historical_estimated_input_tokens": 32183,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 3,
+          "historical_projections": {
+            "host_context_update": 1
+          },
+          "historical_content_chars": 2775,
+          "filtered_messages": 3,
+          "filtered_projections": 1,
+          "filtered_content_chars": 2775,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 19,
+          "phase": "agent",
+          "model_call_id": "555963db-d2db-42fa-8cad-188120d96af4",
+          "manifest_sha256": "edd7be742754e6afbb3b9ffd43ba04e64771b2ebb9d694419c493fe154fae016",
+          "reported_input_tokens": 30504,
+          "historical_estimated_input_tokens": 37941,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 8,
+          "historical_projections": {
+            "host_context_update": 2,
+            "host_history_reference": 1
+          },
+          "historical_content_chars": 16510,
+          "filtered_messages": 7,
+          "filtered_projections": 2,
+          "filtered_content_chars": 14565,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 45,
+          "phase": "agent",
+          "model_call_id": "995e683b-d9ea-4963-8796-25657cc8f2fb",
+          "manifest_sha256": "05ed05d2910d23dffbb5004b44167e978c69d16238e5c38b42e2f1225459f783",
+          "reported_input_tokens": 39715,
+          "historical_estimated_input_tokens": 48115,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 15,
+          "historical_projections": {
+            "host_context_update": 3,
+            "host_history_reference": 2
+          },
+          "historical_content_chars": 42340,
+          "filtered_messages": 12,
+          "filtered_projections": 2,
+          "filtered_content_chars": 34604,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 67,
+          "phase": "agent",
+          "model_call_id": "abd5e885-d757-4ba6-b82a-1b498e722925",
+          "manifest_sha256": "c77a2ce697250d8eb50031d9bf575bee7ffaa40e8d9fc66261237b8b81074ef7",
+          "reported_input_tokens": 48692,
+          "historical_estimated_input_tokens": 57704,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 22,
+          "historical_projections": {
+            "host_context_update": 4,
+            "host_history_reference": 3
+          },
+          "historical_content_chars": 66929,
+          "filtered_messages": 17,
+          "filtered_projections": 2,
+          "filtered_content_chars": 53391,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 87,
+          "phase": "agent",
+          "model_call_id": "df2e0736-b28d-4d6c-89bb-7af17048d477",
+          "manifest_sha256": "ac3e57b4b01502e8f0e84d63eedbdc6524f514c161a25b336bc11dca8eddddd3",
+          "reported_input_tokens": 58587,
+          "historical_estimated_input_tokens": 68335,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 28,
+          "historical_projections": {
+            "host_context_update": 5,
+            "host_history_reference": 4
+          },
+          "historical_content_chars": 91907,
+          "filtered_messages": 21,
+          "filtered_projections": 2,
+          "filtered_content_chars": 72566,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 100,
+          "phase": "agent",
+          "model_call_id": "6e2c616a-6ef4-44b8-b991-2406e72473e3",
+          "manifest_sha256": "1a985897cfd2307c4d1646960530deb33bfd2f65cc0392becacc0aaf7833320a",
+          "reported_input_tokens": 70182,
+          "historical_estimated_input_tokens": 80757,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 31,
+          "historical_projections": {
+            "host_context_update": 6,
+            "host_history_reference": 4
+          },
+          "historical_content_chars": 123310,
+          "filtered_messages": 23,
+          "filtered_projections": 2,
+          "filtered_content_chars": 100640,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 112,
+          "phase": "agent",
+          "model_call_id": "f9296be7-4bfa-4306-8ad9-6a546f35b943",
+          "manifest_sha256": "32ccf5ee459c21aba5aff0261c9a174ab0c5ebbace228e3ee862bca88e36a1d4",
+          "reported_input_tokens": 77540,
+          "historical_estimated_input_tokens": 89410,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 34,
+          "historical_projections": {
+            "host_context_update": 7,
+            "host_history_reference": 4
+          },
+          "historical_content_chars": 142087,
+          "filtered_messages": 25,
+          "filtered_projections": 2,
+          "filtered_content_chars": 102498,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 123,
+          "phase": "agent",
+          "model_call_id": "e548aae8-63eb-4383-8cde-44676e02ed95",
+          "manifest_sha256": "0541375e736c7c9cbc6d21f9536e28b7514777138641191eb6325ce72632ba8e",
+          "reported_input_tokens": 83354,
+          "historical_estimated_input_tokens": 96116,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 37,
+          "historical_projections": {
+            "host_context_update": 8,
+            "host_history_reference": 4
+          },
+          "historical_content_chars": 158627,
+          "filtered_messages": 27,
+          "filtered_projections": 2,
+          "filtered_content_chars": 115709,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 136,
+          "phase": "agent",
+          "model_call_id": "65cfdcc8-badb-432b-ae5a-717842edf287",
+          "manifest_sha256": "cb3a82c15029e7c6950ca451c84df844d9e5b0aed79a693c5b7cc8185b957045",
+          "reported_input_tokens": 88021,
+          "historical_estimated_input_tokens": 101313,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 40,
+          "historical_projections": {
+            "host_context_update": 9,
+            "host_history_reference": 4
+          },
+          "historical_content_chars": 170462,
+          "filtered_messages": 29,
+          "filtered_projections": 2,
+          "filtered_content_chars": 124215,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 155,
+          "phase": "agent",
+          "model_call_id": "a3f302d4-9d2d-4004-8ebc-8b3c3c7b16aa",
+          "manifest_sha256": "a4fa93f53282a0730852a9f0ce04103009509edd1a903a73118e1c454f27df03",
+          "reported_input_tokens": 91688,
+          "historical_estimated_input_tokens": 105494,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 43,
+          "historical_projections": {
+            "host_context_update": 10,
+            "host_history_reference": 4
+          },
+          "historical_content_chars": 178291,
+          "filtered_messages": 31,
+          "filtered_projections": 2,
+          "filtered_content_chars": 128715,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 188,
+          "phase": "agent",
+          "model_call_id": "08e99d7a-9b9e-4424-b143-5a30a099ed39",
+          "manifest_sha256": "3f6fb214a5c8a0a1116bf76243844400c2f47ada68b1e35c3caecf05b06307de",
+          "reported_input_tokens": 106192,
+          "historical_estimated_input_tokens": 121065,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 48,
+          "historical_projections": {
+            "host_context_update": 11,
+            "host_history_reference": 5
+          },
+          "historical_content_chars": 218954,
+          "filtered_messages": 34,
+          "filtered_projections": 2,
+          "filtered_content_chars": 163575,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 200,
+          "phase": "agent",
+          "model_call_id": "9ad5bef8-8e34-4096-a3e5-8f998e38a943",
+          "manifest_sha256": "5c6ff1f0e61868cf4683b359ed2894d6ca3f66df497c9662d0b2b572fd019f43",
+          "reported_input_tokens": 109451,
+          "historical_estimated_input_tokens": 124641,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 51,
+          "historical_projections": {
+            "host_context_update": 12,
+            "host_history_reference": 5
+          },
+          "historical_content_chars": 226646,
+          "filtered_messages": 36,
+          "filtered_projections": 2,
+          "filtered_content_chars": 149446,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 215,
+          "phase": "agent",
+          "model_call_id": "88c3a7b5-083b-40e1-ba70-7919d72f7dd2",
+          "manifest_sha256": "29b1c57418de2bb9c9320da94c22eb52776110c77ff6b954606aeb942e24301b",
+          "reported_input_tokens": 118786,
+          "historical_estimated_input_tokens": 135007,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 54,
+          "historical_projections": {
+            "host_context_update": 13,
+            "host_history_reference": 5
+          },
+          "historical_content_chars": 248513,
+          "filtered_messages": 38,
+          "filtered_projections": 2,
+          "filtered_content_chars": 167983,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 236,
+          "phase": "agent",
+          "model_call_id": "007fd6c1-56d1-4110-aaf3-3f5c4e3791df",
+          "manifest_sha256": "54f1b09d3849456713ccbc3588a88ea481903d39de3b271a9807b0c008dbb73f",
+          "reported_input_tokens": 123977,
+          "historical_estimated_input_tokens": 141059,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 57,
+          "historical_projections": {
+            "host_context_update": 14,
+            "host_history_reference": 5
+          },
+          "historical_content_chars": 259372,
+          "filtered_messages": 40,
+          "filtered_projections": 2,
+          "filtered_content_chars": 175512,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 249,
+          "phase": "agent",
+          "model_call_id": "c94945a7-2e99-4f6a-aefa-dee74a7d57f5",
+          "manifest_sha256": "03b5a5dbfc498f400c536f6f4211f980fdb499767947735d6be335dcc5ae94fe",
+          "reported_input_tokens": 130639,
+          "historical_estimated_input_tokens": 148849,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 60,
+          "historical_projections": {
+            "host_context_update": 15,
+            "host_history_reference": 5
+          },
+          "historical_content_chars": 275429,
+          "filtered_messages": 42,
+          "filtered_projections": 2,
+          "filtered_content_chars": 188239,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 260,
+          "phase": "agent",
+          "model_call_id": "6e35b9fc-0d97-47ff-82dd-722a5044bbd9",
+          "manifest_sha256": "836a08c03dcf0cbf6376eedc4cb69efbc423e2b86597d7160e70147257a27330",
+          "reported_input_tokens": 143450,
+          "historical_estimated_input_tokens": 162172,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 63,
+          "historical_projections": {
+            "host_context_update": 16,
+            "host_history_reference": 5
+          },
+          "historical_content_chars": 308794,
+          "filtered_messages": 44,
+          "filtered_projections": 2,
+          "filtered_content_chars": 218274,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 273,
+          "phase": "agent",
+          "model_call_id": "6b5fa85a-5152-4b99-a083-8441685774cf",
+          "manifest_sha256": "65966c8da16e7b8c404b21a10e2f48e8c46c2bf611ef52ff021dcdb4bd17981c",
+          "reported_input_tokens": 147572,
+          "historical_estimated_input_tokens": 166732,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 66,
+          "historical_projections": {
+            "host_context_update": 17,
+            "host_history_reference": 5
+          },
+          "historical_content_chars": 318018,
+          "filtered_messages": 46,
+          "filtered_projections": 2,
+          "filtered_content_chars": 201787,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 289,
+          "phase": "agent",
+          "model_call_id": "ed98708d-322e-4635-b609-41afa985189a",
+          "manifest_sha256": "f67613efabcde536d5635a4e54e1e9edd6774d0c94cf1afbe8f6b8a356610fd6",
+          "reported_input_tokens": 151459,
+          "historical_estimated_input_tokens": 170836,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 70,
+          "historical_projections": {
+            "host_context_update": 18,
+            "host_history_reference": 6
+          },
+          "historical_content_chars": 327569,
+          "filtered_messages": 48,
+          "filtered_projections": 2,
+          "filtered_content_chars": 205539,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 338,
+          "phase": "agent",
+          "model_call_id": "0f34aaf6-10d3-4e50-8166-5ae048c9859d",
+          "manifest_sha256": "232352e883ca911982cbd22f9a8870db70eb1576b32dd420452ddc5c78727b9d",
+          "reported_input_tokens": 157411,
+          "historical_estimated_input_tokens": 177259,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 73,
+          "historical_projections": {
+            "host_context_update": 19,
+            "host_history_reference": 6
+          },
+          "historical_content_chars": 340930,
+          "filtered_messages": 50,
+          "filtered_projections": 2,
+          "filtered_content_chars": 215570,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 352,
+          "phase": "agent",
+          "model_call_id": "b5e4e1a1-9581-4170-98af-2ebc0c036583",
+          "manifest_sha256": "07abdb3e495f90d4d1706b06b6f6c5b8e24bf6322186c23b2870e501f375152e",
+          "reported_input_tokens": 161211,
+          "historical_estimated_input_tokens": 181436,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 76,
+          "historical_projections": {
+            "host_context_update": 20,
+            "host_history_reference": 6
+          },
+          "historical_content_chars": 348914,
+          "filtered_messages": 52,
+          "filtered_projections": 2,
+          "filtered_content_chars": 220224,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 365,
+          "phase": "agent",
+          "model_call_id": "5493252d-42bc-436c-95f9-304d109dcd25",
+          "manifest_sha256": "736227e8f7fe47da44f3b7c3928a386422e51bbaa4e9dcbc1af6306d685d414a",
+          "reported_input_tokens": 178696,
+          "historical_estimated_input_tokens": 200053,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 79,
+          "historical_projections": {
+            "host_context_update": 21,
+            "host_history_reference": 6
+          },
+          "historical_content_chars": 397467,
+          "filtered_messages": 54,
+          "filtered_projections": 2,
+          "filtered_content_chars": 265447,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 392,
+          "phase": "agent",
+          "model_call_id": "0a82a997-40c5-4d3b-82d0-d8907e802df6",
+          "manifest_sha256": "dd08650626e97f686a3a6c04a4121f06f5f16d717eecf0ec8da793dc77c9a4cd",
+          "reported_input_tokens": 185989,
+          "historical_estimated_input_tokens": 208038,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 82,
+          "historical_projections": {
+            "host_context_update": 22,
+            "host_history_reference": 6
+          },
+          "historical_content_chars": 416487,
+          "filtered_messages": 56,
+          "filtered_projections": 2,
+          "filtered_content_chars": 255417,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 406,
+          "phase": "agent",
+          "model_call_id": "a63d1813-57be-4910-99a9-bbb5e87eadfc",
+          "manifest_sha256": "687ae14edbf7753840f3a2ecfd94cb508c2bcbf844a29944ea35d274f16a25a8",
+          "reported_input_tokens": 191917,
+          "historical_estimated_input_tokens": 214519,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 87,
+          "historical_projections": {
+            "host_context_update": 23,
+            "host_history_reference": 7
+          },
+          "historical_content_chars": 432878,
+          "filtered_messages": 59,
+          "filtered_projections": 2,
+          "filtered_content_chars": 266003,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 418,
+          "phase": "agent",
+          "model_call_id": "b336a477-fa31-408c-a5d0-5fefa9a51f40",
+          "manifest_sha256": "16d14835ceb07214184e5214893bba5aea9c4ceade8a15128cc5109754cd2e52",
+          "reported_input_tokens": 197710,
+          "historical_estimated_input_tokens": 219772,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 90,
+          "historical_projections": {
+            "host_context_update": 24,
+            "host_history_reference": 7
+          },
+          "historical_content_chars": 445677,
+          "filtered_messages": 61,
+          "filtered_projections": 2,
+          "filtered_content_chars": 275472,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 431,
+          "phase": "agent",
+          "model_call_id": "e4af3806-5ed7-47c4-aec1-ea2b2245554a",
+          "manifest_sha256": "f462cca4b6e222c58c369bfb5f5c9d370673741838741521887bb3470447b132",
+          "reported_input_tokens": 203283,
+          "historical_estimated_input_tokens": 225375,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 93,
+          "historical_projections": {
+            "host_context_update": 25,
+            "host_history_reference": 7
+          },
+          "historical_content_chars": 457549,
+          "filtered_messages": 63,
+          "filtered_projections": 2,
+          "filtered_content_chars": 284014,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 455,
+          "phase": "agent",
+          "model_call_id": "37f6e487-5a97-478a-8737-22098f913b3f",
+          "manifest_sha256": "f0eba471fe02de332f099d0ee26bd8f1170a83ecf2364c41735c1f7edae4f26e",
+          "reported_input_tokens": 216356,
+          "historical_estimated_input_tokens": 238715,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 96,
+          "historical_projections": {
+            "host_context_update": 26,
+            "host_history_reference": 7
+          },
+          "historical_content_chars": 492249,
+          "filtered_messages": 65,
+          "filtered_projections": 2,
+          "filtered_content_chars": 315384,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 476,
+          "phase": "agent",
+          "model_call_id": "0de5f0c1-e10e-45c7-9127-f56a6d5a1d94",
+          "manifest_sha256": "6a3c411c07bdde1fa6054009515f472891e5be426168445ec064f3644df576b0",
+          "reported_input_tokens": 220359,
+          "historical_estimated_input_tokens": 243152,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 100,
+          "historical_projections": {
+            "host_context_update": 27,
+            "host_history_reference": 8
+          },
+          "historical_content_chars": 502148,
+          "filtered_messages": 67,
+          "filtered_projections": 2,
+          "filtered_content_chars": 293749,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 489,
+          "phase": "agent",
+          "model_call_id": "0f94704a-b795-49b8-a094-066d46eca09f",
+          "manifest_sha256": "6733ee9e632d4115eac73b8abd50cfd14587002e588dea96eaa38def36eef481",
+          "reported_input_tokens": 222482,
+          "historical_estimated_input_tokens": 245453,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 103,
+          "historical_projections": {
+            "host_context_update": 28,
+            "host_history_reference": 8
+          },
+          "historical_content_chars": 507118,
+          "filtered_messages": 69,
+          "filtered_projections": 2,
+          "filtered_content_chars": 295292,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 502,
+          "phase": "agent",
+          "model_call_id": "25e98e6b-ebf2-4c29-bc6f-19fcc4bbc1a7",
+          "manifest_sha256": "8995728c84a61005cfa64ca9d5cd84820fea770659b6ebabd7ee2d08660a7d01",
+          "reported_input_tokens": 224561,
+          "historical_estimated_input_tokens": 247692,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 106,
+          "historical_projections": {
+            "host_context_update": 29,
+            "host_history_reference": 8
+          },
+          "historical_content_chars": 511830,
+          "filtered_messages": 71,
+          "filtered_projections": 2,
+          "filtered_content_chars": 296577,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 520,
+          "phase": "agent",
+          "model_call_id": "7f795e52-7502-456c-942e-1f9ed21c961c",
+          "manifest_sha256": "79d57129c431a581a712d5150c74b011a65a669ebefc11747e3dc9b11a2a61ed",
+          "reported_input_tokens": 232770,
+          "historical_estimated_input_tokens": 256336,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 111,
+          "historical_projections": {
+            "host_context_update": 30,
+            "host_history_reference": 9
+          },
+          "historical_content_chars": 533400,
+          "filtered_messages": 74,
+          "filtered_projections": 2,
+          "filtered_content_chars": 312221,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 532,
+          "phase": "agent",
+          "model_call_id": "a4ebc372-2f1a-4071-9e97-04a9fc7f8dc1",
+          "manifest_sha256": "68bf6e980a0782a1a17f2ff24bfde80847b14789b3890e58d57aab09b84c8240",
+          "reported_input_tokens": 246559,
+          "historical_estimated_input_tokens": 270665,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 114,
+          "historical_projections": {
+            "host_context_update": 31,
+            "host_history_reference": 9
+          },
+          "historical_content_chars": 570287,
+          "filtered_messages": 76,
+          "filtered_projections": 2,
+          "filtered_content_chars": 345681,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 543,
+          "phase": "agent",
+          "model_call_id": "15467d0b-b921-4c73-a14c-59c9031b79f8",
+          "manifest_sha256": "67e89e708c93008a51532d4ffd76992c1b2ac26640f281ed680cdac5ce357d13",
+          "reported_input_tokens": 250694,
+          "historical_estimated_input_tokens": 275189,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 117,
+          "historical_projections": {
+            "host_context_update": 32,
+            "host_history_reference": 9
+          },
+          "historical_content_chars": 578767,
+          "filtered_messages": 78,
+          "filtered_projections": 2,
+          "filtered_content_chars": 325013,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 556,
+          "phase": "agent",
+          "model_call_id": "dfdf358f-4cc4-40f9-abbb-b04495716626",
+          "manifest_sha256": "ce6c464f71716c43e1d12f2270c7941a0b387451159b116830360cb6d729ee4d",
+          "reported_input_tokens": 254823,
+          "historical_estimated_input_tokens": 279641,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 120,
+          "historical_projections": {
+            "host_context_update": 33,
+            "host_history_reference": 9
+          },
+          "historical_content_chars": 587785,
+          "filtered_messages": 80,
+          "filtered_projections": 2,
+          "filtered_content_chars": 330604,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 570,
+          "phase": "agent",
+          "model_call_id": "2707aa34-c611-4e09-a56b-b518b3b87303",
+          "manifest_sha256": "9ff3497b4dd13cb455b97f01f07dad936d5e9c6a40ec32540655424fa236596f",
+          "reported_input_tokens": 258878,
+          "historical_estimated_input_tokens": 284003,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 123,
+          "historical_projections": {
+            "host_context_update": 34,
+            "host_history_reference": 9
+          },
+          "historical_content_chars": 596524,
+          "filtered_messages": 82,
+          "filtered_projections": 2,
+          "filtered_content_chars": 335916,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 581,
+          "phase": "agent",
+          "model_call_id": "e92479f8-137a-43eb-8325-d6fc4ae7b6b2",
+          "manifest_sha256": "0af1d4acf5ce53ac56a111dd281e6b87dd4f84dcc53ac4ee790097782db7b278",
+          "reported_input_tokens": 263103,
+          "historical_estimated_input_tokens": 288468,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 126,
+          "historical_projections": {
+            "host_context_update": 35,
+            "host_history_reference": 9
+          },
+          "historical_content_chars": 606101,
+          "filtered_messages": 84,
+          "filtered_projections": 2,
+          "filtered_content_chars": 342066,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 595,
+          "phase": "agent",
+          "model_call_id": "c2d28ec0-4e18-4b1c-a93f-2c97494a3f3d",
+          "manifest_sha256": "0504169f3d4497da9f8c039dfd52631c71e537be16b37151c650ab71ea83b796",
+          "reported_input_tokens": 279668,
+          "historical_estimated_input_tokens": 305324,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 131,
+          "historical_projections": {
+            "host_context_update": 36,
+            "host_history_reference": 10
+          },
+          "historical_content_chars": 649146,
+          "filtered_messages": 87,
+          "filtered_projections": 2,
+          "filtered_content_chars": 379205,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 610,
+          "phase": "agent",
+          "model_call_id": "719ee999-ce8d-4211-a4ed-29330b9360d9",
+          "manifest_sha256": "835717faf137ee178946519531fc463d75c3dcc27b51dbe5e8e7b4b5006f4310",
+          "reported_input_tokens": 285121,
+          "historical_estimated_input_tokens": 311574,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 134,
+          "historical_projections": {
+            "host_context_update": 37,
+            "host_history_reference": 10
+          },
+          "historical_content_chars": 663145,
+          "filtered_messages": 89,
+          "filtered_projections": 2,
+          "filtered_content_chars": 364056,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 634,
+          "phase": "agent",
+          "model_call_id": "c596f200-0029-4477-b971-34c643167bfe",
+          "manifest_sha256": "deb1b41d4e9569daf60a36392adb6cafbcbfd01f8afb41b012f3af65440cc11a",
+          "reported_input_tokens": 290484,
+          "historical_estimated_input_tokens": 317477,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 137,
+          "historical_projections": {
+            "host_context_update": 38,
+            "host_history_reference": 10
+          },
+          "historical_content_chars": 673606,
+          "filtered_messages": 91,
+          "filtered_projections": 2,
+          "filtered_content_chars": 371090,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 645,
+          "phase": "agent",
+          "model_call_id": "67b05ba3-2441-4d45-87a9-4166ff086316",
+          "manifest_sha256": "947db602bc0aaa1d621ece3988ec7ae090a7f9e90e1b5009fb65b1db09e43ab3",
+          "reported_input_tokens": 296697,
+          "historical_estimated_input_tokens": 324104,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 140,
+          "historical_projections": {
+            "host_context_update": 39,
+            "host_history_reference": 10
+          },
+          "historical_content_chars": 689156,
+          "filtered_messages": 93,
+          "filtered_projections": 2,
+          "filtered_content_chars": 383213,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 656,
+          "phase": "agent",
+          "model_call_id": "fcd21f3b-4495-46b2-8131-a148e39d5e53",
+          "manifest_sha256": "a13906eb017363e90a4d88490e09b56bde0af027e5aa5d87b19fca89d21e90e0",
+          "reported_input_tokens": 301182,
+          "historical_estimated_input_tokens": 329028,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 143,
+          "historical_projections": {
+            "host_context_update": 40,
+            "host_history_reference": 10
+          },
+          "historical_content_chars": 698431,
+          "filtered_messages": 95,
+          "filtered_projections": 2,
+          "filtered_content_chars": 389061,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 669,
+          "phase": "compaction",
+          "model_call_id": "b7af63cc-e01c-40cc-9418-cde0870724b7",
+          "manifest_sha256": "7c4b0cfad2947c698ca785b2707a7ec315e0b5a22761fb24ee36b3966ee673c2",
+          "reported_input_tokens": 335894,
+          "historical_estimated_input_tokens": 388558,
+          "system_sha256": null,
+          "tools_sha256": null
+        },
+        {
+          "sequence": 674,
+          "phase": "agent",
+          "model_call_id": "a18226ef-5a47-45d2-a2a6-f7aed8e36cf2",
+          "manifest_sha256": "8b585342070a2e1840512183c0c2bf9d18ac8199313f9422cb6f05b9f120d505",
+          "reported_input_tokens": 61000,
+          "historical_estimated_input_tokens": 69416,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 15,
+          "historical_projections": {
+            "host_context_update": 4,
+            "host_history_reference": 1
+          },
+          "historical_content_chars": 86927,
+          "filtered_messages": 12,
+          "filtered_projections": 2,
+          "filtered_content_chars": 76646,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 688,
+          "phase": "agent",
+          "model_call_id": "0f11e9f0-08d5-41a0-9eb8-3ff0f716c6db",
+          "manifest_sha256": "3f30a0a1beaf6dd8cace2340e2f3acaf63256828170f8c115da14975f10db427",
+          "reported_input_tokens": 65440,
+          "historical_estimated_input_tokens": 74087,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 18,
+          "historical_projections": {
+            "host_context_update": 5,
+            "host_history_reference": 1
+          },
+          "historical_content_chars": 96853,
+          "filtered_messages": 14,
+          "filtered_projections": 2,
+          "filtered_content_chars": 53296,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 698,
+          "phase": "agent",
+          "model_call_id": "72fb7d22-ca26-4c74-875f-f5084325ac2d",
+          "manifest_sha256": "f86d4c66498dca81b9ae7c432840ff4583943ec1576e5049640c74db6daeb8f0",
+          "reported_input_tokens": 69732,
+          "historical_estimated_input_tokens": 78566,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 21,
+          "historical_projections": {
+            "host_context_update": 6,
+            "host_history_reference": 1
+          },
+          "historical_content_chars": 106215,
+          "filtered_messages": 16,
+          "filtered_projections": 2,
+          "filtered_content_chars": 55103,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 709,
+          "phase": "agent",
+          "model_call_id": "a90e07d7-c213-4ace-a51e-b6f6a52ea2be",
+          "manifest_sha256": "e08161d51464cda00f0ba045e9e615774613ebbd23b94ac08b142ab9efe1cb75",
+          "reported_input_tokens": 79831,
+          "historical_estimated_input_tokens": 87876,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 24,
+          "historical_projections": {
+            "host_context_update": 7,
+            "host_history_reference": 1
+          },
+          "historical_content_chars": 128308,
+          "filtered_messages": 18,
+          "filtered_projections": 2,
+          "filtered_content_chars": 69641,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 722,
+          "phase": "agent",
+          "model_call_id": "61df0937-6ed1-44e5-b5fe-7bd9c1c02ad5",
+          "manifest_sha256": "05d72507eda4f7bbeb2f08551a38ca9ac0e3c887ac168a5b4fa0dbb50a7dcd2c",
+          "reported_input_tokens": 85829,
+          "historical_estimated_input_tokens": 94235,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 28,
+          "historical_projections": {
+            "host_context_update": 8,
+            "host_history_reference": 2
+          },
+          "historical_content_chars": 142079,
+          "filtered_messages": 20,
+          "filtered_projections": 2,
+          "filtered_content_chars": 70076,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 734,
+          "phase": "agent",
+          "model_call_id": "e7e67587-a049-4aae-8a38-79e6f52f2177",
+          "manifest_sha256": "dcccee30d196449919b5655ff7d470bc2698ded32d4ab13433637cdc903bb856",
+          "reported_input_tokens": 100077,
+          "historical_estimated_input_tokens": 108828,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 31,
+          "historical_projections": {
+            "host_context_update": 9,
+            "host_history_reference": 2
+          },
+          "historical_content_chars": 180127,
+          "filtered_messages": 22,
+          "filtered_projections": 2,
+          "filtered_content_chars": 100527,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 746,
+          "phase": "agent",
+          "model_call_id": "e419ce40-a2bf-48af-adcc-b7963d3e67b1",
+          "manifest_sha256": "0d08507e72bb6290cce5a346ca84320033069ec45aa187e4177af65214c2fab6",
+          "reported_input_tokens": 108616,
+          "historical_estimated_input_tokens": 118284,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 34,
+          "historical_projections": {
+            "host_context_update": 10,
+            "host_history_reference": 2
+          },
+          "historical_content_chars": 199807,
+          "filtered_messages": 24,
+          "filtered_projections": 2,
+          "filtered_content_chars": 86889,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 757,
+          "phase": "agent",
+          "model_call_id": "35a960e6-557c-4def-9dd6-844cd3ab994c",
+          "manifest_sha256": "0da79d28c1cbc79db49fc3cb4be9b59fe0364b16d64bee7dfd3b8e550f5c3c21",
+          "reported_input_tokens": 115654,
+          "historical_estimated_input_tokens": 125842,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 38,
+          "historical_projections": {
+            "host_context_update": 11,
+            "host_history_reference": 3
+          },
+          "historical_content_chars": 216358,
+          "filtered_messages": 26,
+          "filtered_projections": 2,
+          "filtered_content_chars": 93344,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 770,
+          "phase": "agent",
+          "model_call_id": "706a36a5-c18c-4e67-9cf1-173b0bad35ac",
+          "manifest_sha256": "2239f60f401cb014f5b7438639e58d62d9e36d392c8ee321d7b38e08a82ed5b5",
+          "reported_input_tokens": 120192,
+          "historical_estimated_input_tokens": 130518,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 41,
+          "historical_projections": {
+            "host_context_update": 12,
+            "host_history_reference": 3
+          },
+          "historical_content_chars": 226310,
+          "filtered_messages": 28,
+          "filtered_projections": 2,
+          "filtered_content_chars": 95657,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 787,
+          "phase": "agent",
+          "model_call_id": "28fec518-01e4-446f-b6b4-061d733a2b76",
+          "manifest_sha256": "e3899f1f39ed94f28f94ea3c15e74ad6c00d3358d17e776c252ed8e9cdd64e9b",
+          "reported_input_tokens": 127252,
+          "historical_estimated_input_tokens": 137966,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 44,
+          "historical_projections": {
+            "host_context_update": 13,
+            "host_history_reference": 3
+          },
+          "historical_content_chars": 240418,
+          "filtered_messages": 30,
+          "filtered_projections": 2,
+          "filtered_content_chars": 102126,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 799,
+          "phase": "agent",
+          "model_call_id": "11654c46-2687-4ad8-97ea-ddaf16b83f5e",
+          "manifest_sha256": "40cd70a66e953cf264a847b1341db3e0b40efb0495ba8a1e4d93b49cfec5ed53",
+          "reported_input_tokens": 143236,
+          "historical_estimated_input_tokens": 154521,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 47,
+          "historical_projections": {
+            "host_context_update": 14,
+            "host_history_reference": 3
+          },
+          "historical_content_chars": 283008,
+          "filtered_messages": 32,
+          "filtered_projections": 2,
+          "filtered_content_chars": 137077,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 810,
+          "phase": "agent",
+          "model_call_id": "b61bdc3d-ada3-48a1-87a5-c7c4c815422b",
+          "manifest_sha256": "348e8ad16d94e9518b87587ced6c3d073db90a667e17409f62e23acf63926dc9",
+          "reported_input_tokens": 148866,
+          "historical_estimated_input_tokens": 160560,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 50,
+          "historical_projections": {
+            "host_context_update": 15,
+            "host_history_reference": 3
+          },
+          "historical_content_chars": 296640,
+          "filtered_messages": 34,
+          "filtered_projections": 2,
+          "filtered_content_chars": 117349,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 823,
+          "phase": "agent",
+          "model_call_id": "7e75fb5a-6f3d-48f0-900c-5539572fc9b0",
+          "manifest_sha256": "a4818e150fe4b7eb5754683ae362f4a8706347a393ff40ac7b51e1fe3e804f9d",
+          "reported_input_tokens": 154799,
+          "historical_estimated_input_tokens": 166853,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 53,
+          "historical_projections": {
+            "host_context_update": 16,
+            "host_history_reference": 3
+          },
+          "historical_content_chars": 310107,
+          "filtered_messages": 36,
+          "filtered_projections": 2,
+          "filtered_content_chars": 123177,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 835,
+          "phase": "agent",
+          "model_call_id": "68230d7a-814b-41ea-85e0-5214c0d28c60",
+          "manifest_sha256": "4f4d5bf14a87096d50fb0a15324b407ec495056e91a52e5f32c6c608ff37694c",
+          "reported_input_tokens": 164018,
+          "historical_estimated_input_tokens": 177157,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 56,
+          "historical_projections": {
+            "host_context_update": 17,
+            "host_history_reference": 3
+          },
+          "historical_content_chars": 333731,
+          "filtered_messages": 38,
+          "filtered_projections": 2,
+          "filtered_content_chars": 139162,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 846,
+          "phase": "agent",
+          "model_call_id": "15d3f05f-77e0-4c6a-93d2-49db57266735",
+          "manifest_sha256": "466ffbf2f8c02382d304403901508b2516a5de3a35285fd721cdb9c2dc5c0691",
+          "reported_input_tokens": 169702,
+          "historical_estimated_input_tokens": 183147,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 59,
+          "historical_projections": {
+            "host_context_update": 18,
+            "host_history_reference": 3
+          },
+          "historical_content_chars": 346728,
+          "filtered_messages": 40,
+          "filtered_projections": 2,
+          "filtered_content_chars": 144520,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 857,
+          "phase": "agent",
+          "model_call_id": "3fdf12cf-56c2-414b-9853-4ca76bf260cc",
+          "manifest_sha256": "c118e0b56ccc4dd6627b03dd4a374f246a1650b280873a00232a528f63ce9f91",
+          "reported_input_tokens": 185905,
+          "historical_estimated_input_tokens": 199682,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 62,
+          "historical_projections": {
+            "host_context_update": 19,
+            "host_history_reference": 3
+          },
+          "historical_content_chars": 388429,
+          "filtered_messages": 42,
+          "filtered_projections": 2,
+          "filtered_content_chars": 178582,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 871,
+          "phase": "agent",
+          "model_call_id": "981b913d-5c82-4068-b2ed-329ff20c7d8c",
+          "manifest_sha256": "ea66521255c7f10a1d823c2c16ea45bddc3a228c150e65f0d8cf770b39458d50",
+          "reported_input_tokens": 193814,
+          "historical_estimated_input_tokens": 208344,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 65,
+          "historical_projections": {
+            "host_context_update": 20,
+            "host_history_reference": 3
+          },
+          "historical_content_chars": 405658,
+          "filtered_messages": 44,
+          "filtered_projections": 2,
+          "filtered_content_chars": 162450,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 883,
+          "phase": "agent",
+          "model_call_id": "84535aae-9ecd-4f0d-bf90-7c5d1be785de",
+          "manifest_sha256": "22a2aad2001ac25a6512abbd53caf9659be7fabef5949c7077c89c163a2b7371",
+          "reported_input_tokens": 200604,
+          "historical_estimated_input_tokens": 215495,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 68,
+          "historical_projections": {
+            "host_context_update": 21,
+            "host_history_reference": 3
+          },
+          "historical_content_chars": 420184,
+          "filtered_messages": 46,
+          "filtered_projections": 2,
+          "filtered_content_chars": 169337,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 894,
+          "phase": "agent",
+          "model_call_id": "acf45ee6-e2e5-46e4-8849-7e854497e963",
+          "manifest_sha256": "371d3a01cfc1666c2c1c59b76a81aafbdbc6e2c4eaad64b03da563c8cbfd5552",
+          "reported_input_tokens": 207257,
+          "historical_estimated_input_tokens": 222345,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 71,
+          "historical_projections": {
+            "host_context_update": 22,
+            "host_history_reference": 3
+          },
+          "historical_content_chars": 434219,
+          "filtered_messages": 48,
+          "filtered_projections": 2,
+          "filtered_content_chars": 175733,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 907,
+          "phase": "agent",
+          "model_call_id": "5ef9aa90-4cf9-440f-b284-4964e1bd78c3",
+          "manifest_sha256": "c09c1b9ca6fd375b5074d19f17505f309496d656777645bed9bfc04b4f0bf0e2",
+          "reported_input_tokens": 215413,
+          "historical_estimated_input_tokens": 231218,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 74,
+          "historical_projections": {
+            "host_context_update": 23,
+            "host_history_reference": 3
+          },
+          "historical_content_chars": 455345,
+          "filtered_messages": 50,
+          "filtered_projections": 2,
+          "filtered_content_chars": 189220,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 920,
+          "phase": "agent",
+          "model_call_id": "27bb168e-2b08-4d32-9101-a3365c5de94d",
+          "manifest_sha256": "29ac46a200e88f0b87db2996c81a0be71839cced7c689b06f2b500f02191ea38",
+          "reported_input_tokens": 230980,
+          "historical_estimated_input_tokens": 247100,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 77,
+          "historical_projections": {
+            "host_context_update": 24,
+            "host_history_reference": 3
+          },
+          "historical_content_chars": 496244,
+          "filtered_messages": 52,
+          "filtered_projections": 2,
+          "filtered_content_chars": 222480,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 929,
+          "phase": "agent",
+          "model_call_id": "bb397063-18f5-44b3-9322-a0eb8e5c5edc",
+          "manifest_sha256": "c3dfa5161c24d285a43264077190b0a8df2c3f409bffe4f312c10e70f3b7dd22",
+          "reported_input_tokens": 236330,
+          "historical_estimated_input_tokens": 252811,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 80,
+          "historical_projections": {
+            "host_context_update": 25,
+            "host_history_reference": 3
+          },
+          "historical_content_chars": 504267,
+          "filtered_messages": 54,
+          "filtered_projections": 2,
+          "filtered_content_chars": 197142,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 939,
+          "phase": "agent",
+          "model_call_id": "14261f51-5245-402d-a980-9873e671bd3a",
+          "manifest_sha256": "f8f6e5f383e40d59ff07333eb65c04e048f5603f21c93bbc633b93b788def79b",
+          "reported_input_tokens": 241708,
+          "historical_estimated_input_tokens": 258394,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 83,
+          "historical_projections": {
+            "host_context_update": 26,
+            "host_history_reference": 3
+          },
+          "historical_content_chars": 513128,
+          "filtered_messages": 56,
+          "filtered_projections": 2,
+          "filtered_content_chars": 198364,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 957,
+          "phase": "agent",
+          "model_call_id": "74891e93-8d85-437b-abab-1221faa5d9f7",
+          "manifest_sha256": "3e25a7a8bbc8a6323e83e3c0428714f6760a6f83c63cc7a205d544e3dadd9c18",
+          "reported_input_tokens": 252577,
+          "historical_estimated_input_tokens": 269974,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 87,
+          "historical_projections": {
+            "host_context_update": 27,
+            "host_history_reference": 4
+          },
+          "historical_content_chars": 541574,
+          "filtered_messages": 58,
+          "filtered_projections": 2,
+          "filtered_content_chars": 216672,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 978,
+          "phase": "agent",
+          "model_call_id": "e6b30953-1401-48c9-ad86-b1bab8d9fa43",
+          "manifest_sha256": "9e45f6a8b869d89f78f8de58415f259bb754a2b41e803e526fa95dd5b8abce27",
+          "reported_input_tokens": 264014,
+          "historical_estimated_input_tokens": 281837,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 91,
+          "historical_projections": {
+            "host_context_update": 28,
+            "host_history_reference": 5
+          },
+          "historical_content_chars": 570284,
+          "filtered_messages": 60,
+          "filtered_projections": 2,
+          "filtered_content_chars": 229216,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1006,
+          "phase": "agent",
+          "model_call_id": "431d9f58-4160-44d9-be48-f30c5a7068ab",
+          "manifest_sha256": "b7d5579602dc5e6cb772b2b4fe0b88657c0d4e58fa2728d1cb65bac09a8bdc9b",
+          "reported_input_tokens": 286691,
+          "historical_estimated_input_tokens": 305452,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 95,
+          "historical_projections": {
+            "host_context_update": 29,
+            "host_history_reference": 6
+          },
+          "historical_content_chars": 626577,
+          "filtered_messages": 62,
+          "filtered_projections": 2,
+          "filtered_content_chars": 267946,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1018,
+          "phase": "agent",
+          "model_call_id": "efa09ae8-1527-4568-ab84-e07dd9d6f018",
+          "manifest_sha256": "22ff03a222b0e5472ed95a763344c6921320ae376486d8ec67820379e574c47f",
+          "reported_input_tokens": 296763,
+          "historical_estimated_input_tokens": 315404,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 99,
+          "historical_projections": {
+            "host_context_update": 30,
+            "host_history_reference": 7
+          },
+          "historical_content_chars": 650838,
+          "filtered_messages": 64,
+          "filtered_projections": 2,
+          "filtered_content_chars": 249726,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1030,
+          "phase": "agent",
+          "model_call_id": "2c6fb804-b6fa-4d29-811b-88c0de058bb8",
+          "manifest_sha256": "c51751ce16e50c689cce5a9102c5ff7c75478c6900fd8d140b963c1f2f791f52",
+          "reported_input_tokens": 306790,
+          "historical_estimated_input_tokens": 325432,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 103,
+          "historical_projections": {
+            "host_context_update": 31,
+            "host_history_reference": 8
+          },
+          "historical_content_chars": 676142,
+          "filtered_messages": 66,
+          "filtered_projections": 2,
+          "filtered_content_chars": 254196,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1044,
+          "phase": "compaction",
+          "model_call_id": "90a4c2c7-540e-4acc-91f2-568c35fe7cc0",
+          "manifest_sha256": "7a375a5d20cb5e7ec2623cf278c69d2d5677deb92d6010a63a521b6e80a27c3c",
+          "reported_input_tokens": 324632,
+          "historical_estimated_input_tokens": 360565,
+          "system_sha256": null,
+          "tools_sha256": null
+        },
+        {
+          "sequence": 1049,
+          "phase": "agent",
+          "model_call_id": "0973a292-f3ec-4e84-8684-9f30f368a0f1",
+          "manifest_sha256": "e1c3149dd48a4be79bf427eb0435fcf2fe1807cf0c15671bd60e92930d848cf9",
+          "reported_input_tokens": 52449,
+          "historical_estimated_input_tokens": 58541,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 11,
+          "historical_projections": {
+            "host_history_reference": 3,
+            "host_context_update": 2
+          },
+          "historical_content_chars": 70522,
+          "filtered_messages": 8,
+          "filtered_projections": 2,
+          "filtered_content_chars": 36535,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1088,
+          "phase": "agent",
+          "model_call_id": "05a71744-b073-46ed-bb0b-79f6c6313039",
+          "manifest_sha256": "17992880fbe6158821ff8e1e6b5dc3562b7b254e51347c30d97ce0274a9646cd",
+          "reported_input_tokens": 71698,
+          "historical_estimated_input_tokens": 77473,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 22,
+          "historical_projections": {
+            "host_history_reference": 4,
+            "host_context_update": 3
+          },
+          "historical_content_chars": 120009,
+          "filtered_messages": 17,
+          "filtered_projections": 2,
+          "filtered_content_chars": 67137,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1100,
+          "phase": "agent",
+          "model_call_id": "77ae2b59-e683-414e-8027-04dab254f94d",
+          "manifest_sha256": "a17892cae051a2f7984a3427b132f242a2e25071b5ef661f566f2209574088bc",
+          "reported_input_tokens": 90785,
+          "historical_estimated_input_tokens": 96759,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 26,
+          "historical_projections": {
+            "host_history_reference": 5,
+            "host_context_update": 4
+          },
+          "historical_content_chars": 171244,
+          "filtered_messages": 19,
+          "filtered_projections": 2,
+          "filtered_content_chars": 99093,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1112,
+          "phase": "agent",
+          "model_call_id": "580d9de2-89f0-4b9e-8f42-4a876f5016a6",
+          "manifest_sha256": "9494c95cfed33424a8f2f23fa6cab6b82fb754df11372d16ac18402ccd3a3e40",
+          "reported_input_tokens": 97705,
+          "historical_estimated_input_tokens": 103777,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 30,
+          "historical_projections": {
+            "host_history_reference": 6,
+            "host_context_update": 5
+          },
+          "historical_content_chars": 187628,
+          "filtered_messages": 21,
+          "filtered_projections": 2,
+          "filtered_content_chars": 71636,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1126,
+          "phase": "agent",
+          "model_call_id": "50df19f5-df00-4cd6-8790-da7b2e390018",
+          "manifest_sha256": "7262b759c9a04b45c7d025c14fb8c5f451bde8112031279533ff9a82600458e3",
+          "reported_input_tokens": 104373,
+          "historical_estimated_input_tokens": 110859,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 34,
+          "historical_projections": {
+            "host_history_reference": 7,
+            "host_context_update": 6
+          },
+          "historical_content_chars": 204077,
+          "filtered_messages": 23,
+          "filtered_projections": 2,
+          "filtered_content_chars": 75731,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1138,
+          "phase": "agent",
+          "model_call_id": "973746a0-29cb-4de0-8f2d-4b45efaeb6f8",
+          "manifest_sha256": "acb23f44fb58019cd94dbd4064e9bbac13303e467ef0d434bc98de3853c0fe75",
+          "reported_input_tokens": 109044,
+          "historical_estimated_input_tokens": 115658,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 37,
+          "historical_projections": {
+            "host_history_reference": 7,
+            "host_context_update": 7
+          },
+          "historical_content_chars": 214432,
+          "filtered_messages": 25,
+          "filtered_projections": 2,
+          "filtered_content_chars": 77638,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1148,
+          "phase": "agent",
+          "model_call_id": "d6c4915b-cba8-4944-b261-f8fbf125da87",
+          "manifest_sha256": "7bf3b6fe6909abd078b60e2b03b32b8cb62eddbfbff95f91d5799dc9178ad8df",
+          "reported_input_tokens": 113558,
+          "historical_estimated_input_tokens": 120181,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 40,
+          "historical_projections": {
+            "host_history_reference": 7,
+            "host_context_update": 8
+          },
+          "historical_content_chars": 224019,
+          "filtered_messages": 27,
+          "filtered_projections": 2,
+          "filtered_content_chars": 78777,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1162,
+          "phase": "agent",
+          "model_call_id": "a2fe4f8e-52be-4cf5-8f5a-d3a7e4a6f3b9",
+          "manifest_sha256": "8bb19562b0a636a23741c9b0f688334cfb1b8aaa9b22b12ab50971479a6d9fd4",
+          "reported_input_tokens": 130435,
+          "historical_estimated_input_tokens": 137333,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 45,
+          "historical_projections": {
+            "host_history_reference": 8,
+            "host_context_update": 9
+          },
+          "historical_content_chars": 268660,
+          "filtered_messages": 30,
+          "filtered_projections": 2,
+          "filtered_content_chars": 112470,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1175,
+          "phase": "agent",
+          "model_call_id": "4a10ee91-16b9-4427-bdfb-94bba034d416",
+          "manifest_sha256": "be150c794d5e65880978ff6de5f6a2e10c36c21a898812aaea6fcdee29ebfb0b",
+          "reported_input_tokens": 135011,
+          "historical_estimated_input_tokens": 141930,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 48,
+          "historical_projections": {
+            "host_history_reference": 8,
+            "host_context_update": 10
+          },
+          "historical_content_chars": 278469,
+          "filtered_messages": 32,
+          "filtered_projections": 2,
+          "filtered_content_chars": 88066,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1188,
+          "phase": "agent",
+          "model_call_id": "22bfdd8f-cdff-42a5-ac95-524b3a6aee61",
+          "manifest_sha256": "f53c95b3884b117718a35d0acfa112cefe7c241aaf6912bc0afa5fa1e3876df5",
+          "reported_input_tokens": 139566,
+          "historical_estimated_input_tokens": 146532,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 51,
+          "historical_projections": {
+            "host_history_reference": 8,
+            "host_context_update": 11
+          },
+          "historical_content_chars": 288204,
+          "filtered_messages": 34,
+          "filtered_projections": 2,
+          "filtered_content_chars": 89311,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1199,
+          "phase": "agent",
+          "model_call_id": "4fdb1a38-1b4d-4f0b-bb6b-1e70ed47962e",
+          "manifest_sha256": "4c4e659c388aa61288b213baaf681c32aab7a77bd0111a1ab266560ea9455e53",
+          "reported_input_tokens": 145526,
+          "historical_estimated_input_tokens": 152671,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 54,
+          "historical_projections": {
+            "host_history_reference": 8,
+            "host_context_update": 12
+          },
+          "historical_content_chars": 302207,
+          "filtered_messages": 36,
+          "filtered_projections": 2,
+          "filtered_content_chars": 94824,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1209,
+          "phase": "agent",
+          "model_call_id": "81a7dbc2-b215-4e29-b694-cfc5ccda1e1f",
+          "manifest_sha256": "8a8e2dc935f59823251bd155f96126010667f5c471a8d4ef1db292a1f28ebab2",
+          "reported_input_tokens": 150346,
+          "historical_estimated_input_tokens": 157542,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 57,
+          "historical_projections": {
+            "host_history_reference": 8,
+            "host_context_update": 13
+          },
+          "historical_content_chars": 312830,
+          "filtered_messages": 38,
+          "filtered_projections": 2,
+          "filtered_content_chars": 96957,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1223,
+          "phase": "agent",
+          "model_call_id": "6c21137e-1754-4467-bca9-f92b4b06d49c",
+          "manifest_sha256": "f956d30a2facf9123a29870f5723b1fd85379dbde276424daf7b85e2d6f699b1",
+          "reported_input_tokens": 166232,
+          "historical_estimated_input_tokens": 173147,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 61,
+          "historical_projections": {
+            "host_history_reference": 8,
+            "host_context_update": 14
+          },
+          "historical_content_chars": 350952,
+          "filtered_messages": 41,
+          "filtered_projections": 2,
+          "filtered_content_chars": 126589,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1259,
+          "phase": "agent",
+          "model_call_id": "1723eeea-9608-4640-8973-2c3854e53df4",
+          "manifest_sha256": "5ad8d0e923983572b4eaf34b47450c3217a00ee8ea6b64e16bfd9a9e4391f159",
+          "reported_input_tokens": 178357,
+          "historical_estimated_input_tokens": 185718,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 65,
+          "historical_projections": {
+            "host_history_reference": 9,
+            "host_context_update": 15
+          },
+          "historical_content_chars": 382532,
+          "filtered_messages": 43,
+          "filtered_projections": 2,
+          "filtered_content_chars": 121456,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1275,
+          "phase": "agent",
+          "model_call_id": "59b82e93-fdc1-4c5b-acd1-23f92a483f0c",
+          "manifest_sha256": "35e1ecbaea0e70271e062caf779025cfb6810a8361b8b776982c817edd6df568",
+          "reported_input_tokens": 188326,
+          "historical_estimated_input_tokens": 195838,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 69,
+          "historical_projections": {
+            "host_history_reference": 10,
+            "host_context_update": 16
+          },
+          "historical_content_chars": 406206,
+          "filtered_messages": 45,
+          "filtered_projections": 2,
+          "filtered_content_chars": 127521,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1287,
+          "phase": "agent",
+          "model_call_id": "9e19a880-d03f-4a5f-962e-2be24e117b3e",
+          "manifest_sha256": "1cc1fab9a1a5a6071f160aed6771f371a3b8c71434de5fa18345b4137657d393",
+          "reported_input_tokens": 200386,
+          "historical_estimated_input_tokens": 207571,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 73,
+          "historical_projections": {
+            "host_history_reference": 11,
+            "host_context_update": 17
+          },
+          "historical_content_chars": 435249,
+          "filtered_messages": 47,
+          "filtered_projections": 2,
+          "filtered_content_chars": 138955,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1301,
+          "phase": "agent",
+          "model_call_id": "ba9af0c7-ca30-4378-b6cf-d40924db3da6",
+          "manifest_sha256": "8f4e08fefd404a507e2963b9d5c219ec2bc596fa2857e1c92fed43e94503fd15",
+          "reported_input_tokens": 210042,
+          "historical_estimated_input_tokens": 217505,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 77,
+          "historical_projections": {
+            "host_history_reference": 12,
+            "host_context_update": 18
+          },
+          "historical_content_chars": 459672,
+          "filtered_messages": 49,
+          "filtered_projections": 2,
+          "filtered_content_chars": 141696,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1315,
+          "phase": "agent",
+          "model_call_id": "686c150b-0cef-4b1a-81f4-bea5daf189fb",
+          "manifest_sha256": "22b1e0c9b088aa0c06d521d2f840181638ad3de964a576e50d50744a86802946",
+          "reported_input_tokens": 225416,
+          "historical_estimated_input_tokens": 233027,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 80,
+          "historical_projections": {
+            "host_history_reference": 12,
+            "host_context_update": 19
+          },
+          "historical_content_chars": 499539,
+          "filtered_messages": 51,
+          "filtered_projections": 2,
+          "filtered_content_chars": 173031,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1326,
+          "phase": "agent",
+          "model_call_id": "98b5e602-f671-4691-ae81-116231e9da09",
+          "manifest_sha256": "9a670248046acc019353cd5d73c2f9ed7f534e1e790429133e97b418816e4462",
+          "reported_input_tokens": 231704,
+          "historical_estimated_input_tokens": 239495,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 83,
+          "historical_projections": {
+            "host_history_reference": 12,
+            "host_context_update": 20
+          },
+          "historical_content_chars": 512903,
+          "filtered_messages": 53,
+          "filtered_projections": 2,
+          "filtered_content_chars": 152140,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1337,
+          "phase": "agent",
+          "model_call_id": "ba7511af-ad81-4f3a-963b-2e580e4955ee",
+          "manifest_sha256": "ed17ce368310cba414520bdfe34f409297bab9853777deafa8157cac472b93d8",
+          "reported_input_tokens": 237231,
+          "historical_estimated_input_tokens": 245014,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 86,
+          "historical_projections": {
+            "host_history_reference": 12,
+            "host_context_update": 21
+          },
+          "historical_content_chars": 524950,
+          "filtered_messages": 55,
+          "filtered_projections": 2,
+          "filtered_content_chars": 155655,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1350,
+          "phase": "agent",
+          "model_call_id": "384eef6b-7476-4fca-ae10-ee49205e16b8",
+          "manifest_sha256": "42447d7eb98e4a31c3738759bca3da85e6479ce6af0c16d7fbdeceee34b4b28d",
+          "reported_input_tokens": 244655,
+          "historical_estimated_input_tokens": 252855,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 89,
+          "historical_projections": {
+            "host_history_reference": 12,
+            "host_context_update": 22
+          },
+          "historical_content_chars": 542552,
+          "filtered_messages": 57,
+          "filtered_projections": 2,
+          "filtered_content_chars": 164725,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1362,
+          "phase": "agent",
+          "model_call_id": "913b4d94-c440-40b1-bf41-191f4200b2af",
+          "manifest_sha256": "c9cdcc50d9d2e80fa803669da03973298391b08ed3c3a5c38bfb44ba4e84d4f0",
+          "reported_input_tokens": 250659,
+          "historical_estimated_input_tokens": 258681,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 93,
+          "historical_projections": {
+            "host_history_reference": 12,
+            "host_context_update": 23
+          },
+          "historical_content_chars": 555342,
+          "filtered_messages": 60,
+          "filtered_projections": 2,
+          "filtered_content_chars": 168983,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1375,
+          "phase": "agent",
+          "model_call_id": "b0ea5eda-cc35-40ed-b0eb-eaaec77c9697",
+          "manifest_sha256": "b39f49754000143fb8686697ffa3ea734afdcb730fbd9b2d4ed6e739c31bf06d",
+          "reported_input_tokens": 266479,
+          "historical_estimated_input_tokens": 274653,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 97,
+          "historical_projections": {
+            "host_history_reference": 12,
+            "host_context_update": 24
+          },
+          "historical_content_chars": 596767,
+          "filtered_messages": 63,
+          "filtered_projections": 2,
+          "filtered_content_chars": 201876,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1386,
+          "phase": "agent",
+          "model_call_id": "d3b0c85c-fa8f-4510-9330-6c064000dee8",
+          "manifest_sha256": "560ba853e95acf99ea85236612773d985399105a98729641fc74cb41723261e7",
+          "reported_input_tokens": 273231,
+          "historical_estimated_input_tokens": 281747,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 100,
+          "historical_projections": {
+            "host_history_reference": 12,
+            "host_context_update": 25
+          },
+          "historical_content_chars": 612531,
+          "filtered_messages": 65,
+          "filtered_projections": 2,
+          "filtered_content_chars": 183385,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1399,
+          "phase": "agent",
+          "model_call_id": "700add7f-55fa-445b-94cd-4a6a6f748155",
+          "manifest_sha256": "7f03dcbe4a67d39e106797a441c095929b29a6c0f0454cbfb8954c58688eb9ca",
+          "reported_input_tokens": 280204,
+          "historical_estimated_input_tokens": 288879,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 103,
+          "historical_projections": {
+            "host_history_reference": 12,
+            "host_context_update": 26
+          },
+          "historical_content_chars": 627379,
+          "filtered_messages": 67,
+          "filtered_projections": 2,
+          "filtered_content_chars": 189701,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1411,
+          "phase": "agent",
+          "model_call_id": "5bd1970d-7793-4831-8279-c641f0d7678b",
+          "manifest_sha256": "f852eedad26d2d2b10e26bd904a7706a94185e2c0756221ea2539744f2ca0f95",
+          "reported_input_tokens": 286887,
+          "historical_estimated_input_tokens": 295883,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 106,
+          "historical_projections": {
+            "host_history_reference": 12,
+            "host_context_update": 27
+          },
+          "historical_content_chars": 641994,
+          "filtered_messages": 69,
+          "filtered_projections": 2,
+          "filtered_content_chars": 195784,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1422,
+          "phase": "agent",
+          "model_call_id": "b83be982-e9d2-4f19-a771-f7417eb4072e",
+          "manifest_sha256": "2e00d68d79a50ec2d4a3f69329e154bc498f4b72a33d37586329d9fdad1bfc9b",
+          "reported_input_tokens": 293094,
+          "historical_estimated_input_tokens": 302204,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 110,
+          "historical_projections": {
+            "host_history_reference": 13,
+            "host_context_update": 28
+          },
+          "historical_content_chars": 655932,
+          "filtered_messages": 71,
+          "filtered_projections": 2,
+          "filtered_content_chars": 196427,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1433,
+          "phase": "agent",
+          "model_call_id": "517c9de4-c503-45aa-923b-42d2b95a726d",
+          "manifest_sha256": "d19627ef20d3bd562e09bfaa7ee26d5131e0bae0126ea04e6a713829e35bd97a",
+          "reported_input_tokens": 306758,
+          "historical_estimated_input_tokens": 315759,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 113,
+          "historical_projections": {
+            "host_history_reference": 13,
+            "host_context_update": 29
+          },
+          "historical_content_chars": 690902,
+          "filtered_messages": 73,
+          "filtered_projections": 2,
+          "filtered_content_chars": 222823,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1448,
+          "phase": "agent",
+          "model_call_id": "bb9f0135-2ff5-46a0-bdee-7bdd55abba77",
+          "manifest_sha256": "b2d66184acff5c8db8ba06a2447bd124bc6af10b4a7f8fe11619c98a89d50ec7",
+          "reported_input_tokens": 313321,
+          "historical_estimated_input_tokens": 322460,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 117,
+          "historical_projections": {
+            "host_history_reference": 13,
+            "host_context_update": 30
+          },
+          "historical_content_chars": 705735,
+          "filtered_messages": 76,
+          "filtered_projections": 2,
+          "filtered_content_chars": 203359,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1457,
+          "phase": "agent",
+          "model_call_id": "22213d5c-75e7-4582-8eae-3391cb347a37",
+          "manifest_sha256": "491981a6cb5337af976034d343d06d785c6f5d4446e107480c458f831004cd83",
+          "reported_input_tokens": 317874,
+          "historical_estimated_input_tokens": 326949,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 120,
+          "historical_projections": {
+            "host_history_reference": 13,
+            "host_context_update": 31
+          },
+          "historical_content_chars": 715119,
+          "filtered_messages": 78,
+          "filtered_projections": 2,
+          "filtered_content_chars": 204169,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1468,
+          "phase": "compaction",
+          "model_call_id": "320864cd-29ad-4934-a241-df460811a36c",
+          "manifest_sha256": "39bc2a875e47e47d70f648beba6438ee544d7278b03ddfe1d167084c6efe5d33",
+          "reported_input_tokens": 344520,
+          "historical_estimated_input_tokens": 378350,
+          "system_sha256": null,
+          "tools_sha256": null
+        },
+        {
+          "sequence": 1473,
+          "phase": "agent",
+          "model_call_id": "1a60fa89-d581-47fb-9909-036fd2bb02e0",
+          "manifest_sha256": "1542f3a3c9b3ed40bbf7ab05467e2f7f3665dbc28ee8e471260caf7c9bb8a0bb",
+          "reported_input_tokens": 48489,
+          "historical_estimated_input_tokens": 55134,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 13,
+          "historical_projections": {
+            "host_context_update": 3,
+            "host_history_reference": 1
+          },
+          "historical_content_chars": 54804,
+          "filtered_messages": 11,
+          "filtered_projections": 2,
+          "filtered_content_chars": 37656,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1489,
+          "phase": "agent",
+          "model_call_id": "b534d99d-e70d-4af8-9fc2-1cbf6785b042",
+          "manifest_sha256": "17808cc1b2fbeb41ae02e24edd65f9fb66699beab09c2179c1c4b7fc28b3b4a6",
+          "reported_input_tokens": 58942,
+          "historical_estimated_input_tokens": 65552,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 17,
+          "historical_projections": {
+            "host_context_update": 4,
+            "host_history_reference": 2
+          },
+          "historical_content_chars": 81143,
+          "filtered_messages": 13,
+          "filtered_projections": 2,
+          "filtered_content_chars": 46702,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1503,
+          "phase": "agent",
+          "model_call_id": "52fafb26-9d1f-404f-969b-5289b830ba00",
+          "manifest_sha256": "9e46e5e7cc83e04ec3aaccd619ba3767879f3b0fdd5fef78fc4fcdaf3040a16f",
+          "reported_input_tokens": 80187,
+          "historical_estimated_input_tokens": 86644,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 21,
+          "historical_projections": {
+            "host_context_update": 5,
+            "host_history_reference": 3
+          },
+          "historical_content_chars": 135035,
+          "filtered_messages": 15,
+          "filtered_projections": 2,
+          "filtered_content_chars": 80079,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1532,
+          "phase": "agent",
+          "model_call_id": "8052cf31-34f6-4065-a650-d9d3439593f1",
+          "manifest_sha256": "723cf5c36ffd4df6cd37fb1749bc643f27b2fec73c7b3ef05e257fae4c841abb",
+          "reported_input_tokens": 88853,
+          "historical_estimated_input_tokens": 95801,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 26,
+          "historical_projections": {
+            "host_context_update": 6,
+            "host_history_reference": 4
+          },
+          "historical_content_chars": 158143,
+          "filtered_messages": 18,
+          "filtered_projections": 2,
+          "filtered_content_chars": 56097,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1544,
+          "phase": "agent",
+          "model_call_id": "07950b05-6ef7-45d4-8f45-11d90a07edd5",
+          "manifest_sha256": "344082001e8a1b0456d3aa45f18c44585f4980592dd04f3c99bf98f2f5e507ca",
+          "reported_input_tokens": 99219,
+          "historical_estimated_input_tokens": 106332,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 30,
+          "historical_projections": {
+            "host_context_update": 7,
+            "host_history_reference": 5
+          },
+          "historical_content_chars": 184934,
+          "filtered_messages": 20,
+          "filtered_projections": 2,
+          "filtered_content_chars": 64989,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1556,
+          "phase": "agent",
+          "model_call_id": "11ac27a1-b2b7-4517-ab58-5214b3db6c1c",
+          "manifest_sha256": "db7dba35cf384a886d104790bcf1308b9ffc42621f67381b2fda365ff42d453d",
+          "reported_input_tokens": 110699,
+          "historical_estimated_input_tokens": 117863,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 34,
+          "historical_projections": {
+            "host_context_update": 8,
+            "host_history_reference": 6
+          },
+          "historical_content_chars": 214403,
+          "filtered_messages": 22,
+          "filtered_projections": 2,
+          "filtered_content_chars": 74915,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1570,
+          "phase": "agent",
+          "model_call_id": "a97ebcb8-d558-419b-9b29-549a1d469917",
+          "manifest_sha256": "044b50f511a7252b8dda43e2e4c0f859dbf1b74a0b1c416b46af84790f80eead",
+          "reported_input_tokens": 120897,
+          "historical_estimated_input_tokens": 127900,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 38,
+          "historical_projections": {
+            "host_context_update": 9,
+            "host_history_reference": 7
+          },
+          "historical_content_chars": 239905,
+          "filtered_messages": 24,
+          "filtered_projections": 2,
+          "filtered_content_chars": 79047,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1607,
+          "phase": "agent",
+          "model_call_id": "b7d21530-fd38-4b69-9084-8fd55b5c0905",
+          "manifest_sha256": "6033ac5216609f366aa1f4b78c7f42a64c3fdef978034e3580cd0ea2c164127b",
+          "reported_input_tokens": 140593,
+          "historical_estimated_input_tokens": 148008,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 42,
+          "historical_projections": {
+            "host_context_update": 10,
+            "host_history_reference": 8
+          },
+          "historical_content_chars": 293835,
+          "filtered_messages": 26,
+          "filtered_projections": 2,
+          "filtered_content_chars": 111607,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1620,
+          "phase": "agent",
+          "model_call_id": "a5f92d8c-58a8-4961-9835-ac31230e5a54",
+          "manifest_sha256": "d2c1ab370bd54294a924a925a9f038fb10105046533ecb9eb2838cf246aaba18",
+          "reported_input_tokens": 150320,
+          "historical_estimated_input_tokens": 158424,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 46,
+          "historical_projections": {
+            "host_context_update": 11,
+            "host_history_reference": 9
+          },
+          "historical_content_chars": 318089,
+          "filtered_messages": 28,
+          "filtered_projections": 2,
+          "filtered_content_chars": 91059,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1632,
+          "phase": "agent",
+          "model_call_id": "bad36bea-5eb5-431d-a4d6-60bcd0733666",
+          "manifest_sha256": "141bfaf4344030c5fad945be043fcb69177918ff3f9dead2065ae9ed8751d131",
+          "reported_input_tokens": 155794,
+          "historical_estimated_input_tokens": 163951,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 49,
+          "historical_projections": {
+            "host_context_update": 12,
+            "host_history_reference": 9
+          },
+          "historical_content_chars": 330249,
+          "filtered_messages": 30,
+          "filtered_projections": 2,
+          "filtered_content_chars": 95002,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1645,
+          "phase": "agent",
+          "model_call_id": "03f344ea-0966-4385-afae-b7509c8cb7aa",
+          "manifest_sha256": "e0f3509d153f33d47d56126bcf4a213cbc47c3419e74507706a811630fb7bce3",
+          "reported_input_tokens": 161940,
+          "historical_estimated_input_tokens": 170247,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 52,
+          "historical_projections": {
+            "host_context_update": 13,
+            "host_history_reference": 9
+          },
+          "historical_content_chars": 343797,
+          "filtered_messages": 32,
+          "filtered_projections": 2,
+          "filtered_content_chars": 100333,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1658,
+          "phase": "agent",
+          "model_call_id": "d679aa2e-6e0e-40d2-9170-cde631a6975e",
+          "manifest_sha256": "21978742976a8e3eb2d68b1242273112b3b67ec3b560fa0c6d930a897e4eed1f",
+          "reported_input_tokens": 168728,
+          "historical_estimated_input_tokens": 177024,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 57,
+          "historical_projections": {
+            "host_context_update": 14,
+            "host_history_reference": 10
+          },
+          "historical_content_chars": 359311,
+          "filtered_messages": 35,
+          "filtered_projections": 2,
+          "filtered_content_chars": 101298,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1669,
+          "phase": "agent",
+          "model_call_id": "e53344a2-21fb-4993-b152-afb91fd968b5",
+          "manifest_sha256": "049a52240aa88e7ff681f223a8351a0410481e3166f6c6a6605e3c0278dc7d6c",
+          "reported_input_tokens": 182231,
+          "historical_estimated_input_tokens": 190492,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 60,
+          "historical_projections": {
+            "host_context_update": 15,
+            "host_history_reference": 10
+          },
+          "historical_content_chars": 394221,
+          "filtered_messages": 37,
+          "filtered_projections": 2,
+          "filtered_content_chars": 127948,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1680,
+          "phase": "agent",
+          "model_call_id": "05f054c9-1fed-492a-8339-e77775320f56",
+          "manifest_sha256": "2c6c2861871a9b4e3f53ec7d9f483cdf05fdd1ca842432ad23af83e40904e3bc",
+          "reported_input_tokens": 187547,
+          "historical_estimated_input_tokens": 195855,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 63,
+          "historical_projections": {
+            "host_context_update": 16,
+            "host_history_reference": 10
+          },
+          "historical_content_chars": 405969,
+          "filtered_messages": 39,
+          "filtered_projections": 2,
+          "filtered_content_chars": 105713,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1704,
+          "phase": "agent",
+          "model_call_id": "da839075-557b-4637-8f61-fb79ac9a0a38",
+          "manifest_sha256": "3d33769e0581faec0789e127d1f06ed6628f23b14ac070175ba3125ec725624d",
+          "reported_input_tokens": 198608,
+          "historical_estimated_input_tokens": 207079,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 67,
+          "historical_projections": {
+            "host_context_update": 17,
+            "host_history_reference": 11
+          },
+          "historical_content_chars": 432595,
+          "filtered_messages": 41,
+          "filtered_projections": 2,
+          "filtered_content_chars": 121579,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        }
+      ],
+      "peak_decision_request": {
+        "sequence": 1457,
+        "phase": "agent",
+        "model_call_id": "22213d5c-75e7-4582-8eae-3391cb347a37",
+        "manifest_sha256": "491981a6cb5337af976034d343d06d785c6f5d4446e107480c458f831004cd83",
+        "reported_input_tokens": 317874,
+        "historical_estimated_input_tokens": 326949,
+        "system_sha256": null,
+        "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+        "historical_messages": 120,
+        "historical_projections": {
+          "host_history_reference": 13,
+          "host_context_update": 31
+        },
+        "historical_content_chars": 715119,
+        "filtered_messages": 78,
+        "filtered_projections": 2,
+        "filtered_content_chars": 204169,
+        "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+      },
+      "checkpoint_projection_counts": {
+        "host_context_update": 17,
+        "host_history_reference": 11
+      },
+      "worker_finding_receipts": {
+        "records": 0,
+        "acknowledged": 0
+      }
+    },
+    {
+      "label": "B",
+      "local_start": "2026-11-27 16:17:29.746240",
+      "run_id": "8e88047d-94cf-43d3-a0aa-1c440e108760",
+      "checkpoint_id": "1f1ea3c8-83e6-6b21-820d-a856d8d8a7e0",
+      "checkpoint_messages": 92,
+      "usage_by_phase": [
+        {
+          "phase": "agent",
+          "calls": 52,
+          "total_input_tokens": 7988579,
+          "peak_input_tokens": 305934
+        },
+        {
+          "phase": "compaction",
+          "calls": 1,
+          "total_input_tokens": 354195,
+          "peak_input_tokens": 354195
+        }
+      ],
+      "compaction_events": [
+        {
+          "from_messages": "135",
+          "to_messages": "5"
+        }
+      ],
+      "requests": [
+        {
+          "sequence": 4,
+          "phase": "agent",
+          "model_call_id": "a91084a7-ad2f-4ac3-b006-0bdf83495e14",
+          "manifest_sha256": "b1cbb495e8fcfe43bcb1ccccec976ce2177b6e772e22cd7777367a8834c546b3",
+          "reported_input_tokens": 25354,
+          "historical_estimated_input_tokens": 32388,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 3,
+          "historical_projections": {
+            "host_context_update": 1
+          },
+          "historical_content_chars": 3000,
+          "filtered_messages": 3,
+          "filtered_projections": 1,
+          "filtered_content_chars": 3000,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 21,
+          "phase": "agent",
+          "model_call_id": "add54ed9-7b9b-499a-8d34-fb3dbdbc73f4",
+          "manifest_sha256": "aab7eb9451072cacd66de8ae17a5830031823d30a7f0623f1b1b8a8a9447210c",
+          "reported_input_tokens": 34024,
+          "historical_estimated_input_tokens": 42747,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 8,
+          "historical_projections": {
+            "host_context_update": 2,
+            "host_history_reference": 1
+          },
+          "historical_content_chars": 28477,
+          "filtered_messages": 7,
+          "filtered_projections": 2,
+          "filtered_content_chars": 26420,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 43,
+          "phase": "agent",
+          "model_call_id": "a1b237d8-9eb7-4405-9b54-7b815a77e244",
+          "manifest_sha256": "92d8892d323a710720977b33a9926de03941d1646f0a8ccca622f7e8c5198595",
+          "reported_input_tokens": 39018,
+          "historical_estimated_input_tokens": 48073,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 12,
+          "historical_projections": {
+            "host_context_update": 3,
+            "host_history_reference": 1
+          },
+          "historical_content_chars": 40874,
+          "filtered_messages": 10,
+          "filtered_projections": 2,
+          "filtered_content_chars": 35376,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 62,
+          "phase": "agent",
+          "model_call_id": "ea1caa32-0927-4bc1-b0a4-83a662cd58d0",
+          "manifest_sha256": "c54e4283ed889f5f58934a27567310fcab38f7a3a61dc08a27a3194e7e31cf98",
+          "reported_input_tokens": 45212,
+          "historical_estimated_input_tokens": 56062,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 16,
+          "historical_projections": {
+            "host_context_update": 4,
+            "host_history_reference": 1
+          },
+          "historical_content_chars": 58282,
+          "filtered_messages": 13,
+          "filtered_projections": 2,
+          "filtered_content_chars": 49343,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 82,
+          "phase": "agent",
+          "model_call_id": "27de400f-a941-43b2-975d-96591c28ce22",
+          "manifest_sha256": "d7dc69ef6392702bf6de2f5bf6effbd92fdc6c214dd79b4199eca5356ea31a46",
+          "reported_input_tokens": 50691,
+          "historical_estimated_input_tokens": 62005,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 20,
+          "historical_projections": {
+            "host_context_update": 5,
+            "host_history_reference": 1
+          },
+          "historical_content_chars": 72523,
+          "filtered_messages": 16,
+          "filtered_projections": 2,
+          "filtered_content_chars": 60143,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 106,
+          "phase": "agent",
+          "model_call_id": "a41b9782-5632-4222-b2a2-08c519e9c369",
+          "manifest_sha256": "6ef0fa753d2010b19c4ddfa9571819df88d227b2cd5db2a303bd22b313680ca2",
+          "reported_input_tokens": 60916,
+          "historical_estimated_input_tokens": 72880,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 25,
+          "historical_projections": {
+            "host_context_update": 6,
+            "host_history_reference": 2
+          },
+          "historical_content_chars": 99529,
+          "filtered_messages": 19,
+          "filtered_projections": 2,
+          "filtered_content_chars": 81246,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 132,
+          "phase": "agent",
+          "model_call_id": "477f7fad-349a-40a2-92c5-835879694ae0",
+          "manifest_sha256": "fdec8dd17faa0965cabead780ccc9267f8d234f6df56a0f83f55d762c0096655",
+          "reported_input_tokens": 65953,
+          "historical_estimated_input_tokens": 78370,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 29,
+          "historical_projections": {
+            "host_context_update": 7,
+            "host_history_reference": 2
+          },
+          "historical_content_chars": 112121,
+          "filtered_messages": 22,
+          "filtered_projections": 2,
+          "filtered_content_chars": 81628,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 156,
+          "phase": "agent",
+          "model_call_id": "e434ef29-145c-4f88-b1f7-be7912e013c9",
+          "manifest_sha256": "5a58eb4bd8f2533ecbc810cbc362f3489a164a61bb157fd7b0742da369b10487",
+          "reported_input_tokens": 72586,
+          "historical_estimated_input_tokens": 85624,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 33,
+          "historical_projections": {
+            "host_context_update": 8,
+            "host_history_reference": 2
+          },
+          "historical_content_chars": 130443,
+          "filtered_messages": 25,
+          "filtered_projections": 2,
+          "filtered_content_chars": 96509,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 170,
+          "phase": "agent",
+          "model_call_id": "2b41817d-9831-4bb2-9a8d-1eabbeb2d5be",
+          "manifest_sha256": "9a73feea1e78defc9c8796589102f93504ca05dc34f18679e8f719c4f274f062",
+          "reported_input_tokens": 76046,
+          "historical_estimated_input_tokens": 89406,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 37,
+          "historical_projections": {
+            "host_context_update": 9,
+            "host_history_reference": 2
+          },
+          "historical_content_chars": 135499,
+          "filtered_messages": 28,
+          "filtered_projections": 2,
+          "filtered_content_chars": 98124,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 190,
+          "phase": "agent",
+          "model_call_id": "c86612cb-9b93-488c-a09b-ba720d63a494",
+          "manifest_sha256": "3cb553248e8c6e52e3535155979d823f57825a3d606b54f3b3f9ccd2ce320ab6",
+          "reported_input_tokens": 82717,
+          "historical_estimated_input_tokens": 96546,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 41,
+          "historical_projections": {
+            "host_context_update": 10,
+            "host_history_reference": 3
+          },
+          "historical_content_chars": 153585,
+          "filtered_messages": 30,
+          "filtered_projections": 2,
+          "filtered_content_chars": 110269,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 217,
+          "phase": "agent",
+          "model_call_id": "e9f1f609-37e0-4623-8e85-74c9f8826a56",
+          "manifest_sha256": "2c37c39a7a6908ed278f87697597ea3a2dd7168153cbcf511821317186eb64d4",
+          "reported_input_tokens": 100547,
+          "historical_estimated_input_tokens": 114438,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 46,
+          "historical_projections": {
+            "host_context_update": 11,
+            "host_history_reference": 4
+          },
+          "historical_content_chars": 201490,
+          "filtered_messages": 33,
+          "filtered_projections": 2,
+          "filtered_content_chars": 145234,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 246,
+          "phase": "agent",
+          "model_call_id": "0ca34a58-8f36-4a83-8245-9edc272cadff",
+          "manifest_sha256": "4ae697035849b0b805088b1a2df5430afb9e475681dd15372793371df6a7b8f9",
+          "reported_input_tokens": 108797,
+          "historical_estimated_input_tokens": 123220,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 50,
+          "historical_projections": {
+            "host_context_update": 12,
+            "host_history_reference": 5
+          },
+          "historical_content_chars": 224904,
+          "filtered_messages": 35,
+          "filtered_projections": 2,
+          "filtered_content_chars": 128322,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 271,
+          "phase": "agent",
+          "model_call_id": "5eea3070-8533-4e41-97f2-098acba3e7e0",
+          "manifest_sha256": "880945098dcc9e7d235c213f71d3bd1202fb6f8696210876c2b2b4ea8dc1419b",
+          "reported_input_tokens": 116955,
+          "historical_estimated_input_tokens": 131969,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 55,
+          "historical_projections": {
+            "host_context_update": 13,
+            "host_history_reference": 6
+          },
+          "historical_content_chars": 243317,
+          "filtered_messages": 38,
+          "filtered_projections": 2,
+          "filtered_content_chars": 131542,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 289,
+          "phase": "agent",
+          "model_call_id": "b53f33c4-21f7-476d-94a4-cedc23f6f691",
+          "manifest_sha256": "f001e4844ebfa3fcb46a3287ea9dc43efeb89da62ad2a779d064b5d5158435b1",
+          "reported_input_tokens": 124130,
+          "historical_estimated_input_tokens": 140771,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 59,
+          "historical_projections": {
+            "host_context_update": 14,
+            "host_history_reference": 7
+          },
+          "historical_content_chars": 265127,
+          "filtered_messages": 40,
+          "filtered_projections": 2,
+          "filtered_content_chars": 140833,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 322,
+          "phase": "agent",
+          "model_call_id": "a2b50bc5-41ff-4a72-a42e-965a59091cbb",
+          "manifest_sha256": "735be4ff214e6d2deda96c2097c21fe3d9ad62bb83f7e2e03c72dc42894cfc46",
+          "reported_input_tokens": 132826,
+          "historical_estimated_input_tokens": 149974,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 63,
+          "historical_projections": {
+            "host_context_update": 15,
+            "host_history_reference": 8
+          },
+          "historical_content_chars": 287676,
+          "filtered_messages": 42,
+          "filtered_projections": 2,
+          "filtered_content_chars": 150000,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 340,
+          "phase": "agent",
+          "model_call_id": "3c278f41-711b-4f13-9da3-2e74389af303",
+          "manifest_sha256": "c45bfb63dd04b26d0469f023e0a94bdc8c95c517117cd8df793301e6ac34ccd6",
+          "reported_input_tokens": 149688,
+          "historical_estimated_input_tokens": 166740,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 67,
+          "historical_projections": {
+            "host_context_update": 16,
+            "host_history_reference": 9
+          },
+          "historical_content_chars": 331311,
+          "filtered_messages": 44,
+          "filtered_projections": 2,
+          "filtered_content_chars": 178442,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 367,
+          "phase": "agent",
+          "model_call_id": "caaad0de-cf66-4f89-a473-f6ceb80e41e2",
+          "manifest_sha256": "6893b6fe40357ec5b07b603fb69d602c6ec9fcb583715d01f7774915938eeee7",
+          "reported_input_tokens": 159066,
+          "historical_estimated_input_tokens": 176452,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 71,
+          "historical_projections": {
+            "host_context_update": 17,
+            "host_history_reference": 10
+          },
+          "historical_content_chars": 356796,
+          "filtered_messages": 46,
+          "filtered_projections": 2,
+          "filtered_content_chars": 164548,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 392,
+          "phase": "agent",
+          "model_call_id": "9e3b45c4-e76a-432e-9788-1e603970a72d",
+          "manifest_sha256": "636f7c91d4cb2f51c5fe20e9b2c84fd2b3556e5a9c309fdddbac8206e11a275b",
+          "reported_input_tokens": 169788,
+          "historical_estimated_input_tokens": 187928,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 76,
+          "historical_projections": {
+            "host_context_update": 18,
+            "host_history_reference": 11
+          },
+          "historical_content_chars": 387618,
+          "filtered_messages": 49,
+          "filtered_projections": 2,
+          "filtered_content_chars": 180177,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 417,
+          "phase": "agent",
+          "model_call_id": "b6b85e4c-ec4f-4e12-a959-a93c28552ace",
+          "manifest_sha256": "54c3743f11381740a2d9b052bef56c93d12cff4a7c1b17664a0a5fec8f830bf0",
+          "reported_input_tokens": 177789,
+          "historical_estimated_input_tokens": 196673,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 81,
+          "historical_projections": {
+            "host_context_update": 19,
+            "host_history_reference": 12
+          },
+          "historical_content_chars": 409657,
+          "filtered_messages": 52,
+          "filtered_projections": 2,
+          "filtered_content_chars": 187023,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 433,
+          "phase": "agent",
+          "model_call_id": "ada3857b-a014-457b-ad8b-a5ce3c0154b4",
+          "manifest_sha256": "d96dd9824ba1ed550e0a4a79f30196763489e11f89d0e12b07f93c248a54d15f",
+          "reported_input_tokens": 185106,
+          "historical_estimated_input_tokens": 204592,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 86,
+          "historical_projections": {
+            "host_context_update": 20,
+            "host_history_reference": 13
+          },
+          "historical_content_chars": 428444,
+          "filtered_messages": 55,
+          "filtered_projections": 2,
+          "filtered_content_chars": 193841,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 460,
+          "phase": "agent",
+          "model_call_id": "01845e81-0ccc-4c58-8028-1d7d84a24671",
+          "manifest_sha256": "57c615043db91e9a8288ca345b8347af09262a2eedcd8b1f1dfeb9a7b63ae1cd",
+          "reported_input_tokens": 202049,
+          "historical_estimated_input_tokens": 221783,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 90,
+          "historical_projections": {
+            "host_context_update": 21,
+            "host_history_reference": 14
+          },
+          "historical_content_chars": 472511,
+          "filtered_messages": 57,
+          "filtered_projections": 2,
+          "filtered_content_chars": 225389,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 503,
+          "phase": "agent",
+          "model_call_id": "50f33d0a-fcd0-4e3e-9912-219134e42c3d",
+          "manifest_sha256": "48b80fb6cca4a6f246cf432ce4d8ee8c6b043ec4211969c12cb5b77635d71a45",
+          "reported_input_tokens": 212442,
+          "historical_estimated_input_tokens": 232433,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 94,
+          "historical_projections": {
+            "host_context_update": 22,
+            "host_history_reference": 15
+          },
+          "historical_content_chars": 497821,
+          "filtered_messages": 59,
+          "filtered_projections": 2,
+          "filtered_content_chars": 213696,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 520,
+          "phase": "agent",
+          "model_call_id": "ee234c55-5171-4b83-94ea-8ef1d106dab2",
+          "manifest_sha256": "0868b9e4f98e2f92ad7f35d2a6ccccb3449544c954335f6d0704ba56ca16103e",
+          "reported_input_tokens": 220936,
+          "historical_estimated_input_tokens": 241244,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 98,
+          "historical_projections": {
+            "host_context_update": 23,
+            "host_history_reference": 16
+          },
+          "historical_content_chars": 517411,
+          "filtered_messages": 61,
+          "filtered_projections": 2,
+          "filtered_content_chars": 218093,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 536,
+          "phase": "agent",
+          "model_call_id": "161c5037-5d93-448c-b72c-627b6fbeecba",
+          "manifest_sha256": "388ea5c97d4341a1711718eb626e52e0aab17f71efba5dc7684c6065ec97771f",
+          "reported_input_tokens": 228898,
+          "historical_estimated_input_tokens": 249291,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 102,
+          "historical_projections": {
+            "host_context_update": 24,
+            "host_history_reference": 17
+          },
+          "historical_content_chars": 536078,
+          "filtered_messages": 63,
+          "filtered_projections": 2,
+          "filtered_content_chars": 222317,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 566,
+          "phase": "agent",
+          "model_call_id": "ef1ecf9e-9005-446e-ad15-b56132fb53b2",
+          "manifest_sha256": "48033c901907edfc516ec676c692cc4f2e1855890510474090fd89b4c0864008",
+          "reported_input_tokens": 240017,
+          "historical_estimated_input_tokens": 260860,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 107,
+          "historical_projections": {
+            "host_context_update": 25,
+            "host_history_reference": 18
+          },
+          "historical_content_chars": 562747,
+          "filtered_messages": 66,
+          "filtered_projections": 2,
+          "filtered_content_chars": 234121,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 606,
+          "phase": "agent",
+          "model_call_id": "89953d81-d55d-4814-98dc-825a23e37b52",
+          "manifest_sha256": "010d16d472a6dc26abb1dc3eb25bb41011b65591769033d6576f4e4cc4ea0554",
+          "reported_input_tokens": 259501,
+          "historical_estimated_input_tokens": 280652,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 112,
+          "historical_projections": {
+            "host_context_update": 26,
+            "host_history_reference": 19
+          },
+          "historical_content_chars": 612650,
+          "filtered_messages": 69,
+          "filtered_projections": 2,
+          "filtered_content_chars": 269256,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 618,
+          "phase": "agent",
+          "model_call_id": "a148243b-d2f2-4971-8a61-21fa40d80a22",
+          "manifest_sha256": "9edb6530e879369c94a49e4a066f171028120cf75c7858872c6a4eb62fb9e7a2",
+          "reported_input_tokens": 264616,
+          "historical_estimated_input_tokens": 286186,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 116,
+          "historical_projections": {
+            "host_context_update": 27,
+            "host_history_reference": 20
+          },
+          "historical_content_chars": 626720,
+          "filtered_messages": 71,
+          "filtered_projections": 2,
+          "filtered_content_chars": 244669,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 632,
+          "phase": "agent",
+          "model_call_id": "cfeacc92-6021-4a6d-8874-17c619de8d6a",
+          "manifest_sha256": "b29be98077b29a86c26196ee792aff31700a40460185bf62bbb58026d5c61a74",
+          "reported_input_tokens": 272342,
+          "historical_estimated_input_tokens": 294292,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 120,
+          "historical_projections": {
+            "host_context_update": 28,
+            "host_history_reference": 21
+          },
+          "historical_content_chars": 647945,
+          "filtered_messages": 73,
+          "filtered_projections": 2,
+          "filtered_content_chars": 253619,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 650,
+          "phase": "agent",
+          "model_call_id": "06592787-bff2-447c-a6a5-f158d925bdff",
+          "manifest_sha256": "625f9a79d5385dc1117580d8c6d5b85e387e4cc3d2c8c28c807d3592902a2577",
+          "reported_input_tokens": 280931,
+          "historical_estimated_input_tokens": 303036,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 124,
+          "historical_projections": {
+            "host_context_update": 29,
+            "host_history_reference": 22
+          },
+          "historical_content_chars": 668318,
+          "filtered_messages": 75,
+          "filtered_projections": 2,
+          "filtered_content_chars": 258660,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 667,
+          "phase": "agent",
+          "model_call_id": "1f78774f-40e2-47d4-ae3b-33ee59055a27",
+          "manifest_sha256": "a5a707b77ddd633d127a61e2c6dba61bd747ffaf014f09a087a97a1b9b4ec068",
+          "reported_input_tokens": 288829,
+          "historical_estimated_input_tokens": 311725,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 129,
+          "historical_projections": {
+            "host_context_update": 30,
+            "host_history_reference": 23
+          },
+          "historical_content_chars": 688736,
+          "filtered_messages": 78,
+          "filtered_projections": 2,
+          "filtered_content_chars": 263746,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 678,
+          "phase": "agent",
+          "model_call_id": "bab5ef3b-bac2-4817-bb6f-b7356248409a",
+          "manifest_sha256": "f1d75b8f1e7ff98dff4e7045b07ed7a63cc91cb8c84600310b8409dcd0245169",
+          "reported_input_tokens": 305934,
+          "historical_estimated_input_tokens": 329071,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 133,
+          "historical_projections": {
+            "host_context_update": 31,
+            "host_history_reference": 24
+          },
+          "historical_content_chars": 736808,
+          "filtered_messages": 80,
+          "filtered_projections": 2,
+          "filtered_content_chars": 299937,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 698,
+          "phase": "compaction",
+          "model_call_id": "8b82028a-6159-45fb-b457-d930110f5e02",
+          "manifest_sha256": "2dede9d7d5b45bbf79a978d5f886d8cec753ab7333baf6f3e7604423423ae88f",
+          "reported_input_tokens": 354195,
+          "historical_estimated_input_tokens": 410107,
+          "system_sha256": null,
+          "tools_sha256": null
+        },
+        {
+          "sequence": 703,
+          "phase": "agent",
+          "model_call_id": "42a8efec-3251-4b3a-a48c-527af84fded6",
+          "manifest_sha256": "bc4f12a5f94506adc4ba1a28771c213cad4aaea93546322264e390e15cf5410d",
+          "reported_input_tokens": 41107,
+          "historical_estimated_input_tokens": 48596,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 8,
+          "historical_projections": {
+            "host_history_reference": 2,
+            "host_context_update": 1
+          },
+          "historical_content_chars": 41864,
+          "filtered_messages": 7,
+          "filtered_projections": 2,
+          "filtered_content_chars": 28711,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 726,
+          "phase": "agent",
+          "model_call_id": "33d87462-80a3-45aa-bb25-8fc5b03a9a9b",
+          "manifest_sha256": "866965bb2db1b89f765d2d12dfa1ddee0af9d93b3063b23a98a09c51804b6761",
+          "reported_input_tokens": 50794,
+          "historical_estimated_input_tokens": 59072,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 13,
+          "historical_projections": {
+            "host_history_reference": 3,
+            "host_context_update": 2
+          },
+          "historical_content_chars": 67427,
+          "filtered_messages": 10,
+          "filtered_projections": 2,
+          "filtered_content_chars": 40010,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 745,
+          "phase": "agent",
+          "model_call_id": "e8ce064a-8e80-456a-9e38-183ed3d010a4",
+          "manifest_sha256": "9ea891b585cc5afc5cfd54964fe05d3ad7b84b810d4b96de22db967b9f690285",
+          "reported_input_tokens": 60347,
+          "historical_estimated_input_tokens": 69309,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 18,
+          "historical_projections": {
+            "host_history_reference": 4,
+            "host_context_update": 3
+          },
+          "historical_content_chars": 92075,
+          "filtered_messages": 13,
+          "filtered_projections": 2,
+          "filtered_content_chars": 49802,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 764,
+          "phase": "agent",
+          "model_call_id": "165d6de5-d53f-492c-9a0e-480e578f6f67",
+          "manifest_sha256": "f9fb7366ce88411d3f1ce481d22c803b028fcd86e000b445b606eea3632f0dc0",
+          "reported_input_tokens": 71965,
+          "historical_estimated_input_tokens": 81620,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 23,
+          "historical_projections": {
+            "host_history_reference": 5,
+            "host_context_update": 4
+          },
+          "historical_content_chars": 123563,
+          "filtered_messages": 16,
+          "filtered_projections": 2,
+          "filtered_content_chars": 67026,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 776,
+          "phase": "agent",
+          "model_call_id": "3b9662f6-8e76-4539-b13c-529e42ce6f8e",
+          "manifest_sha256": "16060b4e9115978bd9ba3b11f9d1746b8bd7a1239dd4e7187d86a2315420a59e",
+          "reported_input_tokens": 90887,
+          "historical_estimated_input_tokens": 100849,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 28,
+          "historical_projections": {
+            "host_history_reference": 6,
+            "host_context_update": 5
+          },
+          "historical_content_chars": 173777,
+          "filtered_messages": 19,
+          "filtered_projections": 2,
+          "filtered_content_chars": 99752,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 798,
+          "phase": "agent",
+          "model_call_id": "730ce6af-abf0-4367-8852-183e178a6a05",
+          "manifest_sha256": "876dc9ab2b01d6b8c762a3a43488cc0534674de99dcc7c2cfa9690507e5bd558",
+          "reported_input_tokens": 101096,
+          "historical_estimated_input_tokens": 111992,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 33,
+          "historical_projections": {
+            "host_history_reference": 7,
+            "host_context_update": 6
+          },
+          "historical_content_chars": 201568,
+          "filtered_messages": 22,
+          "filtered_projections": 2,
+          "filtered_content_chars": 83619,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 815,
+          "phase": "agent",
+          "model_call_id": "30208912-4cb7-4ad8-99ef-4aff01f495c7",
+          "manifest_sha256": "f567e6d247164507052783c46ad998216b54cef0d5b7a6cbbff8a293f803ae7b",
+          "reported_input_tokens": 111819,
+          "historical_estimated_input_tokens": 123364,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 38,
+          "historical_projections": {
+            "host_history_reference": 8,
+            "host_context_update": 7
+          },
+          "historical_content_chars": 230122,
+          "filtered_messages": 25,
+          "filtered_projections": 2,
+          "filtered_content_chars": 97317,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 839,
+          "phase": "agent",
+          "model_call_id": "21aecc9c-01c9-4cf2-8b63-7fc963a9c189",
+          "manifest_sha256": "edcb9ad2889d7c1a5ada0d71c8afb00fff22fee8e72fa66732129cb92daa488f",
+          "reported_input_tokens": 120098,
+          "historical_estimated_input_tokens": 132758,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 42,
+          "historical_projections": {
+            "host_history_reference": 8,
+            "host_context_update": 8
+          },
+          "historical_content_chars": 250295,
+          "filtered_messages": 28,
+          "filtered_projections": 2,
+          "filtered_content_chars": 111753,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 852,
+          "phase": "agent",
+          "model_call_id": "b94be27a-2705-4098-bf88-710cdbbfd434",
+          "manifest_sha256": "467d0503f37d7858f1f8098af98f40bd20c995d4a529c41903aa7112a3d9b030",
+          "reported_input_tokens": 129986,
+          "historical_estimated_input_tokens": 143670,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 46,
+          "historical_projections": {
+            "host_history_reference": 9,
+            "host_context_update": 9
+          },
+          "historical_content_chars": 273954,
+          "filtered_messages": 30,
+          "filtered_projections": 2,
+          "filtered_content_chars": 117924,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 874,
+          "phase": "agent",
+          "model_call_id": "f7573b5a-397c-4d65-9e1a-6741d0588f6c",
+          "manifest_sha256": "177f57a4d24ed7d92783346d64c6eb0470a9b7bed3ace7804e4b2be2d4d88a16",
+          "reported_input_tokens": 150488,
+          "historical_estimated_input_tokens": 164511,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 51,
+          "historical_projections": {
+            "host_history_reference": 10,
+            "host_context_update": 10
+          },
+          "historical_content_chars": 328489,
+          "filtered_messages": 33,
+          "filtered_projections": 2,
+          "filtered_content_chars": 156201,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 900,
+          "phase": "agent",
+          "model_call_id": "20eea5f8-cd88-43b8-9a96-1657695e6261",
+          "manifest_sha256": "904ae777434f93930d4ed6d1becbbcc205e3c396ed54c82ff8c14675b3bcf678",
+          "reported_input_tokens": 160679,
+          "historical_estimated_input_tokens": 175334,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 56,
+          "historical_projections": {
+            "host_history_reference": 11,
+            "host_context_update": 11
+          },
+          "historical_content_chars": 355117,
+          "filtered_messages": 36,
+          "filtered_projections": 2,
+          "filtered_content_chars": 140307,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 912,
+          "phase": "agent",
+          "model_call_id": "3d87e66f-1eb1-4a07-b7be-1058af71d06a",
+          "manifest_sha256": "d7bbbcd7bc5cfc5b264e795274dca5709795816095ba2f87e22606ba376910bc",
+          "reported_input_tokens": 170270,
+          "historical_estimated_input_tokens": 185099,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 60,
+          "historical_projections": {
+            "host_history_reference": 12,
+            "host_context_update": 12
+          },
+          "historical_content_chars": 379675,
+          "filtered_messages": 38,
+          "filtered_projections": 2,
+          "filtered_content_chars": 148610,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 925,
+          "phase": "agent",
+          "model_call_id": "d099f6c9-51b0-4dc7-bfe1-93b8dbe09071",
+          "manifest_sha256": "51db3e54e5050108bd9105802f712158652718bb095fcbbb4ae1d34d8d9e21e5",
+          "reported_input_tokens": 180834,
+          "historical_estimated_input_tokens": 196088,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 64,
+          "historical_projections": {
+            "host_history_reference": 13,
+            "host_context_update": 13
+          },
+          "historical_content_chars": 403781,
+          "filtered_messages": 40,
+          "filtered_projections": 2,
+          "filtered_content_chars": 156458,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 939,
+          "phase": "agent",
+          "model_call_id": "2127d0e9-3aee-47d6-8d2e-d78190f59f16",
+          "manifest_sha256": "cf4ab44b15ab4542b2de273d402c7d0fa1bced2f6dda63f930099fe86dfa9943",
+          "reported_input_tokens": 190387,
+          "historical_estimated_input_tokens": 205728,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 68,
+          "historical_projections": {
+            "host_history_reference": 14,
+            "host_context_update": 14
+          },
+          "historical_content_chars": 428300,
+          "filtered_messages": 42,
+          "filtered_projections": 2,
+          "filtered_content_chars": 162045,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 961,
+          "phase": "agent",
+          "model_call_id": "075192f6-a315-4782-8f44-86a25e946dc2",
+          "manifest_sha256": "5bf492e038998ad3a22e1273199aa851dda981e7e3370e42281321606ac49a49",
+          "reported_input_tokens": 205234,
+          "historical_estimated_input_tokens": 220741,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 71,
+          "historical_projections": {
+            "host_history_reference": 14,
+            "host_context_update": 15
+          },
+          "historical_content_chars": 467586,
+          "filtered_messages": 44,
+          "filtered_projections": 2,
+          "filtered_content_chars": 195552,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 976,
+          "phase": "agent",
+          "model_call_id": "8df3d658-1f86-4e13-b28d-9fb3460af6df",
+          "manifest_sha256": "61f9ca1179862d54061ece699cc573d94c58a24bbd1e145b665e8708691a3847",
+          "reported_input_tokens": 212623,
+          "historical_estimated_input_tokens": 228758,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 75,
+          "historical_projections": {
+            "host_history_reference": 15,
+            "host_context_update": 16
+          },
+          "historical_content_chars": 486078,
+          "filtered_messages": 46,
+          "filtered_projections": 2,
+          "filtered_content_chars": 171390,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 987,
+          "phase": "agent",
+          "model_call_id": "fe97d2fe-25a1-4b94-9169-142a977c0281",
+          "manifest_sha256": "030413ae65b18176e33865a461bf7702a5aaef8e2df937911302892507595a79",
+          "reported_input_tokens": 220007,
+          "historical_estimated_input_tokens": 236412,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 79,
+          "historical_projections": {
+            "host_history_reference": 16,
+            "host_context_update": 17
+          },
+          "historical_content_chars": 504915,
+          "filtered_messages": 48,
+          "filtered_projections": 2,
+          "filtered_content_chars": 175766,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1000,
+          "phase": "agent",
+          "model_call_id": "94e47f91-4a95-4e8e-9b71-fc5f9ac20e8e",
+          "manifest_sha256": "583945f6515550909f9d1773004218c3bfbc9c153dd11fb60437970b03eec052",
+          "reported_input_tokens": 223303,
+          "historical_estimated_input_tokens": 240087,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 82,
+          "historical_projections": {
+            "host_history_reference": 16,
+            "host_context_update": 18
+          },
+          "historical_content_chars": 512149,
+          "filtered_messages": 50,
+          "filtered_projections": 2,
+          "filtered_content_chars": 177179,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1020,
+          "phase": "agent",
+          "model_call_id": "7d9fe03e-9627-4bce-adcb-b1b332ad8c4c",
+          "manifest_sha256": "b5b97266516bfda95a836f14c129c0dadb4a20885bbe4dae92162bcacc4ce4a0",
+          "reported_input_tokens": 231574,
+          "historical_estimated_input_tokens": 249155,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 86,
+          "historical_projections": {
+            "host_history_reference": 17,
+            "host_context_update": 19
+          },
+          "historical_content_chars": 534044,
+          "filtered_messages": 52,
+          "filtered_projections": 2,
+          "filtered_content_chars": 181927,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1037,
+          "phase": "agent",
+          "model_call_id": "75c67f6d-90c4-4c15-8669-908a20d02b73",
+          "manifest_sha256": "45f6ea439775d6b2db7a4a57baeb55a510dd738e056485228c771df61cee9695",
+          "reported_input_tokens": 250999,
+          "historical_estimated_input_tokens": 268986,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 91,
+          "historical_projections": {
+            "host_history_reference": 18,
+            "host_context_update": 20
+          },
+          "historical_content_chars": 586893,
+          "filtered_messages": 55,
+          "filtered_projections": 2,
+          "filtered_content_chars": 219920,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        },
+        {
+          "sequence": 1058,
+          "phase": "agent",
+          "model_call_id": "ef73f911-011d-4719-9215-5b3b025d9385",
+          "manifest_sha256": "4e34109de20309ba4e5432a8f727af7ff956ecbb628c4e741cb480a92ab40675",
+          "reported_input_tokens": 260378,
+          "historical_estimated_input_tokens": 278685,
+          "system_sha256": null,
+          "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+          "historical_messages": 95,
+          "historical_projections": {
+            "host_history_reference": 19,
+            "host_context_update": 21
+          },
+          "historical_content_chars": 609137,
+          "filtered_messages": 57,
+          "filtered_projections": 2,
+          "filtered_content_chars": 199599,
+          "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+        }
+      ],
+      "peak_decision_request": {
+        "sequence": 678,
+        "phase": "agent",
+        "model_call_id": "bab5ef3b-bac2-4817-bb6f-b7356248409a",
+        "manifest_sha256": "f1d75b8f1e7ff98dff4e7045b07ed7a63cc91cb8c84600310b8409dcd0245169",
+        "reported_input_tokens": 305934,
+        "historical_estimated_input_tokens": 329071,
+        "system_sha256": null,
+        "tools_sha256": "eb2f35d71de5cc7b6b3c81befc69e25311e629006e9355769cfc7cf43efabece",
+        "historical_messages": 133,
+        "historical_projections": {
+          "host_context_update": 31,
+          "host_history_reference": 24
+        },
+        "historical_content_chars": 736808,
+        "filtered_messages": 80,
+        "filtered_projections": 2,
+        "filtered_content_chars": 299937,
+        "comparison": "offline_latest_historical_projection_per_kind_no_provider_call"
+      },
+      "checkpoint_projection_counts": {
+        "host_history_reference": 18,
+        "host_context_update": 20
+      },
+      "worker_finding_receipts": {
+        "records": 3,
+        "acknowledged": 3
+      }
+    }
+  ],
+  "baseline_source_sha256": {
+    "src/agent_workbench/agent/middleware/context_updates.py": "0975346bcde724fbce3d79c9b8d70e15085de3d0d8bb04b32b60a0d267a580d8",
+    "src/agent_workbench/agent/middleware/context_builder.py": "d48987e54a431a7587fb605ad8372b5ad00504d644a4c6d5213e558e6d46458b",
+    "src/agent_workbench/agent/middleware/history_assistance.py": "9684324354a41dcf589d54db8b5c8ce4b4900968f70846f889c33ea147bdd2c5",
+    "src/agent_workbench/agent/middleware/compaction.py": "7495238d2b05b864e076351f8b6e09e09341c135970fd900b56d83aa5035b3aa",
+    "src/agent_workbench/agent/middleware/working_context.py": "27f8cd474f2b3ca2a4ca2d5888e7564990985a5831a94cd8605d592da82fef57",
+    "worker/src/pi-runtime.ts": "dd5c63f4c6182295acb6229666bd6844d5bee3c541ef890fd7bdeef374fdf77a",
+    "tests/unit/test_prompt_cache.py": "5157a5c0bd98c4009c0c696904c149cd636ec7b1d98158a757f64c88887e5004",
+    "tests/integration/test_run_timing.py": "6274cd0f5a917d35defeaeeadb25b6336e0b19832fc3fad62d5a187f950a82c6",
+    "tests/integration/test_shared_graph_p1.py": "66bf970e2ccb993d23514de2ab199b1099bd5685081afa43d1cf4ba4d1ba19b8",
+    "tests/integration/test_history_assistance_mvp.py": "a5d2abe9e8e38e1aa521e3b62d556ab5a822c93f8ffb9d8f5b87bc431877e834"
+  },
+  "current_runtime_source_sha256": {
+    "src/agent_workbench/agent/middleware/context_updates.py": "5ae069b01e4dfc78d56578aec80731c917cc417c44cd4bbeffb7ae391baab1fd",
+    "src/agent_workbench/agent/middleware/context_builder.py": "e91aa74fba45f6ccab14e50b22e0ca96fd9360cef22037991a81d193ec672cf2",
+    "src/agent_workbench/agent/middleware/history_assistance.py": "4440dbe4c23ee1cee7322a8771b424cf339d3fd8f045af509979cad892f17288",
+    "src/agent_workbench/agent/middleware/compaction.py": "776de8f18eb37b33dc1e45d6957f6fdab075cf28861d27f996fdd383dcf0d82f",
+    "src/agent_workbench/models/context_budget.py": "08483cfeaece4d8e3b9358463ecda73a78845a3b7cca93858afa9e21df1fef5e"
+  },
+  "executor_verification": {
+    "executor_id": "kali-docker-01",
+    "boot_id": "11-73ff71c9e7a1",
+    "protocol_version": 1,
+    "runtime_versions": [
+      1
+    ],
+    "started_at": "2026-11-28 06:14:26.512723+00:00",
+    "local_files": 27,
+    "installed_files": 27,
+    "hashes_match": true
+  }
+}

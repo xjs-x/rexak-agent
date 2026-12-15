@@ -1,0 +1,11 @@
+{
+  "local_files": 27,
+  "installed_files": 27,
+  "matches": true,
+  "daily_nonterminal_runs": 30,
+  "health": {
+    "executor_id": "kali-docker-01",
+    "boot_id": "11-301985a39e65",
+    "active_jobs": 1
+  }
+}

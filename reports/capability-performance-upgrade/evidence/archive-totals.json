@@ -1,0 +1,166 @@
+{
+  "live-sleep": [
+    {
+      "mission": "6fcce63c-adfc-4bfc-b18c-75cb87a23e68",
+      "recorded_status": "cancelled",
+      "original_passed": false,
+      "runs": {
+        "aec101c1-f81f-4fda-8364-291ade6902da": {
+          "attempts": 6,
+          "input_tokens": {
+            "known_subtotal": 151794,
+            "missing": 0,
+            "total": 151794
+          },
+          "output_tokens": {
+            "known_subtotal": 3821,
+            "missing": 0,
+            "total": 3821
+          },
+          "cache_read_tokens": {
+            "known_subtotal": null,
+            "missing": 6,
+            "total": null
+          }
+        }
+      },
+      "worker_record_seconds": {
+        "738b0171-d322-5031-a7d5-eb1aad736b21": 19.144856,
+        "5d49d833-485d-58dd-bf30-795ebeca90e0": 75.19787
+      },
+      "run_union_s": 385.492467,
+      "worker_union_s": 75.206511,
+      "combined_union_s": 385.492467,
+      "main_usage": {
+        "attempts": 6,
+        "input_tokens": {
+          "known_subtotal": 151794,
+          "missing": 0,
+          "total": 151794
+        },
+        "output_tokens": {
+          "known_subtotal": 3821,
+          "missing": 0,
+          "total": 3821
+        },
+        "cache_read_tokens": {
+          "known_subtotal": null,
+          "missing": 6,
+          "total": null
+        }
+      },
+      "worker_usage": null,
+      "mission_usage": null,
+      "billed_cost": null
+    }
+  ],
+  "live-sleep-fixed": [
+    {
+      "mission": "901af4ae-35ce-4ed9-b842-c5db08efcfa5",
+      "recorded_status": "completed",
+      "original_passed": true,
+      "runs": {
+        "a972c060-fbaf-4f21-8484-38222d827dba": {
+          "attempts": 6,
+          "input_tokens": {
+            "known_subtotal": 153445,
+            "missing": 0,
+            "total": 153445
+          },
+          "output_tokens": {
+            "known_subtotal": 5527,
+            "missing": 0,
+            "total": 5527
+          },
+          "cache_read_tokens": {
+            "known_subtotal": null,
+            "missing": 6,
+            "total": null
+          }
+        },
+        "8dbf886d-28c6-45d5-b673-181018621a76": {
+          "attempts": 2,
+          "input_tokens": {
+            "known_subtotal": 75570,
+            "missing": 0,
+            "total": 75570
+          },
+          "output_tokens": {
+            "known_subtotal": 1269,
+            "missing": 0,
+            "total": 1269
+          },
+          "cache_read_tokens": {
+            "known_subtotal": null,
+            "missing": 2,
+            "total": null
+          }
+        },
+        "d70b7a97-c2b4-47f3-a323-ce1d833ebbd2": {
+          "attempts": 6,
+          "input_tokens": {
+            "known_subtotal": 315812,
+            "missing": 0,
+            "total": 315812
+          },
+          "output_tokens": {
+            "known_subtotal": 5909,
+            "missing": 0,
+            "total": 5909
+          },
+          "cache_read_tokens": {
+            "known_subtotal": null,
+            "missing": 6,
+            "total": null
+          }
+        }
+      },
+      "worker_record_seconds": {
+        "aeedcee9-96b6-5e76-8cde-abcc75fd39d8": 23.155161,
+        "1b5a4ee2-9c0a-59f4-80f5-9583132a71d4": 101.286887
+      },
+      "run_union_s": 165.285404,
+      "worker_union_s": 101.294859,
+      "combined_union_s": 242.23079,
+      "main_usage": {
+        "attempts": 14,
+        "input_tokens": {
+          "known_subtotal": 544827,
+          "missing": 0,
+          "total": 544827
+        },
+        "output_tokens": {
+          "known_subtotal": 12705,
+          "missing": 0,
+          "total": 12705
+        },
+        "cache_read_tokens": {
+          "known_subtotal": null,
+          "missing": 14,
+          "total": null
+        }
+      },
+      "worker_usage": null,
+      "mission_usage": null,
+      "billed_cost": null
+    }
+  ],
+  "separate_context_sample": {
+    "attempts": 23,
+    "input_tokens": {
+      "known_subtotal": 248471,
+      "missing": 1,
+      "total": null
+    },
+    "output_tokens": {
+      "known_subtotal": 9042,
+      "missing": 1,
+      "total": null
+    },
+    "cache_read_tokens": {
+      "known_subtotal": 203264,
+      "missing": 1,
+      "total": null
+    }
+  }
+}

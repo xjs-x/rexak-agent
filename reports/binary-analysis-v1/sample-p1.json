@@ -1,0 +1,91 @@
+{
+  "status": "ready",
+  "function_count": 2647,
+  "references_count": 39067,
+  "reference_scan": {
+    "bytes": 737280,
+    "instructions": 197313,
+    "method": "linear_sweep"
+  },
+  "limitations": [
+    "线性扫描可能将代码内数据误判为指令。间接调用、虚表、跳转表、壳与混淆可能遗漏；未找到引用不代表未使用。"
+  ],
+  "api_path_references": {
+    "status": "partial",
+    "target_addresses": [
+      5369480568
+    ],
+    "offset": 0,
+    "total": 1,
+    "items": [
+      {
+        "instruction": 5368917347,
+        "target": 5369480568,
+        "type": "rip_relative",
+        "function_start": 5368916976,
+        "function": "sub_140032bf0",
+        "file_offset": 205155,
+        "method": "linear_sweep"
+      }
+    ],
+    "next_offset": null,
+    "truncated": false,
+    "scan": {
+      "bytes": 737280,
+      "instructions": 197313,
+      "method": "linear_sweep"
+    },
+    "reference_limitations": [
+      "线性扫描可能将代码内数据误判为指令。间接调用、虚表、跳转表、壳与混淆可能遗漏；未找到引用不代表未使用。"
+    ]
+  },
+  "function": {
+    "status": "ready",
+    "function": {
+      "name": "sub_140032bf0",
+      "start": 5368916976,
+      "end": 5368923468,
+      "size": 6492,
+      "source": "pe64_exception_table",
+      "sources": [
+        "pe64_exception_table"
+      ],
+      "symbol_status": "generated",
+      "boundary": "declared"
+    },
+    "instruction_count": 1526,
+    "instruction_sample": [
+      [
+        5368916976,
+        "48895c2420",
+        "mov",
+        "qword ptr [rsp + 0x20], rbx"
+      ],
+      [
+        5368916981,
+        "55",
+        "push",
+        "rbp"
+      ],
+      [
+        5368916982,
+        "56",
+        "push",
+        "rsi"
+      ],
+      [
+        5368916983,
+        "57",
+        "push",
+        "rdi"
+      ],
+      [
+        5368916984,
+        "4154",
+        "push",
+        "r12"
+      ]
+    ],
+    "truncated": false
+  }
+}

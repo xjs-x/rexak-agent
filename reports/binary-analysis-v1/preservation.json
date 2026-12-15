@@ -1,0 +1,22 @@
+{
+  "env_unchanged": true,
+  "nonterminal_snapshot_unchanged": true,
+  "nonterminal_count": 2802,
+  "executor_boot_unchanged": true,
+  "executor_source_hashes_match": true,
+  "daily_api_loaded": false,
+  "sample_sha256": "5c09f586174c0afd563eea3f69699a94e3447037e47590e0c28fe2f003cc93ca",
+  "dependencies": {
+    "pefile": "2024.8.26",
+    "pyelftools": "0.33",
+    "capstone": "5.0.9",
+    "tsec-benchmark": "0.1.2"
+  },
+  "note": "No daily service switch or migration; independent database tests only.",
+  "all_probed_table_counts_unchanged": true,
+  "real_model_trial": {
+    "requests": 8,
+    "status": "NOT_COMPLETED",
+    "usage_and_cost": "NOT_AVAILABLE"
+  }
+}

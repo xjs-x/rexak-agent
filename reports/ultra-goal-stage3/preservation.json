@@ -1,0 +1,26 @@
+{
+  "env_unchanged": true,
+  "table_counts_unchanged": true,
+  "paused_state_unchanged": true,
+  "before_state": {
+    "count": 2,
+    "by_status": {
+      "paused": 2
+    },
+    "snapshot_sha256": "595f02e9dcfb45a632948dad10fe89072eb7bca7dce36fd83294bf2d48c4eec9"
+  },
+  "after_state": {
+    "count": 2,
+    "by_status": {
+      "paused": 2
+    },
+    "snapshot_sha256": "595f02e9dcfb45a632948dad10fe89072eb7bca7dce36fd83294bf2d48c4eec9"
+  },
+  "executor_hashes_match": true,
+  "executor": {
+    "executor_id": "kali-01",
+    "boot_id": "2183507-f275012afe89",
+    "active_jobs": 0,
+    "protocol_version": 1
+  }
+}

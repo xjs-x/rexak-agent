@@ -1,0 +1,330 @@
+{
+  "captured_at": "2026-11-04T08:34:58.732276+00:00",
+  "model_requests_sent": 0,
+  "main": {
+    "provider": "xiaomi",
+    "model": "mimo-v2.6-flash",
+    "base_url": "https://api.xiaomimimo.com/v1",
+    "supports_tools": "unknown",
+    "context_window": 1048576,
+    "output_limit": 131072,
+    "key_present_and_locally_readable": true,
+    "request_timeout_seconds": 300,
+    "connect_timeout_seconds": 15,
+    "write_timeout_seconds": 30,
+    "pool_timeout_seconds": 15,
+    "sdk_retries": 0
+  },
+  "worker": {
+    "kind": "openai-compatible",
+    "provider": "bailian",
+    "model": "deepseek-v4.1-flash",
+    "base_url": "https://llm-2dlx3knsg1qjgswc.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+    "temperature": 1.0,
+    "max_tokens": 393216,
+    "context_window": 1000000,
+    "timeout_ms": 300000,
+    "key_present_and_locally_readable": true
+  },
+  "settings": {
+    "worker_url": "http://127.0.0.1:8795",
+    "worker_execution_enabled": true,
+    "a2a_request_seconds": 10.0,
+    "single_operation_timeout_seconds": 120,
+    "api_port": 8770
+  },
+  "protected_file_hashes": {
+    "C:\\xjs\\rexak-agent\\.env": "5d70152803d1ea19f34a622f84dd7a4cd9a3c9e6998c8d2d97a0b89b55903bf1",
+    "C:\\xjs\\rexak-agent\\data\\settings\\models.json": "8f72678e74bd30b337df888562b69be594e50b7eb67600bbdfd9a6c337c55c21",
+    "C:\\Users\\HP\\.workbench\\model-secrets.json": "9a2c7961acfa4a740e6701be4fa514daa42d27118ebe19b9c2723bb899fd2e5c",
+    "C:\\Users\\HP\\.workbench\\ultra-worker.json": "9cfeee6f42d4dd5b6fd9d6079324da0a41f01f839df84fb27e4d7c2aded24cbe",
+    "C:\\Users\\HP\\.workbench\\ultra-worker-model.json": "78661b3ea3620ff48147b0a13ef766dbb4f874e30a0cdd19f80a433ad7969131"
+  },
+  "database_version": "16.4",
+  "migration_heads": [
+    "e05b731f4d69"
+  ],
+  "schemas": [
+    "agent_checkpoint",
+    "agent_memory",
+    "app",
+    "ultra_worker"
+  ],
+  "nonterminal_runs": [
+    {
+      "status": "paused",
+      "count": 2
+    }
+  ],
+  "queued_commands": 7,
+  "active_worker_requests": 0,
+  "worker_phases": [],
+  "worker_tables": [
+    "histories",
+    "messages",
+    "model_calls",
+    "requests",
+    "tasks"
+  ],
+  "business_fingerprints": {
+    "runs": {
+      "count": 2,
+      "sha256": "cffdca96b1c1a334e38758d53f25db1eae1e0cc96783880e3e19eb8a77c522d5"
+    },
+    "sessions": {
+      "count": 51,
+      "sha256": "968f9196c2b65c1f5e6032cb6d3a11716a84f8b8267d7f244299692d7df12766"
+    },
+    "model_calls": {
+      "count": 298,
+      "sha256": "b27aabe415b92a3df721649a4683ce9e7aa0d90cb58454ab5ab1baa1ca138d08"
+    },
+    "tool_operations": {
+      "count": 277,
+      "sha256": "325a9b9536c41ede8be42dedd32effe678027161abc311720a33bb6ab3f8a249"
+    },
+    "artifacts": {
+      "count": 994,
+      "sha256": "9ca6076e0fee33d17e2977955626fcc6ca366172e4babf4114b02e62cdea1c65"
+    }
+  },
+  "worker_model_calls": 0,
+  "trace_columns": [
+    {
+      "table_schema": "app",
+      "table_name": "agent_delegations",
+      "column_name": "id"
+    },
+    {
+      "table_schema": "app",
+      "table_name": "agent_delegations",
+      "column_name": "parent_session_id"
+    },
+    {
+      "table_schema": "app",
+      "table_name": "agent_delegations",
+      "column_name": "parent_run_id"
+    },
+    {
+      "table_schema": "app",
+      "table_name": "agent_delegations",
+      "column_name": "parent_tool_call_id"
+    },
+    {
+      "table_schema": "app",
+      "table_name": "agent_delegations",
+      "column_name": "worker_id"
+    },
+    {
+      "table_schema": "app",
+      "table_name": "agent_delegations",
+      "column_name": "a2a_task_id"
+    },
+    {
+      "table_schema": "app",
+      "table_name": "agent_delegations",
+      "column_name": "state"
+    },
+    {
+      "table_schema": "app",
+      "table_name": "agent_delegations",
+      "column_name": "result_artifact_id"
+    },
+    {
+      "table_schema": "app",
+      "table_name": "agent_delegations",
+      "column_name": "context_id"
+    },
+    {
+      "table_schema": "app",
+      "table_name": "artifacts",
+      "column_name": "id"
+    },
+    {
+      "table_schema": "app",
+      "table_name": "artifacts",
+      "column_name": "source_operation_id"
+    },
+    {
+      "table_schema": "app",
+      "table_name": "artifacts",
+      "column_name": "session_id"
+    },
+    {
+      "table_schema": "app",
+      "table_name": "artifacts",
+      "column_name": "availability"
+    },
+    {
+      "table_schema": "app",
+      "table_name": "artifacts",
+      "column_name": "export_tool_call_id"
+    },
+    {
+      "table_schema": "app",
+      "table_name": "delegation_collaboration",
+      "column_name": "id"
+    },
+    {
+      "table_schema": "app",
+      "table_name": "delegation_collaboration",
+      "column_name": "delegation_id"
+    },
+    {
+      "table_schema": "app",
+      "table_name": "delegation_collaboration",
+      "column_name": "parent_run_id"
+    },
+    {
+      "table_schema": "app",
+      "table_name": "delegation_collaboration",
+      "column_name": "sequence"
+    },
+    {
+      "table_schema": "app",
+      "table_name": "model_calls",
+      "column_name": "model_call_id"
+    },
+    {
+      "table_schema": "app",
+      "table_name": "model_calls",
+      "column_name": "logical_call_id"
+    },
+    {
+      "table_schema": "app",
+      "table_name": "model_calls",
+      "column_name": "run_id"
+    },
+    {
+      "table_schema": "app",
+      "table_name": "model_calls",
+      "column_name": "session_id"
+    },
+    {
+      "table_schema": "app",
+      "table_name": "model_calls",
+      "column_name": "phase"
+    },
+    {
+      "table_schema": "app",
+      "table_name": "model_calls",
+      "column_name": "provider_id"
+    },
+    {
+      "table_schema": "app",
+      "table_name": "model_calls",
+      "column_name": "request_id"
+    },
+    {
+      "table_schema": "app",
+      "table_name": "model_calls",
+      "column_name": "response_artifact_id"
+    },
+    {
+      "table_schema": "app",
+      "table_name": "tool_operations",
+      "column_name": "operation_id"
+    },
+    {
+      "table_schema": "app",
+      "table_name": "tool_operations",
+      "column_name": "run_id"
+    },
+    {
+      "table_schema": "app",
+      "table_name": "tool_operations",
+      "column_name": "session_id"
+    },
+    {
+      "table_schema": "app",
+      "table_name": "tool_operations",
+      "column_name": "tool_call_id"
+    },
+    {
+      "table_schema": "app",
+      "table_name": "tool_operations",
+      "column_name": "identity_id"
+    },
+    {
+      "table_schema": "app",
+      "table_name": "tool_operations",
+      "column_name": "job_id"
+    },
+    {
+      "table_schema": "app",
+      "table_name": "tool_operations",
+      "column_name": "status"
+    },
+    {
+      "table_schema": "app",
+      "table_name": "tool_operations",
+      "column_name": "execution_context"
+    },
+    {
+      "table_schema": "ultra_worker",
+      "table_name": "model_calls",
+      "column_name": "request_id"
+    },
+    {
+      "table_schema": "ultra_worker",
+      "table_name": "model_calls",
+      "column_name": "sequence"
+    },
+    {
+      "table_schema": "ultra_worker",
+      "table_name": "model_calls",
+      "column_name": "context_id"
+    },
+    {
+      "table_schema": "ultra_worker",
+      "table_name": "requests",
+      "column_name": "request_id"
+    },
+    {
+      "table_schema": "ultra_worker",
+      "table_name": "requests",
+      "column_name": "task_id"
+    },
+    {
+      "table_schema": "ultra_worker",
+      "table_name": "requests",
+      "column_name": "worker_id"
+    },
+    {
+      "table_schema": "ultra_worker",
+      "table_name": "requests",
+      "column_name": "phase"
+    }
+  ],
+  "eligible_runs": 0,
+  "worker_unauth_status": 401,
+  "worker_health": {
+    "runtime": "pi",
+    "provider": "bailian",
+    "model": "deepseek-v4.1-flash",
+    "tools": "delegated_kali_and_session_evidence",
+    "protocol": "1.0"
+  },
+  "a2a_card": {
+    "name": "Rexak Pi Worker",
+    "version": "0.4.0",
+    "supportedInterfaces": [
+      {
+        "url": "http://127.0.0.1:8795/a2a",
+        "protocolBinding": "JSONRPC",
+        "protocolVersion": "1.0"
+      }
+    ],
+    "skills": [
+      {
+        "id": "evidence-delegation",
+        "name": "Delegated evidence analysis",
+        "description": "Analyze permitted evidence and use authorized Executor tools. New grants support candidate reporting and live task context through authenticated controller extensions; optional completed-task Pi history reuse.",
+        "tags": [
+          "evidence",
+          "pi"
+        ]
+      }
+    ]
+  }
+}

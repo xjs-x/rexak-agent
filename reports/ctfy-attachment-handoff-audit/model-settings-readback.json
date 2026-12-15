@@ -1,0 +1,1 @@
+{"default_provider": "tpctf-gateway", "default_model": "deepseek-v4.1-flash-1017", "parameters": {"context_window": 1000000, "max_input_tokens": 1000000, "max_output_tokens": 393216, "request_output_limit": 393216}, "revision": 5}

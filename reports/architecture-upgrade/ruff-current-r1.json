@@ -1,0 +1,380 @@
+[
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 89,
+      "row": 58
+    },
+    "filename": "C:\\xjs\\rexak-agent\\src\\agent_workbench\\agent\\factory.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from __future__ import annotations\n\nimport contextlib\nimport hashlib\nimport inspect\nimport json\nfrom collections.abc import AsyncIterator\nfrom dataclasses import dataclass\nfrom datetime import UTC, datetime\nfrom types import CodeType\nfrom typing import Any\n\nfrom langchain.agents import create_agent\nfrom langgraph.checkpoint.postgres.aio import AsyncPostgresSaver\nfrom langgraph.store.postgres.aio import AsyncPostgresStore\n\nfrom agent_workbench.agent.context import RunContext\nfrom agent_workbench.agent.middleware import (\n    ContextBuilderMiddleware,\n    FinishGateMiddleware,\n    ModelObserverMiddleware,\n    ToolDispatchMiddleware,\n    build_compaction_middleware,\n)\nfrom agent_workbench.agent.middleware.collaboration import CollaborationMiddleware\nfrom agent_workbench.agent.middleware.command_guard import CommandGuardMiddleware\nfrom agent_workbench.agent.middleware.history_assistance import HistoryAssistanceMiddleware\nfrom agent_workbench.agent.middleware.response_recovery import ResponseRecoveryMiddleware\nfrom agent_workbench.agent.middleware.segment import SegmentMiddleware\nfrom agent_workbench.agent.middleware.skills import SkillsMiddleware\nfrom agent_workbench.agent.middleware.stage_report import StageReportMiddleware\nfrom agent_workbench.agent.middleware.tool_catalog import ToolCatalogMiddleware\nfrom agent_workbench.agent.middleware.working_context import WorkingContextMiddleware\nfrom agent_workbench.agent.prompts import PROMPT_VERSION, SYSTEM_PROMPT\nfrom agent_workbench.agent.state import AgentGraphState\nfrom agent_workbench.config.catalog import PriceCatalog, default_price_catalog\nfrom agent_workbench.config.secrets import SecretStore, build_secret_store\nfrom agent_workbench.config.settings import Settings, get_settings\nfrom agent_workbench.models.provider import (\n    ModelBinding,\n    build_chat_model,\n    resolve_provider_profile,\n)\nfrom agent_workbench.persistence.bootstrap import (\n    open_checkpointer_connection,\n    open_store_connection,\n)\nfrom agent_workbench.tools.registry import ToolSelection, build_tools, default_selection\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 60
+          },
+          "location": {
+            "column": 1,
+            "row": 11
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 11
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 11,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 54,
+      "row": 9
+    },
+    "filename": "C:\\xjs\\rexak-agent\\src\\agent_workbench\\agent\\middleware\\tool_catalog.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from typing import Any, cast\n\nfrom langchain.agents.middleware import AgentMiddleware\nfrom langchain_core.messages import ToolMessage\n\nfrom agent_workbench.agent.context import RunContext\nfrom agent_workbench.agent.state import AgentGraphState\nfrom agent_workbench.tools.catalog import is_deferred\n\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 12
+          },
+          "location": {
+            "column": 1,
+            "row": 3
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 3
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 3,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "ARG002",
+    "end_location": {
+      "column": 40,
+      "row": 17
+    },
+    "filename": "C:\\xjs\\rexak-agent\\src\\agent_workbench\\agent\\middleware\\tool_catalog.py",
+    "fix": null,
+    "location": {
+      "column": 35,
+      "row": 17
+    },
+    "message": "Unused method argument: `state`",
+    "name": "unused-method-argument",
+    "noqa_row": 17,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-method-argument"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 78,
+      "row": 16
+    },
+    "filename": "C:\\xjs\\rexak-agent\\src\\agent_workbench\\api\\worker_traces.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from uuid import UUID\n\nfrom fastapi import APIRouter, Request\n\nfrom agent_workbench.api.auth import LocalAuth\nfrom agent_workbench.config.settings import get_settings\nfrom agent_workbench.contracts.enums import ErrorCode\nfrom agent_workbench.contracts.errors import ApiError\nfrom agent_workbench.contracts.mission_changes import MissionChanges\nfrom agent_workbench.contracts.worker_traces import TracePage, TraceQuery\nfrom agent_workbench.domain.mission_changes import mission_changes\nfrom agent_workbench.domain.worker_traces import TraceScope, query_traces\nfrom agent_workbench.persistence.db import get_database\nfrom agent_workbench.persistence.tables import MissionRow, RunRow, SessionRow\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 18
+          },
+          "location": {
+            "column": 1,
+            "row": 3
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 3
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 3,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "RUF022",
+    "end_location": {
+      "column": 55,
+      "row": 86
+    },
+    "filename": "C:\\xjs\\rexak-agent\\src\\agent_workbench\\tools\\mission.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "[\"get_mission_changes\", \"set_mission_state\"]",
+          "end_location": {
+            "column": 55,
+            "row": 86
+          },
+          "location": {
+            "column": 11,
+            "row": 86
+          }
+        }
+      ],
+      "message": "Apply an isort-style sorting to `__all__`"
+    },
+    "location": {
+      "column": 11,
+      "row": 86
+    },
+    "message": "`__all__` is not sorted",
+    "name": "unsorted-dunder-all",
+    "noqa_row": 86,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-dunder-all"
+  },
+  {
+    "cell": null,
+    "code": "SIM117",
+    "end_location": {
+      "column": 61,
+      "row": 46
+    },
+    "filename": "C:\\xjs\\rexak-agent\\tests\\integration\\test_mcp_server.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 45
+    },
+    "message": "Use a single `with` statement with multiple contexts instead of nested `with` statements",
+    "name": "multiple-with-statements",
+    "noqa_row": 45,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/multiple-with-statements"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 54,
+      "row": 60
+    },
+    "filename": "C:\\xjs\\rexak-agent\\work\\architecture_acceptance.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from __future__ import annotations\n\nimport argparse\nimport asyncio\nimport json\nimport os\nimport secrets\nimport shutil\nimport subprocess\nimport sys\nfrom contextlib import ExitStack\nfrom datetime import UTC, datetime, timedelta\nfrom pathlib import Path\nfrom typing import Any, cast\nfrom unittest.mock import patch\nfrom uuid import UUID, uuid4\n\nimport httpx\nimport psycopg\nfrom langchain.agents import create_agent\nfrom langchain_core.callbacks import BaseCallbackHandler\nfrom langchain_core.messages import AIMessage, HumanMessage\nfrom langchain_core.tools import StructuredTool, tool\nfrom psycopg import sql\nfrom pydantic import BaseModel, Field\nfrom sqlalchemy import select, text\nfrom sqlalchemy.engine import make_url\nfrom work.inline_creation_live import free_port, stop\n\nfrom agent_workbench.agent.context import RunContext\nfrom agent_workbench.agent.middleware.collaboration import CollaborationMiddleware\nfrom agent_workbench.agent.middleware.context_builder import ContextBuilderMiddleware\nfrom agent_workbench.agent.middleware.tool_catalog import ToolCatalogMiddleware\nfrom agent_workbench.agent.prompts.system import SYSTEM_PROMPT\nfrom agent_workbench.agent.state import AgentGraphState\nfrom agent_workbench.config.model_settings import preferences_path\nfrom agent_workbench.config.settings import REPO_ROOT, get_settings\nfrom agent_workbench.config.worker_model import read_worker_model\nfrom agent_workbench.contracts.delegation import DelegationInput\nfrom agent_workbench.contracts.identity import ScopeSnapshot\nfrom agent_workbench.contracts.mcp import MCPConfiguration, MCPServerConfig\nfrom agent_workbench.domain.agent_delegations import DelegationManager\nfrom agent_workbench.domain.missions import create_for_run, record_event\nfrom agent_workbench.domain.run_state import create_run\nfrom agent_workbench.domain.scope import ScopePolicy\nfrom agent_workbench.evidence.artifacts import ArtifactStore\nfrom agent_workbench.execution.a2a_worker import A2AWorkerClient\nfrom agent_workbench.integrations.mcp import configuration, definition_hash, save_configuration\nfrom agent_workbench.models.provider import ModelBinding, build_chat_model, resolve_provider_profile\nfrom agent_workbench.observability.spans import SpanRecorder\nfrom agent_workbench.persistence.db import Database\nfrom agent_workbench.persistence.repositories import ArtifactRepository, SessionRepository\nfrom agent_workbench.persistence.tables import AgentDelegationRow, MissionRow, RunRow\nfrom agent_workbench.platform_compat import configure_event_loop_policy, configure_stdio_utf8\nfrom agent_workbench.tools.catalog import catalog_tool\nfrom agent_workbench.tools.evidence import read_artifact\nfrom agent_workbench.tools.mission import get_mission_changes\nfrom agent_workbench.tools.runtime import ResourceLocks, Toolbox\n\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 63
+          },
+          "location": {
+            "column": 1,
+            "row": 3
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 3
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 3,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "F401",
+    "end_location": {
+      "column": 22,
+      "row": 18
+    },
+    "filename": "C:\\xjs\\rexak-agent\\work\\architecture_acceptance.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from uuid import uuid4",
+          "end_location": {
+            "column": 29,
+            "row": 18
+          },
+          "location": {
+            "column": 1,
+            "row": 18
+          }
+        }
+      ],
+      "message": "Remove unused import: `uuid.UUID`"
+    },
+    "location": {
+      "column": 18,
+      "row": 18
+    },
+    "message": "`uuid.UUID` imported but unused",
+    "name": "unused-import",
+    "noqa_row": 18,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-import"
+  },
+  {
+    "cell": null,
+    "code": "F401",
+    "end_location": {
+      "column": 30,
+      "row": 28
+    },
+    "filename": "C:\\xjs\\rexak-agent\\work\\architecture_acceptance.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from sqlalchemy import text",
+          "end_location": {
+            "column": 36,
+            "row": 28
+          },
+          "location": {
+            "column": 1,
+            "row": 28
+          }
+        }
+      ],
+      "message": "Remove unused import: `sqlalchemy.select`"
+    },
+    "location": {
+      "column": 24,
+      "row": 28
+    },
+    "message": "`sqlalchemy.select` imported but unused",
+    "name": "unused-import",
+    "noqa_row": 28,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-import"
+  },
+  {
+    "cell": null,
+    "code": "ARG002",
+    "end_location": {
+      "column": 45,
+      "row": 71
+    },
+    "filename": "C:\\xjs\\rexak-agent\\work\\architecture_acceptance.py",
+    "fix": null,
+    "location": {
+      "column": 35,
+      "row": 71
+    },
+    "message": "Unused method argument: `serialized`",
+    "name": "unused-method-argument",
+    "noqa_row": 71,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-method-argument"
+  },
+  {
+    "cell": null,
+    "code": "B023",
+    "end_location": {
+      "column": 68,
+      "row": 125
+    },
+    "filename": "C:\\xjs\\rexak-agent\\work\\architecture_acceptance.py",
+    "fix": null,
+    "location": {
+      "column": 64,
+      "row": 125
+    },
+    "message": "Function definition does not bind loop variable `mode`",
+    "name": "function-uses-loop-variable",
+    "noqa_row": 125,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-uses-loop-variable"
+  },
+  {
+    "cell": null,
+    "code": "N805",
+    "end_location": {
+      "column": 47,
+      "row": 181
+    },
+    "filename": "C:\\xjs\\rexak-agent\\work\\architecture_acceptance.py",
+    "fix": null,
+    "location": {
+      "column": 37,
+      "row": 181
+    },
+    "message": "First argument of a method should be named `self`",
+    "name": "invalid-first-argument-name-for-method",
+    "noqa_row": 181,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/invalid-first-argument-name-for-method"
+  },
+  {
+    "cell": null,
+    "code": "ARG001",
+    "end_location": {
+      "column": 42,
+      "row": 209
+    },
+    "filename": "C:\\xjs\\rexak-agent\\work\\architecture_acceptance.py",
+    "fix": null,
+    "location": {
+      "column": 35,
+      "row": 209
+    },
+    "message": "Unused function argument: `project`",
+    "name": "unused-function-argument",
+    "noqa_row": 209,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-function-argument"
+  },
+  {
+    "cell": null,
+    "code": "ARG005",
+    "end_location": {
+      "column": 75,
+      "row": 215
+    },
+    "filename": "C:\\xjs\\rexak-agent\\work\\architecture_acceptance.py",
+    "fix": null,
+    "location": {
+      "column": 68,
+      "row": 215
+    },
+    "message": "Unused lambda argument: `project`",
+    "name": "unused-lambda-argument",
+    "noqa_row": 215,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-lambda-argument"
+  }
+]

@@ -1,0 +1,30 @@
+{
+  "date": "2026-11-19 Asia/Shanghai",
+  "console": "http://127.0.0.1:18770/console/",
+  "infrastructure": "deployed_and_reboot_verified",
+  "contest_ready": false,
+  "remaining": [
+    "model DNS/TLS",
+    "NTP",
+    "organizer root password rotation"
+  ],
+  "python_passed": 1371,
+  "python_skipped": 1,
+  "worker_passed": 60,
+  "worker_skipped": 1,
+  "web_passed": 70,
+  "main_actual_executor_mock_model_passed": 1,
+  "reports": [
+    "deployment-execution.md",
+    "dns-time-repair.md",
+    "functional-coverage.md",
+    "linux-changes.md",
+    "remaining-issues.md",
+    "resource-usage.md",
+    "rollback.md",
+    "security-validation.md",
+    "service-status.md",
+    "validation-results.md"
+  ],
+  "git_commit_or_push": false
+}

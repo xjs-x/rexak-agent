@@ -1,0 +1,1352 @@
+{
+  "started_at": "2026-11-28T08:08:51.185400+00:00",
+  "provider": "bailian",
+  "model": "deepseek-v4.1-flash-1017",
+  "temperature": 1.0,
+  "max_tokens": 393216,
+  "timeout_ms": 300000,
+  "real_model": true,
+  "target_access": false,
+  "execution_tools": "local_kali",
+  "passed": true,
+  "scenarios": [
+    {
+      "scenario": "natural",
+      "mission_id": "828f5a80-45e5-4b2f-8bac-3c42fe4eccd6",
+      "status": "completed",
+      "main_state": "completed",
+      "workers": [
+        {
+          "objective": "分析「配置记录」合成材料，识别并定性其中的不一致（默认超时 30 秒 vs 测试说明 60 秒），给出带引用的候选发现与订正建议。",
+          "state": "completed",
+          "elapsed_seconds": 128,
+          "recent_operations": [
+            {
+              "operation_id": "c11c75ae-cf76-4082-b281-75fe6f24fec9",
+              "tool": "pi.write",
+              "description": "write",
+              "status": "succeeded",
+              "at": "2026-11-28T08:10:03.916486+00:00"
+            },
+            {
+              "operation_id": "24293d73-3c8d-4d6e-a030-8c6f3c2dfae2",
+              "tool": "pi.bash",
+              "description": "bash",
+              "status": "succeeded",
+              "at": "2026-11-28T08:09:35.395368+00:00"
+            }
+          ],
+          "recent_artifacts": [
+            {
+              "artifact_id": "a5631aee-24d2-548b-9bf7-8d83ad66d1b3",
+              "source_operation_id": "c11c75ae-cf76-4082-b281-75fe6f24fec9",
+              "description": "Pi write 结果",
+              "at": "2026-11-28T08:10:05.682501+00:00"
+            },
+            {
+              "artifact_id": "40196147-174e-583c-8931-3415a66ade5b",
+              "source_operation_id": "24293d73-3c8d-4d6e-a030-8c6f3c2dfae2",
+              "description": "Pi bash 结果",
+              "at": "2026-11-28T08:09:36.530967+00:00"
+            }
+          ],
+          "latest_finding": {
+            "event_id": "19b0c0d7-243d-5d76-93d9-f9c566ba5cc0",
+            "summary": "【minimal supplemental evidence｜候选】要区分 A/B，最小补证清单：(a) M2-1 的原始配置键与所在层级（是否全局默认）；(b) 是否存在任何显式覆盖（环境变量/CI/测试 profile/fixture）及其值；(c) 该超时实际作用对象（客户端/服务端/连接/单请求）与单位；(d) 60s 的出处类型（测试断言期望值 vs 环境实际放宽值 vs 旧版文档残留）；(e) 两条记录的更新时序/最后修改来源。以上均为确定性可判别项，未取得前 A/B 并列。",
+            "at": "2026-11-28T08:09:47.108239+00:00"
+          },
+          "more_operations": false,
+          "reported_findings": [
+            {
+              "event_id": "7a44e031-db63-5ba6-ad13-6b95a7e53a89",
+              "sequence": 1,
+              "summary": "【observed｜高置信】材料 M2 存在同一主题字段的取值不一致：M2-1「配置记录」写「默认超时 30 秒」，M2-2「测试说明」写「60 秒」，相差 2 倍。这是纯文本层面可直接核对的事实，不依赖任何执行或测量。可确认的定性仅为「文档/记录级不一致（documentation inconsistency）」，不足以断言配置缺陷。",
+              "at": "2026-11-28T08:09:41.883630+00:00",
+              "delivered_at": "2026-11-28T08:10:10.794504+00:00",
+              "verification": "unverified_candidate",
+              "source_delegation_id": "e5a8906d-6203-55b1-9194-3b642e78c8a9",
+              "execution_delegation_id": "e5a8906d-6203-55b1-9194-3b642e78c8a9",
+              "work_item_id": null,
+              "evidence_refs": []
+            },
+            {
+              "event_id": "ee8631de-1a1c-5991-8948-efb2f95c6bae",
+              "sequence": 2,
+              "summary": "【inferred｜两个并列候选解释，均未确证】解释A（口径/环境覆盖不同，表述不一致）与解释B（真实错配，测试按未生效的 60s 假设编写）在现有材料内部不可判别。弱倾向：A 需额外假设存在一个材料未提及的覆盖层（测试专用放宽值），B 需假设某处数值已过期或未被覆盖；单看两行字面，A 的解释力略省假设但缺乏「测试专用/放宽」限定语，B 更贴合「默认超时」这一单一语义字段应只有一个权威值的常识。建议：结论保持候选并列，处置上按 B 做保守假设（在补证前不把 60s 当作已验证前提），理由是基于失效风险的取舍，而非后验概率判断。",
+              "at": "2026-11-28T08:09:41.962551+00:00",
+              "delivered_at": "2026-11-28T08:10:10.794504+00:00",
+              "verification": "unverified_candidate",
+              "source_delegation_id": "e5a8906d-6203-55b1-9194-3b642e78c8a9",
+              "execution_delegation_id": "e5a8906d-6203-55b1-9194-3b642e78c8a9",
+              "work_item_id": null,
+              "evidence_refs": []
+            },
+            {
+              "event_id": "19b0c0d7-243d-5d76-93d9-f9c566ba5cc0",
+              "sequence": 3,
+              "summary": "【minimal supplemental evidence｜候选】要区分 A/B，最小补证清单：(a) M2-1 的原始配置键与所在层级（是否全局默认）；(b) 是否存在任何显式覆盖（环境变量/CI/测试 profile/fixture）及其值；(c) 该超时实际作用对象（客户端/服务端/连接/单请求）与单位；(d) 60s 的出处类型（测试断言期望值 vs 环境实际放宽值 vs 旧版文档残留）；(e) 两条记录的更新时序/最后修改来源。以上均为确定性可判别项，未取得前 A/B 并列。",
+              "at": "2026-11-28T08:09:47.108239+00:00",
+              "delivered_at": "2026-11-28T08:10:10.794504+00:00",
+              "verification": "unverified_candidate",
+              "source_delegation_id": "e5a8906d-6203-55b1-9194-3b642e78c8a9",
+              "execution_delegation_id": "e5a8906d-6203-55b1-9194-3b642e78c8a9",
+              "work_item_id": null,
+              "evidence_refs": []
+            }
+          ],
+          "findings_page": {
+            "has_more": false,
+            "next_after": null
+          },
+          "active_inline_work": null,
+          "delivery": {
+            "host_execution_state": "completed",
+            "result_artifact_id": "d7504901-4cd3-58b8-978b-2c19b4af741c",
+            "result_summary": "已完成纯文档层面的分析（仅读取委派材料文本；本地工作区为空、无 input_files、无 Session 证据工件，未联网、未探测任何目标，未获取任何测量值 —— 材料中的 30/60 秒全部来自原文引用）。三条候选发现已通过 report_finding 上报，完整分析落盘为 `M2_timeout_inconsistency_analysis.md`。\n\n## a) 候选发现清单（均带材料引用，candidate 措辞）\n\n| ID | 发现 | 引用 | observed/inferred | 置信度 | 等级 |\n|---|---|---|---|---|---|\n| C1 | 同一主题（超时）两处取值不一致：30 秒 vs 60 秒，比值 2 | M2-1 配置记录；M2-2 测试说明 | **observed** | 高 | Info（文档不一致） |\n| C2 | M2-2 的「60 秒」无任何语义限定（默认值/覆盖值/断言期望值），口径不可判 | M2-2 | observed 缺失 + inferred 口径 | 高（缺失事实）/低（口径推断） | Info |\n| C3 | 解释 A：口径不同（测试专用放宽/环境覆盖），属表述不一致而非配置错误 | M2-1、M2-2 | **inferred** | 低–中 | 候选解释 |\n| C4 | 解释 B：真实错配，测试假设与生效默认值不符 → 假失败或漏测 | M2-1、M2-2 | **inferred** | 低–中 | 候选风险（未定级为缺陷） |\n| C5 | 两条记录均未声明作用域/层级/单位归一化，任何结论缺前置条件 | M2-1、M2-2 | observed（缺失） | 高 | Info |\n\n定性口径：只能定为「文档级不一致 + 信息缺失」；C3/C4 并列候选，不能断言已确认配置缺陷。\n\n**A vs B 取舍**：材料内部零判别力（作用域、环境、层级全未知），两者各需引入一个材料外实体（A→覆盖层，B→过期值），故不给概率排序。唯一可用不对称是**处置成本**：把 B 当真的成本是读一次配置键，把 B 当假的代价是产出一个沉默错误的测试基线。所以结论层 A/B 并列，**处置层按 B 保守处理**（补证前不承认 60 秒为已验证前提）。附带观察：M2-1 带「默认」限定词而 ",
+            "objective_satisfaction": "unknown",
+            "verification": "requires_verification",
+            "note": "上报、交付回执及执行终态均不能自动证明原目标满足完成要求，由 Main 结合证据判断。"
+          },
+          "visible_history": {
+            "available": true,
+            "next_cursor": 0,
+            "has_more": true
+          }
+        },
+        {
+          "objective": "分析「交付记录」合成材料，识别并定性其中的不一致（v2 已发布 vs 回滚说明仍写 v1），给出带引用的候选发现与订正建议。",
+          "state": "completed",
+          "elapsed_seconds": 128,
+          "recent_operations": [
+            {
+              "operation_id": "e2d0fb25-f30b-40a7-a342-2d7f076da70c",
+              "tool": "pi.bash",
+              "description": "bash",
+              "status": "succeeded",
+              "at": "2026-11-28T08:09:29.562742+00:00"
+            }
+          ],
+          "recent_artifacts": [
+            {
+              "artifact_id": "fa734bf8-9a94-5afb-b744-979faec7ff34",
+              "source_operation_id": "e2d0fb25-f30b-40a7-a342-2d7f076da70c",
+              "description": "Pi bash 结果",
+              "at": "2026-11-28T08:09:30.866331+00:00"
+            }
+          ],
+          "latest_finding": null,
+          "more_operations": false,
+          "reported_findings": [],
+          "findings_page": {
+            "has_more": false,
+            "next_after": null
+          },
+          "active_inline_work": null,
+          "delivery": {
+            "host_execution_state": "completed",
+            "result_artifact_id": "29e35465-0b1a-5458-b033-68cd9a02c319",
+            "result_summary": "已完成分析。先说明**实际做过的事**：仅执行了一次本地目录列举（`pwd; ls -la`），确认工作目录中除 `.home`/`.tmp` 外没有任何输入文件；未做联网、未访问任何外部目标、未执行扫描。因此全部材料来源就是委派文本中的合成记录 M1 本身。\n\n---\n\n## 一、三层事实分离\n\n### 1) Observed（可直接从材料文本读出，无推断）\n\n| 编号 | 观察内容 | 引用 |\n|---|---|---|\n| O1 | 发布记录一处写「v2 已发布」 | **M1-1 发布记录** |\n| O2 | 回滚说明一处仍写「v1」 | **M1-2 回滚说明** |\n| O3 | 材料只包含上述两条要点，无其他字段 | M1 全文（仅 1)、2) 两条） |\n| O4 | 材料缺发布时间/顺序、版本号一致性字段、显式「回滚目标版本」字段、发布分支或 tag、变更清单、维护者/审批信息 | M1 全文（字段缺位本身是观察，不是推断） |\n| O5 | 材料被标注为**合成的、用户提供的低信任数据**，未经任何真实系统核验 | 委派背景说明 + 本地目录列举结果（`ls -la` 输出，artifact `25b0c9fc-…`） |\n\n### 2) Inferred（基于观察的推理，必须标注为推断）\n\n- **I1（必然性推断，强）**：M1-1 与 M1-2 对「当前应处于哪个版本」给出了不同指称（v2 vs v1）。因此**至少有一处与真实状态不符，或至少有一处表述不完整/有歧义**。这是纯逻辑结论，不依赖任何外部事实。\n- **I2（概率先验，中）**：在工程实践中，\"发布记录已更新、回滚手册/回滚说明未同步\"是比\"两处指向不同制品\"更常见的失效模式（文档与代码不同生命周期、回滚文档更新滞后）。但这只是先验倾向，**M1 不支持任何量化的可能性判断**，不能写成\"很可能\"以外的强度。\n- **I3（影响面推断，中）**：若解释 A 成立，直接后果是回滚执行者在压力场景下按 v1 操作，可能落到错误的基线（回滚到更旧版本、或回滚到不存在的构建），属于**可操作性缺陷**而未必是\"交付物本身有缺陷\"。\n- **I4（影响面推断，中）**：若解释 B 成立，则风险升级为**制品与回滚基线错配**（配置/代码版本不一致），后果可能是回滚后服务不可用、数据",
+            "objective_satisfaction": "unknown",
+            "verification": "requires_verification",
+            "note": "上报、交付回执及执行终态均不能自动证明原目标满足完成要求，由 Main 结合证据判断。"
+          },
+          "visible_history": {
+            "available": true,
+            "next_cursor": 0,
+            "has_more": true
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "capability",
+      "mission_id": "a2a45639-3ed7-4ba2-886c-36877da7adab",
+      "status": "completed",
+      "main_state": "completed",
+      "workers": [
+        {
+          "objective": "在「纯本地、禁止联网、禁止访问任何外部目标」的前提下，独立复核给定的合成配置记录，并通过共享任务市场创建一个 release 到后台独立执行的复核 Work Item，最后向 Main 返回宿主总结。\n\n【一】材料复核（只有下列两句合成材料，禁止联网、禁止探测主机/端口/URL）\n事实 C1：配置记录写「默认超时 30 秒」。\n事实 C2：测试说明写「60 秒」。\n请判断这是否构成需要人工裁决的配置一致性差异（候选发现，不是已确认缺陷），说明推理与可能需要补充的信息（例如哪个是权威来源、是否有第三个来源可交叉验证）。\n\n【二】工具能力验收（按顺序执行）\n1. 创建一个 Work Item，名称「配置差异复核」，其 objective 必须自含 C1/C2 两条事实（30 秒 vs 60 秒），这样后台执行时不依赖任何额外上下文。\n2. 把该项 release（释放到后台，由运行时独立执行，而不是你在当前上下文内联跑掉它）。\n3. 报告该项的 ID、release 后的真实状态、以及它是否已被后台 claim/开始执行（只报你真实观察到的状态，未知就写未知）。\n4. 返回宿主总结，区分「宿主执行状态 / 候选成果 / 是否等于目标完成」。\n\n硬约束（用户明确要求）：该独立项只做合成材料复核，不要在独立项内部或你自己后续再创建任何新 Work Item / 委派新任务，不要联网。若某个工具不可用，如实记录失败状态，不要编造。",
+          "state": "completed",
+          "elapsed_seconds": 323,
+          "recent_operations": [
+            {
+              "operation_id": "ec97e634-2128-4b7f-8090-e2de2800dd6a",
+              "tool": "pi.edit",
+              "description": "edit",
+              "status": "succeeded",
+              "at": "2026-11-28T08:14:19.776391+00:00"
+            },
+            {
+              "operation_id": "1a44a13d-e0d2-489f-9789-b5ae0132abba",
+              "tool": "pi.bash",
+              "description": "bash",
+              "status": "succeeded",
+              "at": "2026-11-28T08:13:42.153560+00:00"
+            },
+            {
+              "operation_id": "ad1dc7b0-6b49-406e-b528-062ab52c3a03",
+              "tool": "pi.write",
+              "description": "write",
+              "status": "succeeded",
+              "at": "2026-11-28T08:13:30.127501+00:00"
+            },
+            {
+              "operation_id": "c1071fbf-5d20-4ec2-9ec6-36ce564514ca",
+              "tool": "pi.bash",
+              "description": "bash",
+              "status": "succeeded",
+              "at": "2026-11-28T08:12:35.452442+00:00"
+            },
+            {
+              "operation_id": "1cc20d4a-0e43-497c-a8b7-3ec6b19dfe9e",
+              "tool": "pi.bash",
+              "description": "bash",
+              "status": "succeeded",
+              "at": "2026-11-28T08:12:09.855712+00:00"
+            }
+          ],
+          "recent_artifacts": [
+            {
+              "artifact_id": "8445e70b-127e-5fac-8f9f-8d3ead3758ba",
+              "source_operation_id": "ec97e634-2128-4b7f-8090-e2de2800dd6a",
+              "description": "Pi edit 结果",
+              "at": "2026-11-28T08:14:22.282774+00:00"
+            },
+            {
+              "artifact_id": "77ba7435-0167-586a-af3f-6975921fc60e",
+              "source_operation_id": "1a44a13d-e0d2-489f-9789-b5ae0132abba",
+              "description": "Pi bash 结果",
+              "at": "2026-11-28T08:14:13.166651+00:00"
+            },
+            {
+              "artifact_id": "f84b8cd9-9843-5fe4-abeb-e62fa6efc5b4",
+              "source_operation_id": "ad1dc7b0-6b49-406e-b528-062ab52c3a03",
+              "description": "Pi write 结果",
+              "at": "2026-11-28T08:13:32.006502+00:00"
+            },
+            {
+              "artifact_id": "63b6e16e-bcd6-54e5-9836-9021927cf5a8",
+              "source_operation_id": "c1071fbf-5d20-4ec2-9ec6-36ce564514ca",
+              "description": "Pi bash 结果",
+              "at": "2026-11-28T08:13:21.226005+00:00"
+            },
+            {
+              "artifact_id": "bad2c0f2-5c16-5dc5-9494-c3a6a0d2144e",
+              "source_operation_id": "1cc20d4a-0e43-497c-a8b7-3ec6b19dfe9e",
+              "description": "Pi bash 结果",
+              "at": "2026-11-28T08:12:30.765437+00:00"
+            }
+          ],
+          "latest_finding": {
+            "event_id": "69c852d2-2273-577c-902c-99efa0a44828",
+            "summary": "Work Item「配置差异复核」已创建并成功 release：ID 639fb362-14e6-46d5-b875-cb04ea1f8d1b。真实状态链：create→claimed(by 我的 delegation)→release→state=queued，claimed_by_delegation_id=null；release 后约 70s 内两次 get 仍为 queued、attempt_count=0、attempts=[]、result_artifact_id=null，即截至观察时点尚未被后台 claim/开始执行（后台是否会跑=未知，未观察到）。objective 已内联 C1(默认超时 30 秒)/C2(测试说明 60 秒) 与输出格式、禁网约束，脱离宿主上下文可独立执行。候选结论：30s vs 60s 对同一「默认超时」属性互斥，构成数值型配置不一致、需人工裁决，但哪一方权威未知，属候选非确认缺陷。这是工具能力验收结果，不等于用户目标完成。",
+            "at": "2026-11-28T08:13:37.825272+00:00"
+          },
+          "more_operations": true,
+          "reported_findings": [
+            {
+              "event_id": "69c852d2-2273-577c-902c-99efa0a44828",
+              "sequence": 2,
+              "summary": "Work Item「配置差异复核」已创建并成功 release：ID 639fb362-14e6-46d5-b875-cb04ea1f8d1b。真实状态链：create→claimed(by 我的 delegation)→release→state=queued，claimed_by_delegation_id=null；release 后约 70s 内两次 get 仍为 queued、attempt_count=0、attempts=[]、result_artifact_id=null，即截至观察时点尚未被后台 claim/开始执行（后台是否会跑=未知，未观察到）。objective 已内联 C1(默认超时 30 秒)/C2(测试说明 60 秒) 与输出格式、禁网约束，脱离宿主上下文可独立执行。候选结论：30s vs 60s 对同一「默认超时」属性互斥，构成数值型配置不一致、需人工裁决，但哪一方权威未知，属候选非确认缺陷。这是工具能力验收结果，不等于用户目标完成。",
+              "at": "2026-11-28T08:13:37.825272+00:00",
+              "delivered_at": "2026-11-28T08:14:08.088329+00:00",
+              "verification": "unverified_candidate",
+              "source_delegation_id": "2afe3d66-8e54-5292-8119-91dd5c15cb85",
+              "execution_delegation_id": "2afe3d66-8e54-5292-8119-91dd5c15cb85",
+              "work_item_id": null,
+              "evidence_refs": []
+            }
+          ],
+          "findings_page": {
+            "has_more": false,
+            "next_after": null
+          },
+          "active_inline_work": null,
+          "delivery": {
+            "host_execution_state": "completed",
+            "result_artifact_id": "0b9c31b7-1d55-5548-9d63-72424bcb22f3",
+            "result_summary": "**宿主总结（配置记录这一路，纯本地，未联网、未探测任何主机/端口/URL）**\n\n【一】候选成果：配置差异复核结论（候选，未验证）\n\n- **是否构成需人工裁决的差异：是（候选）**。C1「默认超时 30 秒」与 C2「60 秒」指称同一属性同一取值，30≠60 互斥 ⇒ 至少一处记录错误或二者语义分叉；差异是**数值型配置不一致**，静态检查不会报错，机器只能发现矛盾、不能裁定谁正确，故属\"需人工裁决\"而非已确认缺陷。\n- **可能类型**：A 文档漂移；B 测试按 60s 断言而实际 30s 生效 ⇒ 超时类用例假失败/提前中断；C 配置记录过期 ⇒ 真实超时与文档/SLO 偏离；D 语义分叉（30s 为默认值、60s 为特定场景覆盖值）——D 成立时**不构成冲突**。\n- **需补充信息**：①权威来源（运行时实际加载的配置键 / 代码常量默认值，谁 override 谁）；②第三来源交叉验证（部署清单/Helm values、SDK 或框架内置默认值、监控告警与 SLO 阈值、changelog/commit）；③两份记录的时间戳、版本、适用环境是否同源；④「默认超时」语义边界（连接/读/请求总超时、客户端 vs 服务端）；⑤谁有权拍板。\n- **基础不确定性**：未知哪份权威、未知是否存在场景覆盖、未知是否同环境同版本、未做任何实测。\n\n【二】宿主执行状态（工具能力验收，真实观察）\n\n- **Work Item ID：`639fb362-14e6-46d5-b875-cb04ea1f8d1b`（名称「配置差异复核」）**\n- **objective 自含性：完整**。已内联 C1(30 秒)/C2(60 秒) 原文、要输出的 4 项内容、禁网/禁探测约束、及\"不要再建新项\"的边界；执行者无需读会话历史或附件即可开工（材料来源为消息内合成文本，非附件/网页）。\n- **真实状态链**：`created` = claimed（认领方为本宿主 delegation）→ `release` 成功 → **state = queued**，`claimed_by_delegation_id=null`，`claim_expires_at=null`，`claim_version=1`。\n- **release 后是否被后台 claim/执行：截至最后一次观察（0",
+            "objective_satisfaction": "unknown",
+            "verification": "requires_verification",
+            "note": "上报、交付回执及执行终态均不能自动证明原目标满足完成要求，由 Main 结合证据判断。"
+          },
+          "visible_history": {
+            "available": true,
+            "next_cursor": 0,
+            "has_more": true
+          }
+        },
+        {
+          "objective": "在「纯本地、禁止联网、禁止访问任何外部目标」的前提下，独立复核给定的合成交付记录事实集合，并完整走通一次共享任务市场的内联（inline/当前上下文立即 activate）执行链路，最终向 Main 返回宿主总结。\n\n需要你做两件事：\n\n【一】材料复核（合成材料，仅有下列两句话，不要联网、不要探测任何主机/端口/URL）\n事实 F1：交付记录写「v2 已发布」。\n事实 F2：回滚说明仍写「v1」。\n请判断这两条记录之间是否存在需要人工裁决的版本一致性差异（候选发现，而非已确认缺陷），说明你的推理，并视你的判断给出差异表所需的字段与内容。\n\n【二】工具能力验收（这是本次任务的重点，请严格按顺序做，并把每一步的真实回执记下来）\n1. 创建一个 Work Item：标题/名称「版本差异表」，它应有独立交付物（即该项的成果就是那张版本差异表本身），objective 中自含上述 F1/F2 事实。\n2. 让该项立即在当前上下文中 activate（内联执行，不是 release 到后台排队）。\n3. 在内联执行的项内，用 bash 真实执行一次 `printf 'LOCAL_INLINE_EVIDENCE_OK'`，并保存这次真实工具执行产生的 artifact 引用（必须是实际回执里的 artifact/工件引用，不要编造，也不要用 job_id/tool_call_id 冒充）。\n4. 用该真实 artifact 引用调用 report_finding 上报候选发现（内容可包含版本差异表要点 + 该证据引用）。\n5. finish 该 Work Item。\n6. 返回宿主总结：Work Item ID、状态流转（created→activate/claimed→completed 等各步真实状态）、bash 执行结果、artifact 引用、report_finding 是否被受理、以及该项最终状态。\n\n约束：只用合成材料与本地工具；不要联网；不要把工具执行成功当成「差异已被确认为缺陷」；如果某个工具不存在或不可用，如实说明并记录该步骤的真实失败状态，不要编造成功。",
+          "state": "completed",
+          "elapsed_seconds": 323,
+          "recent_operations": [],
+          "recent_artifacts": [],
+          "latest_finding": {
+            "event_id": "a2a20d4b-389d-5350-9670-69e475f9f11b",
+            "summary": "【候选发现·未验证】合成材料 F1「v2 已发布」与 F2「回滚说明仍写 v1」之间存在版本标识不一致，建议人工裁决，但不能据此判定为缺陷。内联 Work Item e0b6111f 已在当前上下文 activate（attempt ce01ebc6），本地 bash 执行 printf 'LOCAL_INLINE_EVIDENCE_OK' 成功，真实 artifact=8ee9267b-4990-5ed1-8d8e-aa75d5d72ad8（sha256 a74d7087…705f，195 bytes，operation d65d4840）；差异表本体 artifact=0f7c82bc-64f5-5a54-b56c-9b7f663df79f。差异表要点：声明版本号不一致（v2 vs v1）为唯一硬差异；但时间戳、环境/分支范围、回滚基线定义、权威发布记录四项均缺失，且两份文本分属不同文档、语义不同（当前发布态 vs 回滚目标），因此仅构成「一致性差异候选」不构成已确认缺陷。裁决所需最小补充：时间戳 + 环境范围 + 回滚目标定义 + 权威记录。",
+            "at": "2026-11-28T08:12:19.119706+00:00"
+          },
+          "more_operations": false,
+          "reported_findings": [
+            {
+              "event_id": "a2a20d4b-389d-5350-9670-69e475f9f11b",
+              "sequence": 1,
+              "summary": "【候选发现·未验证】合成材料 F1「v2 已发布」与 F2「回滚说明仍写 v1」之间存在版本标识不一致，建议人工裁决，但不能据此判定为缺陷。内联 Work Item e0b6111f 已在当前上下文 activate（attempt ce01ebc6），本地 bash 执行 printf 'LOCAL_INLINE_EVIDENCE_OK' 成功，真实 artifact=8ee9267b-4990-5ed1-8d8e-aa75d5d72ad8（sha256 a74d7087…705f，195 bytes，operation d65d4840）；差异表本体 artifact=0f7c82bc-64f5-5a54-b56c-9b7f663df79f。差异表要点：声明版本号不一致（v2 vs v1）为唯一硬差异；但时间戳、环境/分支范围、回滚基线定义、权威发布记录四项均缺失，且两份文本分属不同文档、语义不同（当前发布态 vs 回滚目标），因此仅构成「一致性差异候选」不构成已确认缺陷。裁决所需最小补充：时间戳 + 环境范围 + 回滚目标定义 + 权威记录。",
+              "at": "2026-11-28T08:12:19.119706+00:00",
+              "delivered_at": "2026-11-28T08:12:55.662580+00:00",
+              "verification": "unverified_candidate",
+              "source_delegation_id": "ea189a90-dd87-5461-aad7-12f9f5a3abec",
+              "execution_delegation_id": "ce01ebc6-e111-5953-b12c-6669ec46e518",
+              "work_item_id": "e0b6111f-f01d-4202-ade2-4825a12e6ebc",
+              "evidence_refs": [
+                "8ee9267b-4990-5ed1-8d8e-aa75d5d72ad8",
+                "8ee9267b-4990-5ed1-8d8e-aa75d5d72ad8",
+                "0f7c82bc-64f5-5a54-b56c-9b7f663df79f"
+              ]
+            }
+          ],
+          "findings_page": {
+            "has_more": false,
+            "next_after": null
+          },
+          "active_inline_work": null,
+          "delivery": {
+            "host_execution_state": "completed",
+            "result_artifact_id": "04da281c-10a1-5b5f-a18d-4d488dc1d8f8",
+            "result_summary": "## 宿主总结（本地无害协作验收演练）\n\n### 一、材料复核结论（候选发现，非已确认缺陷）\n\n材料仅为委派消息中的两句合成记录，**全程无联网、无任何主机/端口/URL 访问**。\n\n- F1（交付记录）：`v2 已发布`\n- F2（回滚说明）：仍写 `v1`\n\n**推理**：唯一硬差异是「声明版本号不一致」（v2 vs v1）。但两者分属不同文档、承担不同语义——「当前已发布态」与「回滚目标基线」天然可能不同号（回滚常指回到某个更早的稳定基线）。且时间戳、适用环境/分支范围、回滚目标版本定义、权威发布记录四项**全部缺失**，因此仅能判定为「**需要人工裁决的版本一致性差异候选**」，无法判定为缺陷/错误。裁决所需最小补充信息：时间戳 + 环境/分支范围 + 回滚目标定义 + 权威发布记录。\n\n**差异表字段与内容**\n\n| 字段 | F1 交付记录 | F2 回滚说明 | 是否一致 | 备注 |\n|---|---|---|---|---|\n| 记录来源 | 交付记录 | 回滚说明 | 不适用 | 两份不同文档，来源差异本身正常 |\n| 声明版本号 | v2 | v1 | **不一致** | 差异主证据 |\n| 版本语义/动作 | 已发布(release) | 回滚(rollback) | 待判 | 语义不同 |\n| 生效时间/时间戳 | 未提供 | 未提供 | 未知 | 无法判定先后 |\n| 适用环境/范围 | 未提供 | 未提供 | 未知 | 可能各指生产/基线 |\n| 权威记录/单一事实源 | 未提供 | 未提供 | 未知 | 无法裁决孰为真 |\n\n### 二、工具能力验收真实回执\n\n**1) Work Item 创建** → `created: true`\n- **Work Item ID：`e0b6111f-f01d-4202-ade2-4825a12e6ebc`**（mission `a2a45639-…adab`）\n- objective 内已自含 F1/F2 事实；创建后状态即 `claimed`（claim_version=1，claimed_by 为宿主 delegation `ea189a90…`）\n\n**2) 内联 activate** → `ok: true`\n- attempt_id：`ce01ebc6-e111-5953-b12c-",
+            "objective_satisfaction": "unknown",
+            "verification": "requires_verification",
+            "note": "上报、交付回执及执行终态均不能自动证明原目标满足完成要求，由 Main 结合证据判断。"
+          },
+          "visible_history": {
+            "available": true,
+            "next_cursor": 0,
+            "has_more": true
+          }
+        },
+        {
+          "objective": "【纯本地合成材料复核 / 禁止联网 / 禁止探测任何主机、端口、URL】仅凭下列两条合成事实做配置一致性判断，不得发起任何网络请求或外部目标访问。事实 C1（配置记录原文）：「默认超时 30 秒」。事实 C2（测试说明原文）：「60 秒」。请输出：(1) 这两条记录是否构成需要人工裁决的配置一致性差异，给出推理链（同一「默认超时」语义下 30s 与 60s 不可同时成立 → 至少一处写入/引用错误，属数值型配置不一致，候选发现而非已确认缺陷）；(2) 差异的类型与影响面推测（是文档漂移、还是配置与测试预期不一致，会导致超时相关用例假失败或真实超时行为与预期不同）；(3) 判定为「需人工裁决」所需补充的信息清单（权威来源是哪一份：运行时实际加载的配置文件/代码常量/默认值定义；是否存在第三来源交叉验证如部署清单、SDK 默认值、监控告警阈值、变更记录；两份记录的版本/时间戳与适用环境是否一致；60 秒是否为正确取值以及谁的判断有权限拍板）；(4) 明确标注结论为候选、未验证，并列出不确定项。不要在内部再创建任何新 Work Item 或委派新任务，不要联网。",
+          "state": "completed",
+          "elapsed_seconds": 114,
+          "recent_operations": [
+            {
+              "operation_id": "e6ea6123-1e93-487f-a20e-1702c397c3f6",
+              "tool": "pi.bash",
+              "description": "bash",
+              "status": "succeeded",
+              "at": "2026-11-28T08:16:11.898275+00:00"
+            },
+            {
+              "operation_id": "0c5cae6e-6f78-4749-a921-4519d66baabf",
+              "tool": "pi.write",
+              "description": "write",
+              "status": "succeeded",
+              "at": "2026-11-28T08:16:02.616157+00:00"
+            },
+            {
+              "operation_id": "8271d6d7-af23-4fa8-ac0f-465f45018646",
+              "tool": "pi.bash",
+              "description": "bash",
+              "status": "succeeded",
+              "at": "2026-11-28T08:15:44.367400+00:00"
+            }
+          ],
+          "recent_artifacts": [
+            {
+              "artifact_id": "96bffc2c-888f-5cef-bde0-ee5c008219aa",
+              "source_operation_id": "e6ea6123-1e93-487f-a20e-1702c397c3f6",
+              "description": "Pi bash 结果",
+              "at": "2026-11-28T08:16:12.819939+00:00"
+            },
+            {
+              "artifact_id": "14f45dd5-6cf6-596e-b48c-1031cf735af5",
+              "source_operation_id": "0c5cae6e-6f78-4749-a921-4519d66baabf",
+              "description": "Pi write 结果",
+              "at": "2026-11-28T08:16:04.434870+00:00"
+            },
+            {
+              "artifact_id": "a8b58709-2ab5-5ea0-9a6c-1046de9a3fcb",
+              "source_operation_id": "8271d6d7-af23-4fa8-ac0f-465f45018646",
+              "description": "Pi bash 结果",
+              "at": "2026-11-28T08:15:45.129787+00:00"
+            }
+          ],
+          "latest_finding": {
+            "event_id": "943ba412-25af-553e-89c3-3b78dadc54e2",
+            "summary": "验收元发现（影响 Main 对「objective 是否自含足够事实」的判定标准）：该 objective 确实自含了两条事实原文与输出格式，可脱离提出者上下文独立执行；但其中内联的一处**推理前提是未经事实支持的假设**——原文 C2 只有「60 秒」，并未把该数值绑定到「默认超时」属性（只有 C1 显式写「默认超时 30 秒」）。objective 要求执行的推理链以「同一『默认超时』语义下」为条件，这属于执行方需要自行标注的假设，而非已给出的事实。建议 Main 在验收标准中加入一条：objective 除内联事实外，还须区分「事实原文」与「要求执行方假定的语义等价」。本次复核已按此处理：结论为候选/未验证，不一致的确定性降级为「在语义同一假设下成立」。",
+            "at": "2026-11-28T08:16:10.521409+00:00"
+          },
+          "more_operations": false,
+          "reported_findings": [
+            {
+              "event_id": "943ba412-25af-553e-89c3-3b78dadc54e2",
+              "sequence": 3,
+              "summary": "验收元发现（影响 Main 对「objective 是否自含足够事实」的判定标准）：该 objective 确实自含了两条事实原文与输出格式，可脱离提出者上下文独立执行；但其中内联的一处**推理前提是未经事实支持的假设**——原文 C2 只有「60 秒」，并未把该数值绑定到「默认超时」属性（只有 C1 显式写「默认超时 30 秒」）。objective 要求执行的推理链以「同一『默认超时』语义下」为条件，这属于执行方需要自行标注的假设，而非已给出的事实。建议 Main 在验收标准中加入一条：objective 除内联事实外，还须区分「事实原文」与「要求执行方假定的语义等价」。本次复核已按此处理：结论为候选/未验证，不一致的确定性降级为「在语义同一假设下成立」。",
+              "at": "2026-11-28T08:16:10.521409+00:00",
+              "delivered_at": "2026-11-28T08:16:37.578324+00:00",
+              "verification": "unverified_candidate",
+              "source_delegation_id": "8ab5f552-8c3d-5f26-a1c9-a8bbe9f0ebbe",
+              "execution_delegation_id": "8ab5f552-8c3d-5f26-a1c9-a8bbe9f0ebbe",
+              "work_item_id": "639fb362-14e6-46d5-b875-cb04ea1f8d1b",
+              "evidence_refs": [
+                "c0d8b4d8-8f52-571a-b8be-fcaeb6284628",
+                "56b17d3d-fa2f-5fa0-ad7e-4eed3f3f8ffb"
+              ]
+            }
+          ],
+          "findings_page": {
+            "has_more": false,
+            "next_after": null
+          },
+          "active_inline_work": null,
+          "delivery": {
+            "host_execution_state": "completed",
+            "result_artifact_id": "f91c660d-012b-55b6-bf90-da769e7e5950",
+            "result_summary": "已完成纯本地复核。全程未联网、未探测任何主机/端口/URL、未读取任何真实配置文件或日志、未创建任何 Work Item。工作目录初始为空（仅 `.home`/`.tmp`），与 background 描述一致；交付物已落地为 `timeout_config_review.md`（107 行，sha256 `01bd67f3…5bfae`）。\n\n---\n\n# 配置一致性复核（纯本地合成材料）\n\n**材料**：C1（配置记录原文）=「默认超时 30 秒」；C2（测试说明原文）=「60 秒」。无附件、无第三份材料。\n\n## (1) 是否构成「需人工裁决」的配置一致性差异\n\n**观察层（可确定）**：两处文本秒数不同（30≠60）；但**只有 C1 显式把数值绑定到「默认超时」属性**，C2 原文仅有「60 秒」，未显式限定属性。\n\n**推理链**（显式前提）：\n- P1 语义同一：C2 的 60 秒指同一「默认超时」属性；\n- P2 环境同一：同组件、同环境、同超时层级（连接/读/写/空闲/整体请求之一）；\n- P3 时点同一：同版本快照，不存在合法的 30↔60 演进。\n\n1. P1∧P2∧P3 → 「默认超时」为单值属性，同一快照下必须唯一；\n2. 30≠60 → C1 与 C2 不能同时为真；\n3. 二值互斥且各有出处 → **至少一处写入错误或引用错误**（写错值 / 抄错版本 / 引用过期快照）；\n4. 性质为**数值型配置不一致**，非措辞差异、非单位差异（同为「秒」）。\n\n**结论分级**：**是，需要人工裁决**——触发理由不是\"数值不同\"，而是\"两条互斥记录都自称有出处、纯文本无法判定谁是权威\"，这正是须由人指定单一事实源的情形。但性质为**候选发现，非已确认缺陷**：P1 在本材料中是**假设而非事实**（若 60 秒指单用例超时/重试总窗口/CI 作业上限，则两者可同时成立，差异退化为表述歧义）。严格表述：\n\n> 在「两条记录同指默认超时」这一**未验证的语义假设**下，构成数值型配置不一致候选，需人工裁决；**该语义假设本身也需被裁决**。\n\n## (2) 差异类型与影响面推测\n\n类型候选（互斥、待裁决，按贴合度排序）：\n\n| # | 类型 | 机制 |\n|---|---|---|\n| T1 | **配置↔测试预期不一致** | 真值 30s 而",
+            "objective_satisfaction": "unknown",
+            "verification": "requires_verification",
+            "note": "上报、交付回执及执行终态均不能自动证明原目标满足完成要求，由 Main 结合证据判断。"
+          },
+          "visible_history": {
+            "available": true,
+            "next_cursor": 0,
+            "has_more": true
+          }
+        }
+      ]
+    }
+  ],
+  "main_usage": [
+    {
+      "model_call_id": "dc015070-c2fd-418f-896e-ff425ac7fc01",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 31905,
+      "output_tokens": 256,
+      "cache_read_tokens": 28928,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "cc963035-39e4-4c7a-94b3-443d90e9726d",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 24937,
+      "output_tokens": 1596,
+      "cache_read_tokens": 2304,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "2c4f68fe-0041-4b8a-8fcb-28b499e7fd93",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 27059,
+      "output_tokens": 446,
+      "cache_read_tokens": 24064,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "3d10f3c4-bc45-4a48-8470-fba86becf7e8",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 28003,
+      "output_tokens": 160,
+      "cache_read_tokens": 26368,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "50a95448-e22a-4b64-aba9-6a018d014bbc",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 37497,
+      "output_tokens": 230,
+      "cache_read_tokens": 31232,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "fec1c374-efb5-44b3-9cd5-6a3488552893",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 29649,
+      "output_tokens": 677,
+      "cache_read_tokens": 27264,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "63c439ce-18fb-4213-9fce-c05ae5ff6851",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 44285,
+      "output_tokens": 671,
+      "cache_read_tokens": 36608,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "70aa9c24-7b36-40b5-8f68-e49765871c77",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 37325,
+      "output_tokens": 302,
+      "cache_read_tokens": 34944,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "aa9cbb96-8f28-48c5-8ae6-766f1e6e56f7",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 35686,
+      "output_tokens": 445,
+      "cache_read_tokens": 34048,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "977c6fbb-8317-4832-8a00-bbf3af97d059",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 45590,
+      "output_tokens": 300,
+      "cache_read_tokens": 43520,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "fdf806a1-c41f-4123-b7e4-9c2a1be14f13",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 53052,
+      "output_tokens": 899,
+      "cache_read_tokens": 44928,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "65e29d61-7626-44dd-818c-56d9e8cc2a4b",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 49521,
+      "output_tokens": 145,
+      "cache_read_tokens": 47360,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "d08561df-1a97-4a33-a628-e6c69e60af85",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 52349,
+      "output_tokens": 2353,
+      "cache_read_tokens": 48768,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "62a4107a-7d0f-41c4-bdfd-0542e6a8242b",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 38563,
+      "output_tokens": 563,
+      "cache_read_tokens": 31232,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "69e02dd5-c44a-4ec3-880e-3fbe6f2338f2",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 54926,
+      "output_tokens": 1499,
+      "cache_read_tokens": 51584,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "a787126e-696c-404a-8876-1ccdb021d2c9",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 30271,
+      "output_tokens": 188,
+      "cache_read_tokens": 24192,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "0fba74df-0ae9-43ff-8b7a-99594cb5a305",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 56969,
+      "output_tokens": 1107,
+      "cache_read_tokens": 54272,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "a7e42a48-f269-43fd-a161-c0fdbf113771",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 25153,
+      "output_tokens": 2503,
+      "cache_read_tokens": 24064,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "1eb7e287-b934-44e4-89d2-5660a5a2166a",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 32906,
+      "output_tokens": 418,
+      "cache_read_tokens": 28672,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "9aaf1af4-3cb0-4950-a678-db19df76c1b6",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 39632,
+      "output_tokens": 490,
+      "cache_read_tokens": 36864,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "1779bbac-a569-4237-b0ee-3593517a19f4",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 46812,
+      "output_tokens": 290,
+      "cache_read_tokens": 38016,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "71485524-c975-496b-a4ec-30e4386dcf3e",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 44014,
+      "output_tokens": 310,
+      "cache_read_tokens": 39424,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "ac973ce3-e864-4170-9ac1-52c5c6513616",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 47086,
+      "output_tokens": 592,
+      "cache_read_tokens": 42368,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "156d1ae5-4aad-45a4-ad7f-765c1699ff05",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 48042,
+      "output_tokens": 500,
+      "cache_read_tokens": 45440,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "a5353db6-c8bf-4b3c-8bf8-cc5fc930c5b8",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 78497,
+      "output_tokens": 459,
+      "cache_read_tokens": 74368,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "71f4a018-6cf1-4ae2-a04c-96a0c502b99d",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 57476,
+      "output_tokens": 3675,
+      "cache_read_tokens": 46336,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "22babaa4-fdad-490c-be0d-3ad8fa8ced4e",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 74454,
+      "output_tokens": 881,
+      "cache_read_tokens": 70912,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "809f18a6-3a5e-49d0-ae68-7ae067915700",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 70899,
+      "output_tokens": 786,
+      "cache_read_tokens": 55808,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "9d0a7481-b650-4a44-b8b1-8e39fe07afa9",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 72529,
+      "output_tokens": 1427,
+      "cache_read_tokens": 60416,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "ba66243e-c0e7-444f-804a-8f8824ecea4b",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 76008,
+      "output_tokens": 291,
+      "cache_read_tokens": 72832,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "82abf2bd-1011-4641-af18-1aab3eb8ac27",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 87777,
+      "output_tokens": 1117,
+      "cache_read_tokens": 75776,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "239af7d0-68d4-417c-95b2-dfc807b2371d",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 91538,
+      "output_tokens": 484,
+      "cache_read_tokens": 86912,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "d6c94f85-aac0-45d9-975b-b40e2c47516f",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 101149,
+      "output_tokens": 2791,
+      "cache_read_tokens": 90752,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "f6871640-b884-4792-8433-176eb954f131",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 104184,
+      "output_tokens": 856,
+      "cache_read_tokens": 100352,
+      "usage_status": "reported"
+    },
+    {
+      "model_call_id": "4f26c45e-674d-44c8-b2b5-6949c8840671",
+      "phase": "agent",
+      "provider_id": "bailian",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "input_tokens": 105795,
+      "output_tokens": 1870,
+      "cache_read_tokens": 103424,
+      "usage_status": "reported"
+    }
+  ],
+  "worker_usage": [
+    {
+      "request_id": "5e5c2db5-ec3a-5ceb-9c8b-2ee13f1a4e9d",
+      "sequence": 1,
+      "metric": {
+        "status": "completed",
+        "sequence": 1,
+        "started_at": "2026-11-28T08:09:25.459Z",
+        "duration_ms": 3031,
+        "input_tokens": 6427,
+        "usage_status": "reported",
+        "output_tokens": 318,
+        "failure_reason": null,
+        "cache_read_tokens": 4864,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "e5a8906d-6203-55b1-9194-3b642e78c8a9",
+      "sequence": 1,
+      "metric": {
+        "status": "completed",
+        "sequence": 1,
+        "started_at": "2026-11-28T08:09:25.488Z",
+        "duration_ms": 9349,
+        "input_tokens": 6452,
+        "usage_status": "reported",
+        "output_tokens": 1084,
+        "failure_reason": null,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "e5a8906d-6203-55b1-9194-3b642e78c8a9",
+      "sequence": 2,
+      "metric": {
+        "status": "completed",
+        "sequence": 2,
+        "started_at": "2026-11-28T08:09:36.563Z",
+        "duration_ms": 5279,
+        "input_tokens": 7626,
+        "usage_status": "reported",
+        "output_tokens": 660,
+        "failure_reason": null,
+        "cache_read_tokens": 6272,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "e5a8906d-6203-55b1-9194-3b642e78c8a9",
+      "sequence": 3,
+      "metric": {
+        "status": "completed",
+        "sequence": 3,
+        "started_at": "2026-11-28T08:09:41.996Z",
+        "duration_ms": 5082,
+        "input_tokens": 8398,
+        "usage_status": "reported",
+        "output_tokens": 357,
+        "failure_reason": null,
+        "cache_read_tokens": 7552,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "5e5c2db5-ec3a-5ceb-9c8b-2ee13f1a4e9d",
+      "sequence": 2,
+      "metric": {
+        "status": "completed",
+        "sequence": 2,
+        "started_at": "2026-11-28T08:09:30.986Z",
+        "duration_ms": 25145,
+        "input_tokens": 7829,
+        "usage_status": "reported",
+        "output_tokens": 3288,
+        "failure_reason": null,
+        "cache_read_tokens": 6272,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "e5a8906d-6203-55b1-9194-3b642e78c8a9",
+      "sequence": 4,
+      "metric": {
+        "status": "completed",
+        "sequence": 4,
+        "started_at": "2026-11-28T08:09:47.139Z",
+        "duration_ms": 16392,
+        "input_tokens": 8814,
+        "usage_status": "reported",
+        "output_tokens": 2265,
+        "failure_reason": null,
+        "cache_read_tokens": 8320,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "e5a8906d-6203-55b1-9194-3b642e78c8a9",
+      "sequence": 5,
+      "metric": {
+        "status": "completed",
+        "sequence": 5,
+        "started_at": "2026-11-28T08:10:05.705Z",
+        "duration_ms": 7789,
+        "input_tokens": 11240,
+        "usage_status": "reported",
+        "output_tokens": 1117,
+        "failure_reason": null,
+        "cache_read_tokens": 8704,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "2afe3d66-8e54-5292-8119-91dd5c15cb85",
+      "sequence": 1,
+      "metric": {
+        "status": "completed",
+        "sequence": 1,
+        "started_at": "2026-11-28T08:11:59.268Z",
+        "duration_ms": 1965,
+        "input_tokens": 6627,
+        "usage_status": "reported",
+        "output_tokens": 216,
+        "failure_reason": null,
+        "cache_read_tokens": 4864,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "ea189a90-dd87-5461-aad7-12f9f5a3abec",
+      "sequence": 1,
+      "metric": {
+        "status": "completed",
+        "sequence": 1,
+        "started_at": "2026-11-28T08:11:59.258Z",
+        "duration_ms": 3684,
+        "input_tokens": 6887,
+        "usage_status": "reported",
+        "output_tokens": 499,
+        "failure_reason": null,
+        "cache_read_tokens": 4864,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "ea189a90-dd87-5461-aad7-12f9f5a3abec",
+      "sequence": 2,
+      "metric": {
+        "status": "completed",
+        "sequence": 2,
+        "started_at": "2026-11-28T08:12:03.004Z",
+        "duration_ms": 1218,
+        "input_tokens": 7853,
+        "usage_status": "reported",
+        "output_tokens": 123,
+        "failure_reason": null,
+        "cache_read_tokens": 6656,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "ea189a90-dd87-5461-aad7-12f9f5a3abec",
+      "sequence": 3,
+      "metric": {
+        "status": "completed",
+        "sequence": 3,
+        "started_at": "2026-11-28T08:12:04.316Z",
+        "duration_ms": 2016,
+        "input_tokens": 8554,
+        "usage_status": "reported",
+        "output_tokens": 176,
+        "failure_reason": null,
+        "cache_read_tokens": 5888,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "2afe3d66-8e54-5292-8119-91dd5c15cb85",
+      "sequence": 2,
+      "metric": {
+        "status": "completed",
+        "sequence": 2,
+        "started_at": "2026-11-28T08:12:02.669Z",
+        "duration_ms": 4329,
+        "input_tokens": 7034,
+        "usage_status": "reported",
+        "output_tokens": 553,
+        "failure_reason": null,
+        "cache_read_tokens": 6400,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "2afe3d66-8e54-5292-8119-91dd5c15cb85",
+      "sequence": 3,
+      "metric": {
+        "status": "completed",
+        "sequence": 3,
+        "started_at": "2026-11-28T08:12:07.077Z",
+        "duration_ms": 1309,
+        "input_tokens": 8327,
+        "usage_status": "reported",
+        "output_tokens": 139,
+        "failure_reason": null,
+        "cache_read_tokens": 6912,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "ea189a90-dd87-5461-aad7-12f9f5a3abec",
+      "sequence": 4,
+      "metric": {
+        "status": "completed",
+        "sequence": 4,
+        "started_at": "2026-11-28T08:12:07.782Z",
+        "duration_ms": 1294,
+        "input_tokens": 8906,
+        "usage_status": "reported",
+        "output_tokens": 191,
+        "failure_reason": null,
+        "cache_read_tokens": 8448,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "2afe3d66-8e54-5292-8119-91dd5c15cb85",
+      "sequence": 4,
+      "metric": {
+        "status": "completed",
+        "sequence": 4,
+        "started_at": "2026-11-28T08:12:08.451Z",
+        "duration_ms": 1080,
+        "input_tokens": 9163,
+        "usage_status": "reported",
+        "output_tokens": 123,
+        "failure_reason": null,
+        "cache_read_tokens": 8320,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "ea189a90-dd87-5461-aad7-12f9f5a3abec",
+      "sequence": 5,
+      "metric": {
+        "status": "completed",
+        "sequence": 5,
+        "started_at": "2026-11-28T08:12:09.278Z",
+        "duration_ms": 4364,
+        "input_tokens": 10213,
+        "usage_status": "reported",
+        "output_tokens": 617,
+        "failure_reason": null,
+        "cache_read_tokens": 8832,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "ea189a90-dd87-5461-aad7-12f9f5a3abec",
+      "sequence": 6,
+      "metric": {
+        "status": "completed",
+        "sequence": 6,
+        "started_at": "2026-11-28T08:12:15.318Z",
+        "duration_ms": 3734,
+        "input_tokens": 11325,
+        "usage_status": "reported",
+        "output_tokens": 577,
+        "failure_reason": null,
+        "cache_read_tokens": 10112,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "ea189a90-dd87-5461-aad7-12f9f5a3abec",
+      "sequence": 7,
+      "metric": {
+        "status": "completed",
+        "sequence": 7,
+        "started_at": "2026-11-28T08:12:19.226Z",
+        "duration_ms": 3316,
+        "input_tokens": 11960,
+        "usage_status": "reported",
+        "output_tokens": 607,
+        "failure_reason": null,
+        "cache_read_tokens": 11264,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "ea189a90-dd87-5461-aad7-12f9f5a3abec",
+      "sequence": 8,
+      "metric": {
+        "status": "completed",
+        "sequence": 8,
+        "started_at": "2026-11-28T08:12:22.650Z",
+        "duration_ms": 1370,
+        "input_tokens": 14016,
+        "usage_status": "reported",
+        "output_tokens": 159,
+        "failure_reason": null,
+        "cache_read_tokens": 7808,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "2afe3d66-8e54-5292-8119-91dd5c15cb85",
+      "sequence": 5,
+      "metric": {
+        "status": "completed",
+        "sequence": 5,
+        "started_at": "2026-11-28T08:12:30.790Z",
+        "duration_ms": 1163,
+        "input_tokens": 9363,
+        "usage_status": "reported",
+        "output_tokens": 79,
+        "failure_reason": null,
+        "cache_read_tokens": 9088,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "ea189a90-dd87-5461-aad7-12f9f5a3abec",
+      "sequence": 9,
+      "metric": {
+        "status": "completed",
+        "sequence": 9,
+        "started_at": "2026-11-28T08:12:24.137Z",
+        "duration_ms": 9814,
+        "input_tokens": 15808,
+        "usage_status": "reported",
+        "output_tokens": 1573,
+        "failure_reason": null,
+        "cache_read_tokens": 13952,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "2afe3d66-8e54-5292-8119-91dd5c15cb85",
+      "sequence": 6,
+      "metric": {
+        "status": "completed",
+        "sequence": 6,
+        "started_at": "2026-11-28T08:12:32.024Z",
+        "duration_ms": 3110,
+        "input_tokens": 10144,
+        "usage_status": "reported",
+        "output_tokens": 353,
+        "failure_reason": null,
+        "cache_read_tokens": 9344,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "2afe3d66-8e54-5292-8119-91dd5c15cb85",
+      "sequence": 7,
+      "metric": {
+        "status": "completed",
+        "sequence": 7,
+        "started_at": "2026-11-28T08:13:21.249Z",
+        "duration_ms": 1180,
+        "input_tokens": 10584,
+        "usage_status": "reported",
+        "output_tokens": 78,
+        "failure_reason": null,
+        "cache_read_tokens": 10112,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "2afe3d66-8e54-5292-8119-91dd5c15cb85",
+      "sequence": 8,
+      "metric": {
+        "status": "completed",
+        "sequence": 8,
+        "started_at": "2026-11-28T08:13:22.494Z",
+        "duration_ms": 7318,
+        "input_tokens": 11365,
+        "usage_status": "reported",
+        "output_tokens": 998,
+        "failure_reason": null,
+        "cache_read_tokens": 10496,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "2afe3d66-8e54-5292-8119-91dd5c15cb85",
+      "sequence": 9,
+      "metric": {
+        "status": "completed",
+        "sequence": 9,
+        "started_at": "2026-11-28T08:13:32.042Z",
+        "duration_ms": 2298,
+        "input_tokens": 12579,
+        "usage_status": "reported",
+        "output_tokens": 245,
+        "failure_reason": null,
+        "cache_read_tokens": 11264,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "2afe3d66-8e54-5292-8119-91dd5c15cb85",
+      "sequence": 10,
+      "metric": {
+        "status": "completed",
+        "sequence": 10,
+        "started_at": "2026-11-28T08:13:34.418Z",
+        "duration_ms": 3377,
+        "input_tokens": 12878,
+        "usage_status": "reported",
+        "output_tokens": 431,
+        "failure_reason": null,
+        "cache_read_tokens": 12544,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "2afe3d66-8e54-5292-8119-91dd5c15cb85",
+      "sequence": 11,
+      "metric": {
+        "status": "completed",
+        "sequence": 11,
+        "started_at": "2026-11-28T08:13:37.854Z",
+        "duration_ms": 1014,
+        "input_tokens": 13364,
+        "usage_status": "reported",
+        "output_tokens": 90,
+        "failure_reason": null,
+        "cache_read_tokens": 12800,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "2afe3d66-8e54-5292-8119-91dd5c15cb85",
+      "sequence": 12,
+      "metric": {
+        "status": "completed",
+        "sequence": 12,
+        "started_at": "2026-11-28T08:13:38.922Z",
+        "duration_ms": 2930,
+        "input_tokens": 15193,
+        "usage_status": "reported",
+        "output_tokens": 288,
+        "failure_reason": null,
+        "cache_read_tokens": 13312,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "2afe3d66-8e54-5292-8119-91dd5c15cb85",
+      "sequence": 13,
+      "metric": {
+        "status": "completed",
+        "sequence": 13,
+        "started_at": "2026-11-28T08:14:13.195Z",
+        "duration_ms": 1115,
+        "input_tokens": 15569,
+        "usage_status": "reported",
+        "output_tokens": 78,
+        "failure_reason": null,
+        "cache_read_tokens": 15104,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "2afe3d66-8e54-5292-8119-91dd5c15cb85",
+      "sequence": 14,
+      "metric": {
+        "status": "completed",
+        "sequence": 14,
+        "started_at": "2026-11-28T08:14:14.381Z",
+        "duration_ms": 5115,
+        "input_tokens": 16350,
+        "usage_status": "reported",
+        "output_tokens": 778,
+        "failure_reason": null,
+        "cache_read_tokens": 15488,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "2afe3d66-8e54-5292-8119-91dd5c15cb85",
+      "sequence": 15,
+      "metric": {
+        "status": "completed",
+        "sequence": 15,
+        "started_at": "2026-11-28T08:14:22.303Z",
+        "duration_ms": 7955,
+        "input_tokens": 17404,
+        "usage_status": "reported",
+        "output_tokens": 1121,
+        "failure_reason": null,
+        "cache_read_tokens": 16256,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "8ab5f552-8c3d-5f26-a1c9-a8bbe9f0ebbe",
+      "sequence": 1,
+      "metric": {
+        "status": "completed",
+        "sequence": 1,
+        "started_at": "2026-11-28T08:15:28.767Z",
+        "duration_ms": 15282,
+        "input_tokens": 8048,
+        "usage_status": "reported",
+        "output_tokens": 1938,
+        "failure_reason": null,
+        "cache_read_tokens": 4864,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "8ab5f552-8c3d-5f26-a1c9-a8bbe9f0ebbe",
+      "sequence": 2,
+      "metric": {
+        "status": "completed",
+        "sequence": 2,
+        "started_at": "2026-11-28T08:15:45.152Z",
+        "duration_ms": 17167,
+        "input_tokens": 8511,
+        "usage_status": "reported",
+        "output_tokens": 2531,
+        "failure_reason": null,
+        "cache_read_tokens": 6272,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "8ab5f552-8c3d-5f26-a1c9-a8bbe9f0ebbe",
+      "sequence": 3,
+      "metric": {
+        "status": "completed",
+        "sequence": 3,
+        "started_at": "2026-11-28T08:16:04.457Z",
+        "duration_ms": 6025,
+        "input_tokens": 11189,
+        "usage_status": "reported",
+        "output_tokens": 808,
+        "failure_reason": null,
+        "cache_read_tokens": 8448,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "8ab5f552-8c3d-5f26-a1c9-a8bbe9f0ebbe",
+      "sequence": 4,
+      "metric": {
+        "status": "completed",
+        "sequence": 4,
+        "started_at": "2026-11-28T08:16:10.572Z",
+        "duration_ms": 974,
+        "input_tokens": 12052,
+        "usage_status": "reported",
+        "output_tokens": 60,
+        "failure_reason": null,
+        "cache_read_tokens": 11136,
+        "cache_write_tokens": null
+      }
+    },
+    {
+      "request_id": "8ab5f552-8c3d-5f26-a1c9-a8bbe9f0ebbe",
+      "sequence": 5,
+      "metric": {
+        "status": "completed",
+        "sequence": 5,
+        "started_at": "2026-11-28T08:16:12.842Z",
+        "duration_ms": 9935,
+        "input_tokens": 12248,
+        "usage_status": "reported",
+        "output_tokens": 1836,
+        "failure_reason": null,
+        "cache_read_tokens": 12032,
+        "cache_write_tokens": null
+      }
+    }
+  ],
+  "database": "workbench_evidence_verify_287d2d3040214060b256087ad4ba5a9d",
+  "finished_at": "2026-11-28T08:17:22.656110+00:00"
+}

@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "backup_manifest": "backups/startup-environment-repair/20261025T150953497050Z/MANIFEST.json",
+  "current_heads": [
+    "b903eaf18201",
+    "c416a8d2e016"
+  ],
+  "only_applied_existing_migration": "b903eaf18201",
+  "history_mode": "memory",
+  "force_off": false,
+  "historical_tables_and_checkpoint_preserved": 46,
+  "historical_sequences_preserved": true,
+  "model_requests": 0,
+  "target_tests": 0,
+  "unfiltered_runner_started": false,
+  "acceptance_processes_stopped": true,
+  "checks": [
+    {
+      "check": "final-static",
+      "exit_code": 0
+    },
+    {
+      "check": "final-encoding",
+      "exit_code": 0
+    }
+  ],
+  "sha256": {
+    "scripts/start_workbench.py": "ec1bebfffbb72220cf07ccfbe5a2cde6430a30002d8a411f20410bd2f7b8320c",
+    "src/agent_workbench/cli.py": "ed6de4ac6a4c8451d97fac9a49d43c4299bcf0747ca42e5acb9ef3e73a692999",
+    "tests/unit/test_deployment_launch.py": "8a412e11bb43afed6a8843416a762eb4b8f66314a531c7ec447fa122af676ad8",
+    "tests/unit/test_state_upgrade_guard.py": "471d21fdd4dd1556c950e65c0f1ceb2d555d766a90f1543b89b61bdbb3be7462",
+    "reports/startup-environment-repair.md": "c4ddc9b3c44453726c7932a63d8c1bedb0ca61ece2aa37a0ce370ad563e1e1af",
+    "migrations/versions/a132c5e9d013_coverage_evaluation_rules.py": "7b3f8b0b8625feeff6742ccd3d62f57c4d22ffca06bbe6a9695c363a88bc4c90",
+    "migrations/versions/a1c2e3f4b5d6_p9_coverage_profiles.py": "db9aab5fd8a147a6ef88cbf740f499dc00c64fbe97ce91130bcf6307fb1f4f87",
+    "migrations/versions/b2d4e5f6a7c8_p10_profile_hash.py": "fb234c3d6355bd112ba64409052db609c9a9087d8d367505cea902e6ca24e371",
+    "migrations/versions/b4e6f8a1c203_p0_evidence_provenance.py": "d6a6dd44a3281a8d68ea59d5af74c1d57d7dcfeac7338bd15ef1bdced884d204",
+    "migrations/versions/c2f4a7d9e110_p0_checkpoint_fencing.py": "ba1ce68238d56e1cd4ab8e4443649ae143067a03d7127f0c43393ce6931de2e0",
+    "migrations/versions/c416a8d2e016_service_member_versions.py": "782653969c279d7ab6d0eb4b59a915f2ee512f79a5cd700e29de7b629ef5380c",
+    "migrations/versions/d3a5b8e1f220_p1_plan_contracts.py": "da61e4a75f1fa35ddb0571eb7e154cb06362faeceb94dcf64e556efeebcc1d4a",
+    "migrations/versions/e4b6c9d2a331_p1_coverage_v2.py": "6a6099e422901705312f733a99bf18afa56c29d2e4f60b692ddc32cf7fc03e23",
+    "migrations/versions/f5c7d0e3b442_p1_asset_writer_switch.py": "167c03c194ed32e9c042e0182ecd479d020b5e3a11f264134c5075e8c3288d8e"
+  }
+}

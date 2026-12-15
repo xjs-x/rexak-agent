@@ -1,0 +1,12 @@
+{
+  "file": "C:\\Users\\HP\\AppData\\Local\\Temp\\rexak-tpctf-node-offline-v2.tar.gz",
+  "bytes": 191370757,
+  "sha256": "3e725cafb2739c64148f3bb4dfd3e0c1e2ec75f32479ea3efe61c43a43d0007b",
+  "sources": [
+    "worker/package-lock.json",
+    "web/pnpm-lock.yaml",
+    "pnpm@11.22.0"
+  ],
+  "worker_integrity": "216 npm package tarballs verified against lock integrity via pacote",
+  "excludes": "pnpm projects virtual node_modules; only content-addressed cache and index transferred"
+}

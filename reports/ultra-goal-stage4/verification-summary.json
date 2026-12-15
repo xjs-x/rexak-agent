@@ -1,0 +1,118 @@
+{
+  "full_regression": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "3",
+    "tests": "1103",
+    "time": "468.096",
+    "timestamp": "2026-11-04T14:33:47.002146+08:00",
+    "hostname": "LAPTOP-DP1AG04F"
+  },
+  "split": {
+    "unit": {
+      "passed": 574,
+      "failed": 0,
+      "skipped": 2
+    },
+    "integration": {
+      "passed": 526,
+      "failed": 0,
+      "skipped": 1
+    }
+  },
+  "post_regression_changed_sources": [
+    "src/agent_workbench/domain/collaboration.py",
+    "worker/src/server.ts",
+    "tests/integration/test_ultra_collaboration.py"
+  ],
+  "final_source_sha256": "77bb4dcb37ae96c96bb170a75bd5a2d35138b3f8a08d415e847e381eb5b633a9",
+  "preservation": {
+    "common_business_counts_equal": true,
+    "paused_summary_equal": true,
+    "env_hash_equal": true,
+    "executor_boot_unchanged": true,
+    "executor_files_match": true,
+    "new_tables": {
+      "delegation_collaboration": 0
+    }
+  },
+  "test_attempts": {
+    "checkpoint-final.xml": {
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "8.572"
+    },
+    "concurrent-debug.xml": {
+      "tests": "1",
+      "failures": "1",
+      "errors": "0",
+      "skipped": "0",
+      "time": "14.365"
+    },
+    "focused-final.xml": {
+      "tests": "3",
+      "failures": "1",
+      "errors": "0",
+      "skipped": "0",
+      "time": "25.523"
+    },
+    "focused.xml": {
+      "tests": "3",
+      "failures": "2",
+      "errors": "0",
+      "skipped": "0",
+      "time": "22.226"
+    },
+    "idempotency-final.xml": {
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "8.537"
+    },
+    "idempotency-initial.xml": {
+      "tests": "2",
+      "failures": "2",
+      "errors": "0",
+      "skipped": "0",
+      "time": "9.382"
+    },
+    "main-pi-final.xml": {
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "16.297"
+    },
+    "regression.xml": {
+      "tests": "1103",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "3",
+      "time": "468.096"
+    }
+  },
+  "encoding": "745 UTF-8 no BOM files passed",
+  "frontend_tests": {
+    "passed": 69,
+    "failed": 0,
+    "skipped": 0
+  },
+  "node_tests": {
+    "passed": 32,
+    "failed": 0,
+    "skipped": 0,
+    "included_in_full_regression": true
+  },
+  "static_checks": {
+    "active_ruff": "passed",
+    "repository_ruff_existing_experiments_errors": 57,
+    "pyright_errors": 0,
+    "worker_build": "passed",
+    "frontend_build": "passed",
+    "executor_contracts": "matched"
+  }
+}

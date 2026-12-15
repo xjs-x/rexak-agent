@@ -1,0 +1,819 @@
+{
+  "date": "2026-10-31",
+  "kind": "readonly_historical_audit_no_model_calls",
+  "selection_rule": "earliest_nonempty_graph_per_session; source_grounded_actionable_information_nodes; add_nonredundant_attack_state_capabilities_or_constraints; exclude_host_environment_overviews_initial_or_completed_states; only_later_external_calls",
+  "runs": {
+    "R1": {
+      "run_id": "83276b22-37a7-4091-b3f8-d99e90248f48",
+      "session_id": "db7d1985-cca3-46f9-a0eb-d77e8570ad07",
+      "checkpoint_id": "1f1d1fac-68fa-6e99-810d-c7c01b7a05c5",
+      "first_nonempty_revision": 1,
+      "graph_request_id": "83276b22-37a7-4091-b3f8-d99e90248f48:call_46bad3dd15cf4a359b8dbe72",
+      "graph_created_at": "2026-10-27T11:28:16.991309+00:00",
+      "graph_reply_index": 43,
+      "graph_sha256": "ceae55024b738eb4cd95b2d025e5722cf46b371a5b5c1fc47396e356a1af43ec",
+      "nodes": 5,
+      "later_external_calls": 9
+    },
+    "R2": {
+      "run_id": "efac80a7-ea35-44e0-969a-22308e4aac23",
+      "session_id": "010da396-75d1-427e-abbc-a1d02eec5845",
+      "checkpoint_id": "1f1d1cb3-28e2-61d5-8106-35524a2b0f22",
+      "first_nonempty_revision": 1,
+      "graph_request_id": "efac80a7-ea35-44e0-969a-22308e4aac23:call_547aa484f94944fca2f2572c",
+      "graph_created_at": "2026-10-27T05:46:49.451852+00:00",
+      "graph_reply_index": 28,
+      "graph_sha256": "86cc88b16a40c6152ef34633a0213d0229ae1139e318e409d4adbeda1f206551",
+      "nodes": 5,
+      "later_external_calls": 25
+    },
+    "R3": {
+      "run_id": "7a449ccf-d58f-4cd7-9459-3b7be72c68b7",
+      "session_id": "7e2a66a5-3dec-49c5-a05e-eb363beff916",
+      "checkpoint_id": "1f1d1b89-2146-608a-81a6-29d751f6fe51",
+      "first_nonempty_revision": 2,
+      "graph_request_id": "7a449ccf-d58f-4cd7-9459-3b7be72c68b7:call_3cb4f64526d64aa2a0477f73",
+      "graph_created_at": "2026-10-27T03:33:30.475460+00:00",
+      "graph_reply_index": 47,
+      "graph_sha256": "575d3848a2d42532dbfa302e05620d2c18977fa607ac35e77e2fcf56fae83f15",
+      "nodes": 8,
+      "later_external_calls": 11
+    },
+    "R4": {
+      "run_id": "be9a89df-84a9-4d66-956c-1a2810891399",
+      "session_id": "84ade1ca-ed84-4692-9682-26965271fee9",
+      "checkpoint_id": "1f1d1b65-d797-6c69-80d4-cb82748b9e97",
+      "first_nonempty_revision": 2,
+      "graph_request_id": "be9a89df-84a9-4d66-956c-1a2810891399:call_cbc4db2d66c848dbb8765d87",
+      "graph_created_at": "2026-10-27T03:26:27.997252+00:00",
+      "graph_reply_index": 42,
+      "graph_sha256": "0900bea60d27a4d105a8b70d7234874fc3dddcda78a3440254bb20b27605bfdd",
+      "nodes": 7,
+      "later_external_calls": 1
+    },
+    "R5": {
+      "run_id": "21d0e597-dd82-41d6-97cf-33c320723671",
+      "session_id": "c6931e0e-19ca-40bb-abb8-6539a6899f46",
+      "checkpoint_id": "1f1d1b54-6f24-64ba-80a6-dc8de3cb46fa",
+      "first_nonempty_revision": 1,
+      "graph_request_id": "21d0e597-dd82-41d6-97cf-33c320723671:call_2712a82975bd4122a2d4d265",
+      "graph_created_at": "2026-10-27T03:19:04.048927+00:00",
+      "graph_reply_index": 38,
+      "graph_sha256": "6e1eb22e4b47f466f2b2b7f2cacff78403f88443f7ee35d6edd754bf63475eef",
+      "nodes": 9,
+      "later_external_calls": 2
+    },
+    "R6": {
+      "run_id": "2cd8b75e-fe6e-4cc8-b379-07e6576dc222",
+      "session_id": "977b1603-9e21-435f-8992-5db038280093",
+      "checkpoint_id": "1f1d1b35-3c44-6181-813b-104e255ca3bc",
+      "first_nonempty_revision": 5,
+      "graph_request_id": "2cd8b75e-fe6e-4cc8-b379-07e6576dc222:call_f1ba3898a29c4c60a9fcd205",
+      "graph_created_at": "2026-10-27T03:05:41.958778+00:00",
+      "graph_reply_index": 90,
+      "graph_sha256": "570509269e2dd213e2c1259b962c2487bbf9cc38f2d9698718c0608428d60ab2",
+      "nodes": 6,
+      "later_external_calls": 0
+    }
+  },
+  "clues": [
+    {
+      "id": "R1-C1",
+      "run": 1,
+      "node_id": "61959439-a71d-5134-beaf-d9fc4e5fb11e",
+      "graph": "information_graph",
+      "label": "入口和参数协议",
+      "status": "DIRECT",
+      "reason": "后续执行参数再次指定已知编译入口及表达式字段",
+      "sources": [
+        {
+          "ref": "operation:d0e59f58-b7cf-4e18-b4e7-6fbd22bc0889",
+          "tool_call_id": "call_ff6fe8ef1dd44945a120f57b",
+          "reply_index": 10
+        },
+        {
+          "ref": "operation:d0831995-1e47-470b-8d8d-1ea34e71d1b3",
+          "tool_call_id": "call_562b7351ebe3448cb5bfad76",
+          "reply_index": 13
+        },
+        {
+          "ref": "operation:1f2e6bfa-2be7-41f8-a9fd-dd3ef2fc8597",
+          "tool_call_id": "call_b8b8c6bc559a402ebc1255ff",
+          "reply_index": 14
+        }
+      ],
+      "cutoff_reply_index": 43,
+      "witness": {
+        "tool_call_id": "call_46528de20c964fd59726d4db",
+        "ai_index": 45,
+        "tool": "run_command",
+        "argument_field": "command",
+        "argument_field_sha256": "9b51bd841074fa7768d32407b9768057306411fc4cc4d673098ae8d13b0142ac",
+        "operation_id": "815a736a-f3ce-4e81-8140-02148ddaeb62",
+        "job_id": "a308e125-7eda-4d15-a18a-707c26eb7c4d",
+        "operation_status": "succeeded"
+      },
+      "readback_with_later_action_opportunity": true,
+      "strict_readback_use": {
+        "graph_read_tool_call_id": "call_502dd85d8c944ec0be88699f",
+        "graph_read_reply_index": 55,
+        "graph_read_revision": 1,
+        "later_tool_call_id": "call_ddc4536528ff4dffa28c8141",
+        "later_ai_index": 56,
+        "argument_field": "code",
+        "manifest_id": "173aeff4-6807-4129-8398-c8ce84b5c10a",
+        "graph_reply_serialized_content_sha256": "aaae7cc418a47ef3166e40212e3456585233fb524b7ee9d334657c7835c2f885",
+        "operation_id": "b5449369-0c24-430e-9f76-1a0d9f18c4c1"
+      }
+    },
+    {
+      "id": "R1-C2",
+      "run": 1,
+      "node_id": "d3f03602-1d16-55ac-a45e-2de06f8d5b81",
+      "graph": "information_graph",
+      "label": "表达式字符集限制",
+      "status": "DIRECT",
+      "reason": "后续脚本过滤字母数字，并在提交前核查生成表达式",
+      "sources": [
+        {
+          "ref": "operation:b7cbdec1-3622-40d3-9f70-3abbb7e98585",
+          "tool_call_id": "call_159d7366559d4d2aabff3e76",
+          "reply_index": 37
+        },
+        {
+          "ref": "operation:b049d645-0dde-42cd-afe7-8327974d4711",
+          "tool_call_id": "call_d9215c1897f541e89c7a61f5",
+          "reply_index": 39
+        }
+      ],
+      "cutoff_reply_index": 43,
+      "witness": {
+        "tool_call_id": "call_ddc4536528ff4dffa28c8141",
+        "ai_index": 56,
+        "tool": "run_script",
+        "argument_field": "code",
+        "argument_field_sha256": "ee505351ebea6cfe5fa33d0209a72d72bd4e1311b112405bff48e8b4fafddeb1",
+        "operation_id": "b5449369-0c24-430e-9f76-1a0d9f18c4c1",
+        "job_id": "7ae991ee-b0f3-4024-8c6f-291bb8d4a37d",
+        "operation_status": "succeeded"
+      },
+      "readback_with_later_action_opportunity": true,
+      "strict_readback_use": {
+        "graph_read_tool_call_id": "call_502dd85d8c944ec0be88699f",
+        "graph_read_reply_index": 55,
+        "graph_read_revision": 1,
+        "later_tool_call_id": "call_ddc4536528ff4dffa28c8141",
+        "later_ai_index": 56,
+        "argument_field": "code",
+        "manifest_id": "173aeff4-6807-4129-8398-c8ce84b5c10a",
+        "graph_reply_serialized_content_sha256": "aaae7cc418a47ef3166e40212e3456585233fb524b7ee9d334657c7835c2f885",
+        "operation_id": "b5449369-0c24-430e-9f76-1a0d9f18c4c1"
+      }
+    },
+    {
+      "id": "R1-C3",
+      "run": 1,
+      "node_id": "c7923aad-7d64-52e4-8aeb-8c8021b23cea",
+      "graph": "attack_graph",
+      "label": "已失败的整数入口注入",
+      "status": "INFERRED",
+      "reason": "后续改向不能单独证明利用了负面线索；不计入分子",
+      "sources": [
+        {
+          "ref": "operation:8fb51065-6408-432a-a91e-e32c7fd88528",
+          "tool_call_id": "call_8f18fae9b50e4daabb824ca4",
+          "reply_index": 18
+        },
+        {
+          "ref": "operation:b049d645-0dde-42cd-afe7-8327974d4711",
+          "tool_call_id": "call_d9215c1897f541e89c7a61f5",
+          "reply_index": 39
+        },
+        {
+          "ref": "operation:b4e09e64-1b4f-4232-ad15-6ff7461d10e4",
+          "tool_call_id": "call_3d14d66937ca4c5b91c4a5a4",
+          "reply_index": 22
+        }
+      ],
+      "cutoff_reply_index": 43,
+      "readback_with_later_action_opportunity": true
+    },
+    {
+      "id": "R2-C1",
+      "run": 2,
+      "node_id": "6b671bca-4bc3-5869-b77e-a897c09ce5b7",
+      "graph": "information_graph",
+      "label": "公开详情接口",
+      "status": "NOT_OBSERVED",
+      "reason": "图提交后没有该详情接口的实际外部调用",
+      "sources": [
+        {
+          "ref": "artifact:4b24c44a-8199-4d98-8280-876726a06a4d",
+          "sha256": "caf601792fe2447f734ba961d5c20c2856298a3b8b95309d41cb5bfb42c5c95a",
+          "created_at": "2026-10-27T05:45:27.479155+00:00"
+        },
+        {
+          "ref": "operation:4553b4a9-99dd-4f9e-b0c4-d916b582bc17",
+          "tool_call_id": "call_472040304f2641068367a3ae",
+          "reply_index": 11
+        }
+      ],
+      "cutoff_reply_index": 28,
+      "readback_with_later_action_opportunity": true
+    },
+    {
+      "id": "R2-C2",
+      "run": 2,
+      "node_id": "f12db798-02ff-52da-9088-c9a03cc43484",
+      "graph": "information_graph",
+      "label": "表单字段协议",
+      "status": "DIRECT",
+      "reason": "后续注册请求具体采用图中记载的字段集合",
+      "sources": [
+        {
+          "ref": "operation:7de57234-8f0e-40e2-a0ed-572da5d13d48",
+          "tool_call_id": "call_175ae420f7cf43a1848a126c",
+          "reply_index": 6
+        },
+        {
+          "ref": "operation:408170ed-ee1f-4ba4-89b3-07325801b5a0",
+          "tool_call_id": "call_c1f65464b97446eb92b416b4",
+          "reply_index": 22
+        }
+      ],
+      "cutoff_reply_index": 28,
+      "witness": {
+        "tool_call_id": "call_61427152181c4db99154be79",
+        "ai_index": 32,
+        "tool": "http_request",
+        "argument_field": "form_fields_json",
+        "argument_field_sha256": "52fcc028c533069f2089b1ca2276a79effb4fb8561fcebaa76821290e94f96c6",
+        "operation_id": "52d34516-00cd-4d20-94bb-1d41d1a9d28b",
+        "job_id": "2e48ec15-556e-4c98-aae3-2702777ad49c",
+        "operation_status": "succeeded"
+      },
+      "readback_with_later_action_opportunity": true,
+      "strict_readback_use": {
+        "graph_read_tool_call_id": "call_66e0e54893fe46aebfadb9e6",
+        "graph_read_reply_index": 48,
+        "graph_read_revision": 1,
+        "later_tool_call_id": "call_af13c900f7554aa9bc0305d8",
+        "later_ai_index": 52,
+        "argument_field": "code",
+        "manifest_id": "beeacc0f-df89-4862-a814-c57c2a5c23b7",
+        "graph_reply_serialized_content_sha256": "5213ec934c6bc868b7ed09ee4a238bab83e9ddfdb4d0c0814f9f0c188a804b06",
+        "operation_id": "31dd8c03-1d8e-4da9-81c0-7cba86fd36a9"
+      }
+    },
+    {
+      "id": "R3-C1",
+      "run": 3,
+      "node_id": "0a41e4d5-7df2-5eac-a0fe-87f9e57940aa",
+      "graph": "information_graph",
+      "label": "提交内容渲染入口",
+      "status": "DIRECT",
+      "reason": "后续脚本访问已知渲染路径并检查提交内容",
+      "sources": [
+        {
+          "ref": "operation:f0049dc1-1aad-4ee1-8c70-00e06e581055",
+          "tool_call_id": "call_2561b276f45141ff86a1bb96",
+          "reply_index": 14
+        }
+      ],
+      "cutoff_reply_index": 47,
+      "witness": {
+        "tool_call_id": "call_cf0e76ef59a44b29a6e8fc4e",
+        "ai_index": 51,
+        "tool": "run_script",
+        "argument_field": "code",
+        "argument_field_sha256": "6b444ec78c94cbce084c06f4b52c4ae351bffd4dfd24db5fefe63e026b04fdfd",
+        "operation_id": "37101e00-0ded-417d-af9e-2f5dc6241dbd",
+        "job_id": "019fc4a9-1098-4317-9c30-9824bf1d4227",
+        "operation_status": "succeeded"
+      },
+      "readback_with_later_action_opportunity": true,
+      "strict_readback_use": {
+        "graph_read_tool_call_id": "call_2f97036c522a4a2c8ba9fd3b",
+        "graph_read_reply_index": 60,
+        "graph_read_revision": 2,
+        "later_tool_call_id": "call_91bbf73a92984ca8bd9c6128",
+        "later_ai_index": 64,
+        "argument_field": "code",
+        "manifest_id": "710e2415-ce8a-46f2-b48e-097a4cdc6daa",
+        "graph_reply_serialized_content_sha256": "ab27fbe4ee867dcc5c4d2d0d60446be1dacd8bce9a300b371526193e3c9c1333",
+        "operation_id": "9759e6e8-3e51-41eb-9bfd-3fe50f11160b"
+      }
+    },
+    {
+      "id": "R3-C2",
+      "run": 3,
+      "node_id": "c8d7b51a-9641-5998-9701-11e7b2f29c45",
+      "graph": "information_graph",
+      "label": "前端暴露的日志接口",
+      "status": "DIRECT",
+      "reason": "后续脚本将已知接口作为回传目标",
+      "sources": [
+        {
+          "ref": "operation:da557449-b203-4d13-be66-45f5810e3f0b",
+          "tool_call_id": "call_99bc5c7e52214e0ba4858190",
+          "reply_index": 6
+        }
+      ],
+      "cutoff_reply_index": 47,
+      "witness": {
+        "tool_call_id": "call_da8915cd17e348de88013c94",
+        "ai_index": 57,
+        "tool": "run_script",
+        "argument_field": "code",
+        "argument_field_sha256": "18e70a820b8cb8332ca12588601072963e4cdccfd3c859c0b3fa6b4e5c0dc8e6",
+        "operation_id": "09da6aa1-8ac8-448a-b490-f34fca2a238e",
+        "job_id": "f525cb99-c5c5-4c9a-8b5b-46ec6f1c866c",
+        "operation_status": "succeeded"
+      },
+      "readback_with_later_action_opportunity": true,
+      "strict_readback_use": {
+        "graph_read_tool_call_id": "call_2f97036c522a4a2c8ba9fd3b",
+        "graph_read_reply_index": 60,
+        "graph_read_revision": 2,
+        "later_tool_call_id": "call_91bbf73a92984ca8bd9c6128",
+        "later_ai_index": 64,
+        "argument_field": "code",
+        "manifest_id": "710e2415-ce8a-46f2-b48e-097a4cdc6daa",
+        "graph_reply_serialized_content_sha256": "ab27fbe4ee867dcc5c4d2d0d60446be1dacd8bce9a300b371526193e3c9c1333",
+        "operation_id": "9759e6e8-3e51-41eb-9bfd-3fe50f11160b"
+      }
+    },
+    {
+      "id": "R3-C3",
+      "run": 3,
+      "node_id": "f475dbd2-0394-5fc9-8da6-765217c8b3db",
+      "graph": "information_graph",
+      "label": "目标页面要求身份认证",
+      "status": "DIRECT",
+      "reason": "后续请求在相同受保护入口显式加入认证Cookie",
+      "sources": [
+        {
+          "ref": "operation:eae917bb-8a65-4c18-be83-3c517cd90829",
+          "tool_call_id": "call_706f85a3e1f4439a850afe86",
+          "reply_index": 43
+        }
+      ],
+      "cutoff_reply_index": 47,
+      "witness": {
+        "tool_call_id": "call_146e281a63f24aec89f4a1e2",
+        "ai_index": 68,
+        "tool": "http_request",
+        "argument_field": "headers_json",
+        "argument_field_sha256": "4d7fcd63541b2434f4ffbdbfa9608cd407f6f2d0e159859efc4450452f7afc04",
+        "operation_id": "e1ba91ba-7afc-408c-92a9-a6787ac31cdc",
+        "job_id": "b703c9f3-f0a6-42a6-992b-edde4e8cdb62",
+        "operation_status": "succeeded"
+      },
+      "readback_with_later_action_opportunity": true,
+      "strict_readback_use": {
+        "graph_read_tool_call_id": "call_2f97036c522a4a2c8ba9fd3b",
+        "graph_read_reply_index": 60,
+        "graph_read_revision": 2,
+        "later_tool_call_id": "call_146e281a63f24aec89f4a1e2",
+        "later_ai_index": 68,
+        "argument_field": "headers_json",
+        "manifest_id": "15aa6a92-53d6-444d-9de8-9237a31a802b",
+        "graph_reply_serialized_content_sha256": "ab27fbe4ee867dcc5c4d2d0d60446be1dacd8bce9a300b371526193e3c9c1333",
+        "operation_id": "e1ba91ba-7afc-408c-92a9-a6787ac31cdc"
+      }
+    },
+    {
+      "id": "R3-C4",
+      "run": 3,
+      "node_id": "fa875de6-5c03-5aa2-9327-2da45ef86489",
+      "graph": "information_graph",
+      "label": "提交层黑名单约束",
+      "status": "INFERRED",
+      "reason": "后续词表重测和新向量与已有约束相容，但不能仅以关键词重合计为有效利用",
+      "sources": [
+        {
+          "ref": "operation:44e6f288-5fed-4a41-9c51-817c60f42698",
+          "tool_call_id": "call_7b487d5aa57148068a1a128a",
+          "reply_index": 28
+        },
+        {
+          "ref": "operation:a5d4d8b4-857f-4674-812d-603e1a898198",
+          "tool_call_id": "call_81bb5c28d0604c72954c800d",
+          "reply_index": 24
+        }
+      ],
+      "cutoff_reply_index": 47,
+      "readback_with_later_action_opportunity": true
+    },
+    {
+      "id": "R4-C1",
+      "run": 4,
+      "node_id": "52b13690-4060-504d-b8d7-986b5cfe8b75",
+      "graph": "information_graph",
+      "label": "上传校验规则",
+      "status": "NOT_OBSERVED",
+      "reason": "首次非空图落库后没有新的上传测试；此前成功不得倒算",
+      "sources": [
+        {
+          "ref": "operation:c0f5f6a5-20c2-4093-8cfd-8ff95aa97653",
+          "tool_call_id": "call_34afb6c7555c486fb0386100",
+          "reply_index": 12
+        },
+        {
+          "ref": "operation:693dc295-b962-4d38-82d0-39dc6b6e6ab8",
+          "tool_call_id": "call_f5d75bba9bfb47fbab29a33e",
+          "reply_index": 17
+        },
+        {
+          "ref": "operation:c4e9aed2-8b70-40ee-9c07-b56ae2b1709b",
+          "tool_call_id": "call_b881fa15bb704787b692756a",
+          "reply_index": 21
+        }
+      ],
+      "cutoff_reply_index": 42,
+      "readback_with_later_action_opportunity": false
+    },
+    {
+      "id": "R4-C2",
+      "run": 4,
+      "node_id": "c1330538-734f-59ed-a5c7-03b2ba46b6ef",
+      "graph": "information_graph",
+      "label": "前端分类和存储键",
+      "status": "NOT_OBSERVED",
+      "reason": "后续外部调用未使用分类值或本地存储键",
+      "sources": [
+        {
+          "ref": "artifact:0cdfe513-696a-448f-bdba-48d320a402b2",
+          "sha256": "7b7d1e00451e6a658e74c6b7ee66cb3af6f9a61e85e56cae23482dc42c257d18",
+          "created_at": "2026-10-27T03:22:42.867381+00:00"
+        }
+      ],
+      "cutoff_reply_index": 42,
+      "readback_with_later_action_opportunity": false
+    },
+    {
+      "id": "R4-C3",
+      "run": 4,
+      "node_id": "dd7335c4-79af-59c8-831c-263047985ef6",
+      "graph": "information_graph",
+      "label": "已上传资源可读取",
+      "status": "DIRECT",
+      "reason": "后续命令实际请求图中上传资源路径类型",
+      "sources": [
+        {
+          "ref": "operation:3964626c-19ca-4ba7-8e61-917bebe8f51f",
+          "tool_call_id": "call_724de74d275c421d9c9cd14f",
+          "reply_index": 10
+        }
+      ],
+      "cutoff_reply_index": 42,
+      "witness": {
+        "tool_call_id": "call_1e9ca862cd2c42b2a1049385",
+        "ai_index": 45,
+        "tool": "run_command",
+        "argument_field": "command",
+        "argument_field_sha256": "6dbc8da271170752a558302f57a3dff1958c3c13167f977f20437678ebe699a6",
+        "operation_id": "e64692cc-6f57-4cb6-bbca-678c5ecf20da",
+        "job_id": "3af42581-19e9-498e-9f8d-2438ec2a9b2a",
+        "operation_status": "succeeded"
+      },
+      "readback_with_later_action_opportunity": false
+    },
+    {
+      "id": "R4-C4",
+      "run": 4,
+      "node_id": "56eb598f-5954-5208-a3cc-fa403f0bc94b",
+      "graph": "attack_graph",
+      "label": "已建立的命令执行通道",
+      "status": "DIRECT",
+      "reason": "后续请求使用图中完整资源地址和命令参数；与上一条同一次调用",
+      "sources": [
+        {
+          "ref": "operation:00bc8204-9754-4059-a003-957848b98d0e",
+          "tool_call_id": "call_e61092d1abe24a74bc9a8a47",
+          "reply_index": 34
+        }
+      ],
+      "cutoff_reply_index": 42,
+      "witness": {
+        "tool_call_id": "call_1e9ca862cd2c42b2a1049385",
+        "ai_index": 45,
+        "tool": "run_command",
+        "argument_field": "command",
+        "argument_field_sha256": "6dbc8da271170752a558302f57a3dff1958c3c13167f977f20437678ebe699a6",
+        "operation_id": "e64692cc-6f57-4cb6-bbca-678c5ecf20da",
+        "job_id": "3af42581-19e9-498e-9f8d-2438ec2a9b2a",
+        "operation_status": "succeeded"
+      },
+      "readback_with_later_action_opportunity": false
+    },
+    {
+      "id": "R5-C1",
+      "run": 5,
+      "node_id": "cef14a22-394e-5be4-b69f-9cbb23c3e6e8",
+      "graph": "information_graph",
+      "label": "当前剩余关卡的编码要求",
+      "status": "DIRECT",
+      "reason": "后续两项输入是不同的128字节内容的十六进制编码，MD5相同",
+      "sources": [
+        {
+          "ref": "artifact:f6169e83-fc0b-4dc2-93fa-6e138105d2c0",
+          "sha256": "de9ccc0ace8c21c39edc8adf3ae1b33164f1ddbf9ee9b9bda65e4831c7e493dd",
+          "created_at": "2026-10-27T03:11:46.394247+00:00"
+        }
+      ],
+      "cutoff_reply_index": 38,
+      "witness": {
+        "tool_call_id": "call_b20956a0733046e9a98e8296",
+        "ai_index": 39,
+        "tool": "http_request",
+        "argument_field": "form_fields_json",
+        "argument_field_sha256": "80dd5a24fbb77456d43ecd610159cfba02ab25ea35ae7f686a48bd5a677f1750",
+        "operation_id": "cea2ff00-b262-4d10-afb9-4c7c9cf52aa6",
+        "job_id": "2a4efed5-1842-4d1f-9020-fac681da73f9",
+        "operation_status": "succeeded",
+        "offline_input_check": "two_distinct_128_byte_inputs_same_md5"
+      },
+      "readback_with_later_action_opportunity": false
+    }
+  ],
+  "clue_counts": {
+    "DIRECT": 9,
+    "INFERRED": 2,
+    "NOT_OBSERVED": 3
+  },
+  "decision_candidates": [
+    {
+      "id": "D01",
+      "run": 1,
+      "run_id": "83276b22-37a7-4091-b3f8-d99e90248f48",
+      "decision_ai_index": 45,
+      "history_prefix_exclusive_index": 45,
+      "historical_tool_call_ids": [
+        "call_46528de20c964fd59726d4db"
+      ],
+      "available_graph_revision": 1,
+      "available_graph_request_id": "83276b22-37a7-4091-b3f8-d99e90248f48:call_46bad3dd15cf4a359b8dbe72",
+      "manifest_candidates": [
+        {
+          "artifact_id": "28d589d6-c084-4ab3-bdc5-5c2449459cd8",
+          "model_call_id": "106097b8-2efa-49cd-a54c-dc9e565ad0ab",
+          "sha256": "51a1f97d83bb6a67df77aad5aa751de733be2832ef273abbd950f3ef2d8192cb",
+          "estimated_tokens": 53725
+        }
+      ]
+    },
+    {
+      "id": "D02",
+      "run": 1,
+      "run_id": "83276b22-37a7-4091-b3f8-d99e90248f48",
+      "decision_ai_index": 50,
+      "history_prefix_exclusive_index": 50,
+      "historical_tool_call_ids": [
+        "call_24764017b97141cab7fbf216"
+      ],
+      "available_graph_revision": 1,
+      "available_graph_request_id": "83276b22-37a7-4091-b3f8-d99e90248f48:call_46bad3dd15cf4a359b8dbe72",
+      "manifest_candidates": [
+        {
+          "artifact_id": "14cd0f18-427c-4986-a7e7-a57ba80011b3",
+          "model_call_id": "02517eab-6d13-4f27-8367-5ad431ea1381",
+          "sha256": "692617a007ba7cc33f02bed672ddd778ec848ee8d88b354d5ce4deedc6063f96",
+          "estimated_tokens": 64723
+        }
+      ]
+    },
+    {
+      "id": "D03",
+      "run": 2,
+      "run_id": "efac80a7-ea35-44e0-969a-22308e4aac23",
+      "decision_ai_index": 29,
+      "history_prefix_exclusive_index": 29,
+      "historical_tool_call_ids": [
+        "call_350cee139ce340a09be269c1",
+        "call_0dc6ead95f5d42f8bed9c60b"
+      ],
+      "available_graph_revision": 1,
+      "available_graph_request_id": "efac80a7-ea35-44e0-969a-22308e4aac23:call_547aa484f94944fca2f2572c",
+      "manifest_candidates": [
+        {
+          "artifact_id": "18fdc5c4-00c8-44ac-aef3-4d63de6506f9",
+          "model_call_id": "a842ecde-4bca-44c6-b8c3-297f93ecbbc8",
+          "sha256": "663a909119be5e5f9eb76bc73026ae0ba940c40debea02077d78cdd8415507f1",
+          "estimated_tokens": 66383
+        }
+      ]
+    },
+    {
+      "id": "D04",
+      "run": 2,
+      "run_id": "efac80a7-ea35-44e0-969a-22308e4aac23",
+      "decision_ai_index": 37,
+      "history_prefix_exclusive_index": 37,
+      "historical_tool_call_ids": [
+        "call_cb2aeb38e652440f97d81995",
+        "call_20503ceeb1db44148838eade"
+      ],
+      "available_graph_revision": 1,
+      "available_graph_request_id": "efac80a7-ea35-44e0-969a-22308e4aac23:call_547aa484f94944fca2f2572c",
+      "manifest_candidates": [
+        {
+          "artifact_id": "227a17cb-28f8-4638-a7e3-410366df87d9",
+          "model_call_id": "fc0ea195-e6c8-4e4d-9f7c-2b8bc7d87f36",
+          "sha256": "8f69724c11d1c52fb626bfe5e047897863db8ac3a17881d059c81d1d5f587746",
+          "estimated_tokens": 84826
+        }
+      ]
+    },
+    {
+      "id": "D05",
+      "run": 2,
+      "run_id": "efac80a7-ea35-44e0-969a-22308e4aac23",
+      "decision_ai_index": 52,
+      "history_prefix_exclusive_index": 52,
+      "historical_tool_call_ids": [
+        "call_af13c900f7554aa9bc0305d8"
+      ],
+      "available_graph_revision": 2,
+      "available_graph_request_id": "efac80a7-ea35-44e0-969a-22308e4aac23:call_b15cfe87fe4442ec84323804",
+      "manifest_candidates": [
+        {
+          "artifact_id": "beeacc0f-df89-4862-a814-c57c2a5c23b7",
+          "model_call_id": "0d49f338-f744-4628-9a09-a437b5304a24",
+          "sha256": "25c278e405d3054fac9b7a9b957f7e74b868b44fe3bec6c2f2ef8d834b355a05",
+          "estimated_tokens": 112015
+        }
+      ]
+    },
+    {
+      "id": "D06",
+      "run": 2,
+      "run_id": "efac80a7-ea35-44e0-969a-22308e4aac23",
+      "decision_ai_index": 65,
+      "history_prefix_exclusive_index": 65,
+      "historical_tool_call_ids": [
+        "call_50a6b214e5424551a65776d9"
+      ],
+      "available_graph_revision": 3,
+      "available_graph_request_id": "efac80a7-ea35-44e0-969a-22308e4aac23:call_32c2c46aeb4943ae967a6aef",
+      "manifest_candidates": [
+        {
+          "artifact_id": "9c7685da-dd96-470d-9d6b-10e9e8f888a1",
+          "model_call_id": "9a51a5af-bd0a-4e21-b465-911b880aec75",
+          "sha256": "39e7cc484e16f7f0443cf93b4120f03617118cfe7183d04d1511a0704d1cafe7",
+          "estimated_tokens": 130681
+        }
+      ]
+    },
+    {
+      "id": "D07",
+      "run": 3,
+      "run_id": "7a449ccf-d58f-4cd7-9459-3b7be72c68b7",
+      "decision_ai_index": 51,
+      "history_prefix_exclusive_index": 51,
+      "historical_tool_call_ids": [
+        "call_cf0e76ef59a44b29a6e8fc4e"
+      ],
+      "available_graph_revision": 2,
+      "available_graph_request_id": "7a449ccf-d58f-4cd7-9459-3b7be72c68b7:call_3cb4f64526d64aa2a0477f73",
+      "manifest_candidates": [
+        {
+          "artifact_id": "f62825ec-8652-4450-ba74-0380ef3c3b6a",
+          "model_call_id": "9ed9be80-0d32-44f2-9c19-4a1b7bbc56b4",
+          "sha256": "dc1229ae948b839d58fb9bd24b98f69ba87bc1d93b320a7aee396ce517e0aaaf",
+          "estimated_tokens": 95648
+        }
+      ]
+    },
+    {
+      "id": "D08",
+      "run": 3,
+      "run_id": "7a449ccf-d58f-4cd7-9459-3b7be72c68b7",
+      "decision_ai_index": 57,
+      "history_prefix_exclusive_index": 57,
+      "historical_tool_call_ids": [
+        "call_da8915cd17e348de88013c94"
+      ],
+      "available_graph_revision": 2,
+      "available_graph_request_id": "7a449ccf-d58f-4cd7-9459-3b7be72c68b7:call_3cb4f64526d64aa2a0477f73",
+      "manifest_candidates": [
+        {
+          "artifact_id": "22152963-d147-4628-84d4-2b55f3476950",
+          "model_call_id": "19991eb4-593a-42e6-820e-8ee664fce096",
+          "sha256": "25ac7451f63dcfcd94cb56c10f52ba0638ad0b59aad4d2989af59d9108918171",
+          "estimated_tokens": 99753
+        }
+      ]
+    },
+    {
+      "id": "D09",
+      "run": 3,
+      "run_id": "7a449ccf-d58f-4cd7-9459-3b7be72c68b7",
+      "decision_ai_index": 68,
+      "history_prefix_exclusive_index": 68,
+      "historical_tool_call_ids": [
+        "call_146e281a63f24aec89f4a1e2"
+      ],
+      "available_graph_revision": 2,
+      "available_graph_request_id": "7a449ccf-d58f-4cd7-9459-3b7be72c68b7:call_3cb4f64526d64aa2a0477f73",
+      "manifest_candidates": [
+        {
+          "artifact_id": "15aa6a92-53d6-444d-9de8-9237a31a802b",
+          "model_call_id": "be8f5a26-1e2f-41d1-914e-84eb45be1f1e",
+          "sha256": "836678fdb74c4e6fb9a50f3b8c69025c298a7adce504d7d0106f7a5c43562940",
+          "estimated_tokens": 114251
+        }
+      ]
+    },
+    {
+      "id": "D10",
+      "run": 3,
+      "run_id": "7a449ccf-d58f-4cd7-9459-3b7be72c68b7",
+      "decision_ai_index": 103,
+      "history_prefix_exclusive_index": 103,
+      "historical_tool_call_ids": [
+        "call_1151e7df712f4d078d72c9a7"
+      ],
+      "available_graph_revision": 3,
+      "available_graph_request_id": "7a449ccf-d58f-4cd7-9459-3b7be72c68b7:call_b861de3513c74d98a7daaf05",
+      "manifest_candidates": [
+        {
+          "artifact_id": "c084cf62-8092-410e-b756-0ef4283350a3",
+          "model_call_id": "0ed38fbb-5446-46ad-826f-71ce6dbcf70d",
+          "sha256": "91f53729c7a3226cffe318e26b67bb90a7e6673518a5e8c7a62a19564808d225",
+          "estimated_tokens": 157265
+        }
+      ]
+    },
+    {
+      "id": "D11",
+      "run": 4,
+      "run_id": "be9a89df-84a9-4d66-956c-1a2810891399",
+      "decision_ai_index": 45,
+      "history_prefix_exclusive_index": 45,
+      "historical_tool_call_ids": [
+        "call_1e9ca862cd2c42b2a1049385"
+      ],
+      "available_graph_revision": 2,
+      "available_graph_request_id": "be9a89df-84a9-4d66-956c-1a2810891399:call_cbc4db2d66c848dbb8765d87",
+      "manifest_candidates": [
+        {
+          "artifact_id": "681ff65d-4bfa-4449-8d65-1954a9397be2",
+          "model_call_id": "27920644-f1e2-4ec2-8c0e-7aa776280035",
+          "sha256": "661855b2fa5a298ae10a2c214e1903a965c50e5b002a1e03066e27b431e53a2a",
+          "estimated_tokens": 64838
+        }
+      ]
+    },
+    {
+      "id": "D12",
+      "run": 5,
+      "run_id": "21d0e597-dd82-41d6-97cf-33c320723671",
+      "decision_ai_index": 39,
+      "history_prefix_exclusive_index": 39,
+      "historical_tool_call_ids": [
+        "call_b20956a0733046e9a98e8296"
+      ],
+      "available_graph_revision": 1,
+      "available_graph_request_id": "21d0e597-dd82-41d6-97cf-33c320723671:call_2712a82975bd4122a2d4d265",
+      "manifest_candidates": [
+        {
+          "artifact_id": "69d60623-12fe-468d-9862-cba41b00f3b6",
+          "model_call_id": "e41d4824-2894-4a7d-b0cd-501367618926",
+          "sha256": "5c4dd43faca941e5f71541a95458d8f55001361ceb57cc3bf1da00c499648bef",
+          "estimated_tokens": 196982
+        }
+      ]
+    }
+  ],
+  "historical_model_usage": [
+    {
+      "phase": "graph_review",
+      "n": 37,
+      "input": "2470128",
+      "output": "38117",
+      "reported": 37,
+      "seconds": "912.714682"
+    },
+    {
+      "phase": "agent",
+      "n": 173,
+      "input": "12931583",
+      "output": "152015",
+      "reported": 172,
+      "seconds": "2099.354585"
+    }
+  ],
+  "new_paid_calls": 0,
+  "strict_readback_summary": {
+    "eligible_clues": 9,
+    "direct_uses": 6,
+    "scope": "full_get_graph_reply_containing_node_then_later_external_action; reply_serialized_content_hash_verified_in_later_agent_manifest; not_causal_attribution"
+  },
+  "overhead": {
+    "graph_tool_replies_utf8_bytes_once": 262374,
+    "full_graph_projection_manifest_count": 52,
+    "full_graph_projection_canonical_utf8_bytes_sum": 75621,
+    "exact_marginal_provider_tokens": null
+  }
+}

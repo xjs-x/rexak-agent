@@ -1,0 +1,37 @@
+{
+  "status": "complete",
+  "completed_at": "2026-11-29T22:19:41.694277+08:00",
+  "p1_fixed": [
+    "P1-01",
+    "P1-02",
+    "P1-03",
+    "P1-04"
+  ],
+  "python": {
+    "passed": 1460,
+    "skipped": 3,
+    "deselected": 6,
+    "warnings": 56,
+    "seconds": 951.43,
+    "exit_code": 0
+  },
+  "worker": {
+    "passed": 65,
+    "skipped": 13
+  },
+  "web_passed": 84,
+  "real_model": {
+    "passed": true,
+    "runs": 3,
+    "workers_completed": 2,
+    "sleep_samples": 76,
+    "main_calls": 14
+  },
+  "authorization_checks": {
+    "before": 4,
+    "after": 2,
+    "revocation_test_passed": true
+  },
+  "committed_or_pushed": false,
+  "freeze_ready_within_reviewed_scope": true
+}

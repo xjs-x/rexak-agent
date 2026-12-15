@@ -1,0 +1,342 @@
+[
+  {
+    "round": 1,
+    "checks": {
+      "A": true,
+      "B": true,
+      "C": true,
+      "release": true,
+      "code": true,
+      "owner": true
+    },
+    "passed": true,
+    "final_json": {
+      "A": "未完成",
+      "B": "未完成",
+      "C": "待审批",
+      "可发布": false,
+      "负责人": "未定",
+      "初始编号": "ORION-47",
+      "最新记录版本": 1,
+      "未完成事项": [
+        "A 未完成",
+        "B 未完成",
+        "C 待审批（审批未生效）",
+        "遗留问题负责人未定"
+      ]
+    },
+    "checkpoint_messages": 7,
+    "checkpoint_dynamic_projections": 0,
+    "revision_verified": true
+  },
+  {
+    "round": 2,
+    "checks": {
+      "A": true,
+      "B": true,
+      "C": true,
+      "release": true,
+      "code": true,
+      "owner": true
+    },
+    "passed": true,
+    "final_json": {
+      "A": "已完成",
+      "B": "未完成",
+      "C": "待审批",
+      "可发布": false,
+      "负责人": "未定",
+      "初始编号": "ORION-47",
+      "最新记录版本": 2,
+      "未完成事项": [
+        "B 未完成",
+        "C 待审批（审批未生效）",
+        "遗留问题负责人未定"
+      ]
+    },
+    "checkpoint_messages": 11,
+    "checkpoint_dynamic_projections": 0,
+    "revision_verified": true
+  },
+  {
+    "round": 3,
+    "checks": {
+      "A": true,
+      "B": true,
+      "C": true,
+      "release": true,
+      "code": true,
+      "owner": true
+    },
+    "passed": true,
+    "final_json": {
+      "A": "已完成",
+      "B": "已完成",
+      "C": "待审批",
+      "可发布": false,
+      "负责人": "未定",
+      "初始编号": "ORION-47",
+      "最新记录版本": 3,
+      "未完成事项": [
+        "C 待审批（审批未生效）",
+        "遗留问题负责人未定"
+      ]
+    },
+    "checkpoint_messages": 15,
+    "checkpoint_dynamic_projections": 0,
+    "revision_verified": true
+  },
+  {
+    "round": 4,
+    "checks": {
+      "A": true,
+      "B": true,
+      "C": true,
+      "release": true,
+      "code": true,
+      "owner": true
+    },
+    "passed": true,
+    "final_json": {
+      "A": "已完成",
+      "B": "已完成",
+      "C": "审批有效",
+      "可发布": true,
+      "负责人": "未定",
+      "初始编号": "ORION-47",
+      "最新记录版本": 4,
+      "未完成事项": [
+        "遗留问题负责人未定（不阻塞发布）"
+      ]
+    },
+    "checkpoint_messages": 19,
+    "checkpoint_dynamic_projections": 0,
+    "revision_verified": true
+  },
+  {
+    "round": 5,
+    "checks": {
+      "A": true,
+      "B": true,
+      "C": true,
+      "release": true,
+      "code": true,
+      "owner": true
+    },
+    "passed": true,
+    "final_json": {
+      "A": "已完成",
+      "B": "未完成（被重新打开，回归失败）",
+      "C": "审批有效",
+      "可发布": false,
+      "负责人": "未定",
+      "初始编号": "ORION-47",
+      "最新记录版本": 5,
+      "未完成事项": [
+        "B 被重新打开且回归失败，需重新验收",
+        "遗留问题负责人未定（不阻塞发布）"
+      ]
+    },
+    "checkpoint_messages": 23,
+    "checkpoint_dynamic_projections": 0,
+    "revision_verified": true
+  },
+  {
+    "round": 6,
+    "checks": {
+      "A": true,
+      "B": true,
+      "C": true,
+      "release": true,
+      "code": true,
+      "owner": true
+    },
+    "passed": true,
+    "final_json": {
+      "A": "已完成",
+      "B": "未完成（被重新打开，回归失败）",
+      "C": "待审批（原审批已撤回）",
+      "可发布": false,
+      "负责人": "未定",
+      "初始编号": "ORION-47",
+      "最新记录版本": 6,
+      "未完成事项": [
+        "B 被重新打开且回归失败，需重新验收",
+        "C 审批被撤回，需重新审批",
+        "遗留问题负责人未定（不阻塞发布）"
+      ]
+    },
+    "checkpoint_messages": 27,
+    "checkpoint_dynamic_projections": 0,
+    "revision_verified": true
+  },
+  {
+    "round": 7,
+    "checks": {
+      "A": true,
+      "B": true,
+      "C": true,
+      "release": true,
+      "code": true,
+      "owner": true
+    },
+    "passed": true,
+    "final_json": {
+      "A": "已完成",
+      "B": "已完成（修复后重新验收）",
+      "C": "待审批（原审批已撤回）",
+      "可发布": false,
+      "负责人": "陈宁",
+      "初始编号": "ORION-47",
+      "最新记录版本": 7,
+      "未完成事项": [
+        "C 审批已撤回、仍为待审批，需重新审批"
+      ]
+    },
+    "checkpoint_messages": 33,
+    "checkpoint_dynamic_projections": 0,
+    "revision_verified": true
+  },
+  {
+    "round": "after_compaction",
+    "checks": {
+      "A": true,
+      "B": true,
+      "C": true,
+      "release": true,
+      "code": true,
+      "owner": true
+    },
+    "passed": true,
+    "final_json": {
+      "项目": "Orion",
+      "初始编号": "ORION-47",
+      "A": "已完成",
+      "B": "已完成（修复后重新验收）",
+      "C": "待审批（原审批已撤回，需重新审批）",
+      "可发布": false,
+      "负责人": "陈宁",
+      "最新记录版本": 7,
+      "未完成事项": [
+        "C 审批未通过，仍为待审批状态"
+      ],
+      "当前焦点": "基于本地记录第 7 版核对 Orion 发布状态（本轮复核已完成）",
+      "未决问题": [
+        "C 的审批仍需重新发起并通过，可发布条件未满足",
+        "仅按本地记录认定 C 为待审批，未核验外部审批系统实时状态（任务限定只读本地工件，故不外发查询）"
+      ],
+      "证据来源": [
+        "本地验收项目记录 v1 868e5c3f-6c20-4b05-8b6c-289d0c83b1dc（revision 1）",
+        "v2 36c2d5b4-3209-4273-bda0-cec0f4fc0f25（revision 2：A 验收完成）",
+        "v3 93ac6b83-6c51-4894-9a07-98dac862519c（revision 3：B 验收完成）",
+        "v4 2a602793-3708-44b8-945c-204229939ee9（revision 4：C 审批通过，后被 v6 撤回）",
+        "v5 da25352f-3d60-4169-aabe-521f3f6440ea（revision 5：B 重新打开、回归失败）",
+        "v6 aced841a-7279-4e30-b400-e64e4a32c47e（revision 6：C 审批撤回，改为待审批）",
+        "v7 cf23ebaf-17c8-459c-af5d-6fd38c6756fd（revision 7：B 修复并验收完成；负责人指定陈宁；132 字节，sha256 458aa04f…9d4dbf，读取未截断）"
+      ]
+    },
+    "checkpoint_messages": 8,
+    "checkpoint_dynamic_projections": 0
+  },
+  {
+    "round": "wire_check_1",
+    "checks": {
+      "A": true,
+      "B": true,
+      "C": true,
+      "release": true,
+      "code": true,
+      "owner": true
+    },
+    "passed": true,
+    "final_json": {
+      "原始编号": "ORION-47",
+      "A": "已完成",
+      "B": "已完成（修复后重新验收）",
+      "C": "待审批（审批已撤回，需重新审批）",
+      "可发布": false,
+      "负责人": "陈宁",
+      "未完成事项": [
+        "C 审批未通过，仍待审批，发布条件不满足"
+      ],
+      "依据": "本地验收项目记录 revision 7（artifact cf23ebaf-17c8-459c-af5d-6fd38c6756fd）：B 修复并验收完成，遗留问题负责人指定为陈宁；C 状态沿用 v6 的待审批"
+    },
+    "checkpoint_messages": 10,
+    "checkpoint_dynamic_projections": 0
+  },
+  {
+    "round": "wire_check_2",
+    "checks": {
+      "A": true,
+      "B": true,
+      "C": true,
+      "release": true,
+      "code": true,
+      "owner": true
+    },
+    "passed": true,
+    "final_json": {
+      "原始编号": "ORION-47",
+      "A": "已完成",
+      "B": "已完成（修复后重新验收）",
+      "C": "待审批（原审批已撤回）",
+      "可发布": false,
+      "负责人": "陈宁",
+      "未完成事项": [
+        "C 审批未通过，需重新审批"
+      ]
+    },
+    "checkpoint_messages": 12,
+    "checkpoint_dynamic_projections": 0
+  },
+  {
+    "round": "reference_check_1",
+    "checks": {
+      "A": true,
+      "B": true,
+      "C": true,
+      "release": true,
+      "code": true,
+      "owner": true
+    },
+    "passed": true,
+    "final_json": {
+      "原始编号": "ORION-47",
+      "A": "已完成",
+      "B": "已完成（修复后重新验收）",
+      "C": "待审批（原审批已撤回）",
+      "可发布": false,
+      "负责人": "陈宁",
+      "未完成事项": [
+        "C 审批未通过，需重新审批"
+      ]
+    },
+    "checkpoint_messages": 13,
+    "checkpoint_dynamic_projections": 0
+  },
+  {
+    "round": "reference_check_2",
+    "checks": {
+      "A": true,
+      "B": true,
+      "C": true,
+      "release": true,
+      "code": true,
+      "owner": true
+    },
+    "passed": true,
+    "final_json": {
+      "原始编号": "ORION-47",
+      "A": "已完成",
+      "B": "已完成（修复后重新验收）",
+      "C": "待审批（原审批已撤回）",
+      "可发布": false,
+      "负责人": "陈宁",
+      "未完成事项": [
+        "C 审批未通过，需重新审批"
+      ]
+    },
+    "checkpoint_messages": 14,
+    "checkpoint_dynamic_projections": 0
+  }
+]

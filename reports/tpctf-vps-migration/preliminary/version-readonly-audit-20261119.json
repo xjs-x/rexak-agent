@@ -1,0 +1,13 @@
+{
+  "checked": 772,
+  "missing": [],
+  "mismatches": [],
+  "local_loaded_code_version": "loaded-runtime-v2:0ab09592b52b6a70395ee4795be101e3dc553bcf",
+  "local_prompt_version": "21",
+  "runtime_matches_local": false,
+  "prompt_matches_local": true,
+  "scope": "loaded_entrypoints_and_history_assistance_v2_not_entire_process",
+  "fresh_vps_matches_loaded_run": true,
+  "cross_python_fingerprint_comparable": false,
+  "fingerprint_note": "Windows Python 3.12.14 and VPS Python 3.13.18 compile different bytecode. Compare source hashes across hosts and loaded objects against fresh VPS objects."
+}

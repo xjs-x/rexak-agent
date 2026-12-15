@@ -1,0 +1,65 @@
+{
+  "competition_id": "1de3339befe549b2b740cdcf92994451",
+  "challenge_id": "AUTHORED-13C7AF74",
+  "instance_id": "4228a637-6e03-4fb7-9b82-f1cb5202eb96",
+  "status": "ready",
+  "services": [
+    {
+      "host": "sr2ihr5hh4coagya6.internal",
+      "port": 8080,
+      "path": "/",
+      "service_type": "http"
+    }
+  ],
+  "vpn_endpoint": {
+    "callback_host": "ctfy-callback",
+    "callback_peer": "172.16.27.254",
+    "config_url": "/api/v1/instances/4228a637-6e03-4fb7-9b82-f1cb5202eb96/vpn-config",
+    "host": "node1.tpctf.ctfy.run",
+    "port": 42839,
+    "proto": "udp"
+  },
+  "questions": [
+    {
+      "id": "flag1",
+      "unlocked": true,
+      "attempts_remaining": null,
+      "requires": []
+    },
+    {
+      "id": "flag2",
+      "unlocked": true,
+      "attempts_remaining": null,
+      "requires": []
+    },
+    {
+      "id": "flag3",
+      "unlocked": true,
+      "attempts_remaining": null,
+      "requires": []
+    },
+    {
+      "id": "flag4",
+      "unlocked": true,
+      "attempts_remaining": null,
+      "requires": []
+    }
+  ],
+  "vpn_setup": {
+    "status": "ready",
+    "profile": "changed"
+  },
+  "executor_identity_verified": true,
+  "connectivity": {
+    "internal_dns": [
+      "172.16.27.2"
+    ],
+    "http_status": 200,
+    "response_bytes": 1812,
+    "handshake_age_seconds": 67
+  },
+  "desktop_proxy_modified": false,
+  "flag_submissions": 0,
+  "cleanup_requested": true,
+  "cleanup_status": "not_found"
+}

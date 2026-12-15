@@ -1,0 +1,9 @@
+{
+  "binary_sha256": "f401154e2393f9002ac77e419f9ee5521c18f4f8cd3e32293972f493ba06fce7",
+  "version": "ripgrep 14.1.1 (rev 4649aa9700)",
+  "source": "https://github.com/BurntSushi/ripgrep/releases/tag/14.1.1",
+  "archive_sha256": "4cf9f2741e6c465ffdb7c26f38056a59e2a2544b51f7cc128ef28337eeae4d8e",
+  "remote_path": "/home/kali/rexak-agent-executor/.venv/bin/rg",
+  "system_package_modified": false,
+  "captured_at": "2026-11-04T02:31:13.248181+00:00"
+}

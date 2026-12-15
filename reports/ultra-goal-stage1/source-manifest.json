@@ -1,0 +1,106 @@
+{
+  "head": "a5520782651ecb5dd95a7b7d238091570fe08645",
+  "commits_created": [],
+  "files": [
+    {
+      "path": "src/agent_workbench/config/worker_model.py",
+      "sha256": "ec3bc18eff93ce8a182f3cda1a61a66bbca5e79cf54525f431f04bfbec6f87df"
+    },
+    {
+      "path": "worker/src/model-provider.ts",
+      "sha256": "f7d30ceee2f24fee24f21a8ec07361aa743327e913e6988a5c4ee309e9a5c360"
+    },
+    {
+      "path": "worker/src/task-package.ts",
+      "sha256": "4be2a5d49bb0c5a9dc2a654e7e415fdfba6ec68e31d3d087ab326bbc03a458e1"
+    },
+    {
+      "path": "migrations/versions/b72e409c1a36_ultra_goal_handoff.py",
+      "sha256": "47ab6829b389aa9c89808a048e564481c85c4639a5333de7c6b2ea823ace89ac"
+    },
+    {
+      "path": "scripts/verify_ultra_goal_model.py",
+      "sha256": "cfc9a437b6a1f41a77d50e4dc21a31c1c798e2f82560c852d0ec820970edef94"
+    },
+    {
+      "path": "tests/unit/test_worker_model.py",
+      "sha256": "f9b1c008ed9af3bdd09671facb22843a36e5765eab16259deebc5030d81a68d9"
+    },
+    {
+      "path": "tests/integration/test_ultra_goal.py",
+      "sha256": "4dc7f4643630a95b570b5d24803ea31460198d7953e1b63c137cb38d76e76a56"
+    },
+    {
+      "path": "worker/test/model-provider.test.ts",
+      "sha256": "b610e4c135521eab58c8810c29e97bdebe11cdfa687623c02eb54118c23054cf"
+    },
+    {
+      "path": "worker/test/compatible-a2a-server.ts",
+      "sha256": "e45b1ea1f0e8b672b8b734aa6e2354c867b81f008dcf5161780566b711b07ed2"
+    },
+    {
+      "path": "src/agent_workbench/contracts/delegation.py",
+      "sha256": "8bc55ea9b3580574f6d8b2728494da678998c44543a7daa2a7ce6c828d9c331a"
+    },
+    {
+      "path": "src/agent_workbench/domain/agent_delegations.py",
+      "sha256": "7dfff9a520184bcc572bf1f519e50c1dba4ba19817675705b6886f7db8c17da3"
+    },
+    {
+      "path": "src/agent_workbench/tools/delegation.py",
+      "sha256": "75bd840b1cad0a88bc7ecfeaaf7035a11785d504f6ec8e11fa100c5d41dc9a17"
+    },
+    {
+      "path": "src/agent_workbench/agent/factory.py",
+      "sha256": "69fcc34ef48c5c615208540276f5633b30ab69737f832f4296fc08658bcb7a69"
+    },
+    {
+      "path": "src/agent_workbench/persistence/tables.py",
+      "sha256": "40cc45730ced6a9569d7bd27efe4c22b4062eaf776239ce7dc9dadcee7df9ea8"
+    },
+    {
+      "path": "scripts/start_ultra_worker.py",
+      "sha256": "53de9f03fed181689560757541f2fc0954fdbacbceb7ccd310e30e11b57a6bb8"
+    },
+    {
+      "path": "worker/src/pi-runtime.ts",
+      "sha256": "193076f371b5feca9d5ec1a912d1a47389965f3112d80861acf7247101c759b5"
+    },
+    {
+      "path": "worker/src/executor.ts",
+      "sha256": "b7b8445512f0d7bf7f3e183f1556e0a2c550f31ff9778981308d9c0dcd36be3b"
+    },
+    {
+      "path": "worker/src/store.ts",
+      "sha256": "7e91a4cda05dda0e427264516977ff66a52620a9a73255b1b716fb9b23dede48"
+    },
+    {
+      "path": "worker/src/server.ts",
+      "sha256": "77f0a0bf25b82b4334414f480c784b897e5510c2f29fb5a352c6a577b54326b9"
+    },
+    {
+      "path": "tests/unit/test_state_upgrade_guard.py",
+      "sha256": "201a34b634cd0712db7387ba66de60666558d49df5809cb1528ae42e4bcca15f"
+    },
+    {
+      "path": "web/src/console/Ultra.tsx",
+      "sha256": "251b41775c9c03a8629e3489ff241cf52ccf1836703b8bd9ffe21752a98cd744"
+    },
+    {
+      "path": "web/src/api/generated/schema.d.ts",
+      "sha256": "042cde5dbbe0e4719da55908be11824ac6290df769c33251840a6186e9c475ba"
+    },
+    {
+      "path": "docs/decisions/0020-ultra-goal-provider-handoff.md",
+      "sha256": "6552f22e79c4f632bb4f92dfa96257ca8479aafa889d2f181260c91737465d65"
+    },
+    {
+      "path": "docs/implementation-status.md",
+      "sha256": "15acdd989ac6fd4dff394f3a9002d83b779b2686b70020931b7259c116e635d1"
+    },
+    {
+      "path": "reports/ultra-goal-stage1/implementation-report.md",
+      "sha256": "dbf42eb1e32691fa10ab5d67dc31303372ce616f52939589eb3d8434f4f17c84"
+    }
+  ]
+}

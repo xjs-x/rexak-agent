@@ -1,0 +1,26 @@
+{
+  "generated_at": "2026-11-26T15:06:25.870192+00:00",
+  "baseline": "reports/tpctf-vps-migration/execution-20261118T164931Z/source-manifest.json",
+  "installed_root": "/opt/rexak-executor/.venv/lib/python3.13/site-packages/workbench_executor",
+  "local_vs_baseline": {
+    "reference_files": 27,
+    "candidate_files": 27,
+    "missing": [],
+    "extra": [],
+    "mismatch": []
+  },
+  "installed_vs_baseline": {
+    "reference_files": 27,
+    "candidate_files": 27,
+    "missing": [],
+    "extra": [],
+    "mismatch": []
+  },
+  "installed_vs_local": {
+    "reference_files": 27,
+    "candidate_files": 27,
+    "missing": [],
+    "extra": [],
+    "mismatch": []
+  }
+}

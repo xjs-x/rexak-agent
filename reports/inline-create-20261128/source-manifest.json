@@ -1,0 +1,10 @@
+{
+  "src/agent_workbench/domain/work_item_channel.py": "d86e8bc8c5201bc3c2902ae5d7855a55586de0069ad7bb482335722462162748",
+  "src/agent_workbench/domain/work_items.py": "42e44b212495dce4a2fc6820877be5c10206d323f8b42406838f817394657ff7",
+  "src/agent_workbench/domain/work_item_inline.py": "63e547321c61273f02aada6122588677f0f4f3af51253d6c33c6033d78dd70e5",
+  "worker/src/work-items.ts": "976d6927bf257e94b0634085c83095dfbc1798feb34cde8b663afa728df6a821",
+  "tests/integration/test_inline_creation.py": "adb7ad26fea65c134523eaa4bb885fa5ae8fbc975dccebd5fbc8f719984813d6",
+  "tests/integration/test_work_item_continuity.py": "d2f5d3f01302de2a174327c96f5e1fe0f3e2d81204ae509385c960adb1ad55b3",
+  "tests/integration/test_main_pruning.py": "14cabba63e90a1c0909344941d805cace0f06803d2a1a054ccd25af549f3d175",
+  "worker/test/work-items.test.ts": "86060d75fb1a97df34efdb4ca8e1349a63ba6859d471e81e39635a9fae422185"
+}

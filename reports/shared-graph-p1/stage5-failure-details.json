@@ -1,0 +1,37 @@
+[
+  {
+    "state": "accepted",
+    "summary": "",
+    "diagnostic": null
+  },
+  {
+    "state": "accepted",
+    "summary": "",
+    "diagnostic": null
+  },
+  {
+    "state": "working",
+    "summary": "",
+    "diagnostic": null
+  },
+  {
+    "state": null,
+    "summary": null,
+    "diagnostic": null
+  },
+  {
+    "state": "completed",
+    "summary": "Worker used 1 supplements; clue=stage4-main-clue; source-output-present=true",
+    "diagnostic": null
+  },
+  {
+    "state": "accepted",
+    "summary": "",
+    "diagnostic": null
+  },
+  {
+    "state": "failed",
+    "summary": "Pi context capacity exceeded; unload irrelevant Skills or start a fresh delegation",
+    "diagnostic": null
+  }
+]

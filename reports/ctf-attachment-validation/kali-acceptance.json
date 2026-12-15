@@ -1,0 +1,82 @@
+{
+  "session_id": "83e8b53a-83db-49aa-a3f1-3a0ed2bf96db",
+  "main": {
+    "schema_version": 1,
+    "operation_id": "d10b5115-c650-4e84-8db5-72a8bddf877f",
+    "action": "materialize_attachment",
+    "status": "succeeded",
+    "resource_id": null,
+    "job_id": null,
+    "terminal_id": null,
+    "process_state": null,
+    "process_confirmed_exited": null,
+    "interaction_state": null,
+    "wait_reason": null,
+    "exit_code": null,
+    "termination_reason": null,
+    "resource": null,
+    "output": null,
+    "deduplicated": false,
+    "accepted_at": "",
+    "executed_at": "2026-11-05T03:44:14.012205+00:00",
+    "note": "",
+    "capabilities_note": null,
+    "input_file": {
+      "attachment_id": "5ee64a0a-d456-47f4-b515-b9457383e3c6",
+      "filename": "flask.zip",
+      "sha256": "46d6e071a844d7f4dd42207ee25b11d41576be122bbd0ad929ee9ef5a1dde911",
+      "byte_size": 564,
+      "worker_workspace_id": null,
+      "relative_path": "inputs/attachments/5ee64a0a-d456-47f4-b515-b9457383e3c6/46d6e071a844d7f4dd42207ee25b11d41576be122bbd0ad929ee9ef5a1dde911/flask.zip",
+      "session_id": "83e8b53a-83db-49aa-a3f1-3a0ed2bf96db",
+      "operation_id": "d10b5115-c650-4e84-8db5-72a8bddf877f",
+      "source": "attachment:5ee64a0a-d456-47f4-b515-b9457383e3c6:sha256:46d6e071a844d7f4dd42207ee25b11d41576be122bbd0ad929ee9ef5a1dde911"
+    }
+  },
+  "workers": [
+    {
+      "delegation_id": "cfe65e40-9622-517c-b21b-d384c2032efe",
+      "input": {
+        "sha256": "46d6e071a844d7f4dd42207ee25b11d41576be122bbd0ad929ee9ef5a1dde911",
+        "source": "attachment:5ee64a0a-d456-47f4-b515-b9457383e3c6:sha256:46d6e071a844d7f4dd42207ee25b11d41576be122bbd0ad929ee9ef5a1dde911",
+        "filename": "flask.zip",
+        "byte_size": 564,
+        "session_id": "83e8b53a-83db-49aa-a3f1-3a0ed2bf96db",
+        "operation_id": "a969cbb2-4b05-459b-b44e-84c0b4c25e5a",
+        "attachment_id": "5ee64a0a-d456-47f4-b515-b9457383e3c6",
+        "relative_path": "inputs/attachments/5ee64a0a-d456-47f4-b515-b9457383e3c6/46d6e071a844d7f4dd42207ee25b11d41576be122bbd0ad929ee9ef5a1dde911/flask.zip",
+        "worker_workspace_id": "cfe65e40-9622-517c-b21b-d384c2032efe"
+      },
+      "bash": true,
+      "read": true,
+      "grep": true,
+      "find": true
+    },
+    {
+      "delegation_id": "468478f4-9cf0-599e-a3d0-143138d88b33",
+      "input": {
+        "sha256": "46d6e071a844d7f4dd42207ee25b11d41576be122bbd0ad929ee9ef5a1dde911",
+        "source": "attachment:5ee64a0a-d456-47f4-b515-b9457383e3c6:sha256:46d6e071a844d7f4dd42207ee25b11d41576be122bbd0ad929ee9ef5a1dde911",
+        "filename": "flask.zip",
+        "byte_size": 564,
+        "session_id": "83e8b53a-83db-49aa-a3f1-3a0ed2bf96db",
+        "operation_id": "740e13b3-cf0f-4cfa-bb8b-ebbd77315843",
+        "attachment_id": "5ee64a0a-d456-47f4-b515-b9457383e3c6",
+        "relative_path": "inputs/attachments/5ee64a0a-d456-47f4-b515-b9457383e3c6/46d6e071a844d7f4dd42207ee25b11d41576be122bbd0ad929ee9ef5a1dde911/flask.zip",
+        "worker_workspace_id": "468478f4-9cf0-599e-a3d0-143138d88b33"
+      },
+      "bash": true,
+      "read": true,
+      "grep": true,
+      "find": true
+    }
+  ],
+  "real_kali": true,
+  "paid_model": false,
+  "online_target": false,
+  "a2a_start": "deterministic test boundary; no model runtime",
+  "main_analysis": {
+    "operation_id": "f5699c0b-be77-49f9-8728-18ce673ea889",
+    "exit_code": 0
+  }
+}

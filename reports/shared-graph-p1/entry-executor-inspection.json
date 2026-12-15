@@ -1,0 +1,9 @@
+{
+  "inspection": "read_only_docker_exec",
+  "installed_files": 27,
+  "local_files": 27,
+  "mismatches": [],
+  "executor_modified_by_p1": false,
+  "production_deployment": "not_run_user_scope",
+  "launcher_sha256": "6198ef2229985c5054f8556cbd4c0156eeb5a453e4291049b7f35cd16611952b"
+}

@@ -1,0 +1,6 @@
+{
+  "original_file": "regression-original-output.bin",
+  "sha256": "8aca754150792429d8bf9c35c1405ba9069289d5fbe709b142a5ea89ab2b9d6c",
+  "reason": "Non-UTF-8 initial redirected output; raw bytes retained; no implicit GBK/Latin-1 fallback",
+  "utf8_notice": "regression.log"
+}

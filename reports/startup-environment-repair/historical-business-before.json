@@ -1,0 +1,165 @@
+{
+  "method": "SHA256 of sorted row SHA256; PostgreSQL row_to_json UTF8; UTC; repeatable-read read-only",
+  "tables": {
+    "artifact_links": {
+      "rows": 0,
+      "sha256_of_sorted_row_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "artifact_provenance": {
+      "rows": 91,
+      "sha256_of_sorted_row_sha256": "12bbc2517b8d8113d8ed0244217b621340e4723b33fbceb39692852ce925cb87"
+    },
+    "artifacts": {
+      "rows": 4272,
+      "sha256_of_sorted_row_sha256": "db899eb875f9b0788e4d271dd1c5b26a97082d728f23ebb8647ba33173682852"
+    },
+    "assets": {
+      "rows": 250,
+      "sha256_of_sorted_row_sha256": "e8ebc041b67b07addc2ef8f7521eadc150116b5ce3ea2a126f7deef9714f2c38"
+    },
+    "checkpoint_heads": {
+      "rows": 24,
+      "sha256_of_sorted_row_sha256": "ecdcf91c71e738e922933b040b2388039d6d6d9d03b9d1d073d367a599fa3510"
+    },
+    "checkpoint_write_receipts": {
+      "rows": 4972,
+      "sha256_of_sorted_row_sha256": "01d7479dd5a70febeecc9bbec95480da9f199841009c79ecc08472fcebc31b33"
+    },
+    "commands": {
+      "rows": 758,
+      "sha256_of_sorted_row_sha256": "836e6d0a43f9671d7915bb7e956f860248167a231f07d2266dd1152b58a5b124"
+    },
+    "coverage": {
+      "rows": 95,
+      "sha256_of_sorted_row_sha256": "f27c459068444030afb5cf5c0d8c2a778d720bd96bee282e9ab77f0a7f25606b"
+    },
+    "coverage_profiles": {
+      "rows": 8,
+      "sha256_of_sorted_row_sha256": "57a898aeb54d84406701a194b256dd705e9ab0fd56f6f9ec4773b6b4ea6271e5"
+    },
+    "domain_integrations": {
+      "rows": 44,
+      "sha256_of_sorted_row_sha256": "f5e76b88af281ae5bb2d5485997c6fd3ebbc3a116fc5177b87af919f08685400"
+    },
+    "events": {
+      "rows": 146888,
+      "sha256_of_sorted_row_sha256": "e75df8ac1a699d46955a24ce485ef04b74e4aa2756ce42945ad9b8781740d6a1"
+    },
+    "execution_delegations": {
+      "rows": 0,
+      "sha256_of_sorted_row_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "execution_delivery_batches": {
+      "rows": 0,
+      "sha256_of_sorted_row_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "execution_event_cursors": {
+      "rows": 1,
+      "sha256_of_sorted_row_sha256": "c6ba898be4735334ddd30bdbdecbcd6b01c8c4104d19388dfbeecab12a73db68"
+    },
+    "execution_event_receipts": {
+      "rows": 555,
+      "sha256_of_sorted_row_sha256": "5ffd6991d943779227e8e22adfa183053e0f6ee09e3e893e87f9d0d958ff90e4"
+    },
+    "execution_resources": {
+      "rows": 106,
+      "sha256_of_sorted_row_sha256": "797b3bcf2159c55b197a410f4e42fe342f1a814a19b8d1ea1376593f3e9dba7d"
+    },
+    "execution_template_versions": {
+      "rows": 0,
+      "sha256_of_sorted_row_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "execution_templates": {
+      "rows": 0,
+      "sha256_of_sorted_row_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "execution_wait_sets": {
+      "rows": 20,
+      "sha256_of_sorted_row_sha256": "176df9f393b1434332fa61cc4d63c185e78210ed2892ea6e430c04e9cc220d91"
+    },
+    "findings": {
+      "rows": 578,
+      "sha256_of_sorted_row_sha256": "d60e5172c2f2eec50685e7346b6d83108d89ce2d4ceeafe0341638ebbd4a264f"
+    },
+    "identities": {
+      "rows": 0,
+      "sha256_of_sorted_row_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "lead_weakness_links": {
+      "rows": 8,
+      "sha256_of_sorted_row_sha256": "2e66629d0156a34978868ad1907d7ff05a4b06969f613a5d0223d4a79e48d8e7"
+    },
+    "leads": {
+      "rows": 178,
+      "sha256_of_sorted_row_sha256": "7577f81d7d2433f9cf8238b4731867706f53be869554722ea254fb9fefe10a65"
+    },
+    "model_calls": {
+      "rows": 963,
+      "sha256_of_sorted_row_sha256": "de2238c6739ba04303aaac25b429f5bbdc7e4a06ca601e16968b4bfa03d17365"
+    },
+    "observations": {
+      "rows": 223,
+      "sha256_of_sorted_row_sha256": "62bcd6ec595b0cf2e1710dafd2f35168822b12ecf2cd7ee3ee5bc27d918d04dd"
+    },
+    "parameters": {
+      "rows": 13,
+      "sha256_of_sorted_row_sha256": "dcda7c1fe0bf9af8fcb851153c0a3af0e770d96d29eabf81ef07690664a4b5f0"
+    },
+    "plan_contracts": {
+      "rows": 83,
+      "sha256_of_sorted_row_sha256": "cb7996b8f6f8f1c741ebd5e30da04a5148390af78cc29887277a3f469fcd4d95"
+    },
+    "price_catalog_versions": {
+      "rows": 1,
+      "sha256_of_sorted_row_sha256": "a8dbdc3254d1001c271eba5898a171d2812f8782d1eb09cb1c1629e191307e1c"
+    },
+    "projects": {
+      "rows": 4636,
+      "sha256_of_sorted_row_sha256": "4d060bd700a272dc28be95c9c4cbc930cb6366d4fc198f4de3795fbef550f97e"
+    },
+    "report_versions": {
+      "rows": 394,
+      "sha256_of_sorted_row_sha256": "f7ccf94c50684348abcaeaf5ce7c81373cf4351caac503a155b37c0f69be6cf9"
+    },
+    "request_variants": {
+      "rows": 0,
+      "sha256_of_sorted_row_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "runs": {
+      "rows": 4055,
+      "sha256_of_sorted_row_sha256": "7ac1382a2216135a248300d3806264f4946f86465144bdfcb3be1a0d7a878ab0"
+    },
+    "service_member_versions": {
+      "rows": 10,
+      "sha256_of_sorted_row_sha256": "e4efc85c61f3e0ca182c266be418bc61cfd05ddc9f6018a4a3e16a0fc303f238"
+    },
+    "sessions": {
+      "rows": 4806,
+      "sha256_of_sorted_row_sha256": "11e0c62eee1340dcdcd6ab2acc1a65e6f04a1f7323c8fc6cf4d472940d13d9cc"
+    },
+    "skill_installations": {
+      "rows": 4,
+      "sha256_of_sorted_row_sha256": "dd4136c9e1badd5b066ca950345dbf0b1278ed47c4bbfa0466c089a3c5fe0acd"
+    },
+    "skill_versions": {
+      "rows": 4,
+      "sha256_of_sorted_row_sha256": "2c2c24f70fdbc529b6f462273e5ea958ef641fde401ea184af7d7a9111c7faae"
+    },
+    "spans": {
+      "rows": 1597,
+      "sha256_of_sorted_row_sha256": "264274e6dbe047f8b80be4b0b8b4fb31e4ebca7b4c3682f5a653f05fb5563abf"
+    },
+    "tool_jobs": {
+      "rows": 2567,
+      "sha256_of_sorted_row_sha256": "2d355398f3571c3a763a609bd4a266eeb7437f3431d789cc80eec364fa4643b4"
+    },
+    "tool_operations": {
+      "rows": 3013,
+      "sha256_of_sorted_row_sha256": "b97f1607d31815a0a3362a9e4ab1a9dd2f93a9a928d5a73ec957123575e176d5"
+    },
+    "verifications": {
+      "rows": 254,
+      "sha256_of_sorted_row_sha256": "bc2859498a888c3442e4d9abd97855ebbcfd03d9d08131cd223d9a4a95d00913"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "health": {
+    "runtime": "pi",
+    "provider": "bailian",
+    "model": "deepseek-v4.1-flash",
+    "tools": "delegated_kali_and_session_evidence",
+    "protocol": "1.0"
+  },
+  "unauth_status": 401,
+  "active_requests": 0,
+  "compiled_sha256": {
+    "collaboration.js": "2343b6ee733541a43a2208c16541171cae4822b6112b909ea36599e777e6ca55",
+    "evidence.js": "345067065ac54330a101d9dab69004c3492c962ef945ce5b0356fd7d0b73eaa6",
+    "executor.js": "2efce39231b2a9abd2f45bfe28c4f8272730b1d5193d8580ae5c8d9e20f75c57",
+    "history.js": "cf0e75cb576db78ea832e190953575ffbf8e89815c1fb7bcfb3c44c530739f2e",
+    "model-provider.js": "7892720cbcffc1add68b20c3b4366b8dde1f2fe9a97a355e339d3c65e7d6d0b1",
+    "pi-runtime.js": "f8cd3fec7cb2cdaec8b2b922a81950db938898244e72fa1ebc9e43dc3d2acf7f",
+    "remote-tools.js": "097ae6019bdcb50ca2c109878003f87a34bfe1dbda476d910392f80251997dbb",
+    "server.js": "c52acf21daf47df3261ce2b85b90113ca93c1d9cdf9b26de32a1e693b91e4a30",
+    "store.js": "f48cc963fde1647a5a9cdc8ae076d995e105d3038a5cd2d1eeabce1f6d03ee90",
+    "task-package.js": "817da2de31c37fd3c1f381733700e7a960b04db654cdb1d98a747f797bbca7c8"
+  }
+}

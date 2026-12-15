@@ -1,0 +1,21 @@
+{
+  "health": {
+    "runtime": "pi",
+    "provider": "bailian",
+    "model": "deepseek-v4.1-flash",
+    "tools": "delegated_kali_and_session_evidence",
+    "protocol": "1.0"
+  },
+  "dist_sha256": {
+    "worker/dist/evidence.js": "345067065ac54330a101d9dab69004c3492c962ef945ce5b0356fd7d0b73eaa6",
+    "worker/dist/executor.js": "b011d331865c17d2071fbfbcc5a81874744ba32b6ad4e717691baf55b5701a8b",
+    "worker/dist/model-provider.js": "7892720cbcffc1add68b20c3b4366b8dde1f2fe9a97a355e339d3c65e7d6d0b1",
+    "worker/dist/pi-runtime.js": "db8398da1edff19282440f8bb249a068d43df38f50ae9918a71fc1f32df9eead",
+    "worker/dist/remote-tools.js": "f77664414bcd91ce819c1a530f6f77fc1370861fb1eca2993e9b742ff4486ca4",
+    "worker/dist/server.js": "fc0782d6ce64876a0219885265197048524760f7e18fba5374eadc157bfa9b48",
+    "worker/dist/store.js": "5d460670c2ae578be61a08ad248a0031755719819348525f42456d29aed23d7f",
+    "worker/dist/task-package.js": "518a901a7bb8fb6fc314c604e299182e27de796c4ed5022fe14d6418dab6ecb4"
+  },
+  "launcher_pid": 28520,
+  "model_calls_in_acceptance": 0
+}

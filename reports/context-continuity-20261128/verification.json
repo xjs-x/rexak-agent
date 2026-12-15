@@ -1,0 +1,31 @@
+{
+  "python": {
+    "passed": 1411,
+    "skipped": 2,
+    "deselected": 6,
+    "warnings": 52,
+    "duration_seconds": 684.57,
+    "command": "uv run --no-sync pytest tests/unit tests/integration -m 'not real_model and not real_executor' -q --tb=short"
+  },
+  "worker": {
+    "passed": 6,
+    "skipped": 0,
+    "database": "isolated"
+  },
+  "static_checks": {
+    "pyright_errors": 0,
+    "pyright_warnings": 0,
+    "active_ruff": "passed",
+    "full_repository_ruff_existing_errors": 26283,
+    "worker_typecheck": "passed",
+    "worker_build": "passed",
+    "web_typecheck": "passed",
+    "vite_build": "passed"
+  },
+  "desktop_entry": {
+    "path": "C:\\xjs\\rexak-agent\\start-workbench.cmd",
+    "mode": "api-only isolated database and credentials",
+    "result": "passed"
+  },
+  "real_provider_usage_after_change": "not_measured"
+}

@@ -1,0 +1,527 @@
+{
+  "database": "workbench_evidence_verify_15c6bbd3b5ab4b50ab7cf6c6348172a4",
+  "blocking_reason": "provider data_inspection_failed; no replay",
+  "missions": [
+    [
+      "0f33ace6-7cf3-4794-88ac-732ef6d84d0f",
+      "completed",
+      "completed"
+    ],
+    [
+      "ace58705-0f4b-4eed-98aa-bda1eb7e1d18",
+      "active",
+      "waiting_user"
+    ]
+  ],
+  "runs": [
+    [
+      "e1b2b1ff-053f-47bc-a912-850067905348",
+      "completed",
+      null
+    ],
+    [
+      "8d0e8efc-e967-4203-b833-46080d2e35ab",
+      "waiting_user",
+      "模型供应商拒绝了本次输入（内容审核，data_inspection_failed）。已保留 checkpoint、工具结果与现有报告，等待用户处理；不会自动重试或恢复测试。供应商未指出具体触发文本，这不是目标不可达或安全测试结论。"
+    ]
+  ],
+  "items": [
+    [
+      "8e709f52-d595-49c3-9447-4a024e4fbddc",
+      "completed",
+      1
+    ],
+    [
+      "ed831042-7ef9-4a7e-a14e-29334964b2da",
+      "completed",
+      1
+    ]
+  ],
+  "main_calls": [
+    [
+      "agent",
+      37521,
+      976,
+      30976,
+      "reported"
+    ],
+    [
+      "agent",
+      24937,
+      1337,
+      0,
+      "reported"
+    ],
+    [
+      "agent",
+      26836,
+      395,
+      24064,
+      "reported"
+    ],
+    [
+      "agent",
+      27943,
+      1142,
+      26112,
+      "reported"
+    ],
+    [
+      "agent",
+      47569,
+      2766,
+      36864,
+      "reported"
+    ],
+    [
+      "agent",
+      31629,
+      376,
+      27264,
+      "reported"
+    ],
+    [
+      "agent",
+      25261,
+      2376,
+      24064,
+      "reported"
+    ],
+    [
+      "agent",
+      45387,
+      1017,
+      43520,
+      "reported"
+    ],
+    [
+      "agent",
+      44260,
+      576,
+      40320,
+      "reported"
+    ],
+    [
+      "agent",
+      28190,
+      615,
+      24192,
+      "reported"
+    ],
+    [
+      "agent",
+      30589,
+      454,
+      27264,
+      "reported"
+    ],
+    [
+      "agent",
+      35150,
+      880,
+      29696,
+      "reported"
+    ],
+    [
+      "agent",
+      38897,
+      775,
+      34176,
+      "reported"
+    ],
+    [
+      "agent",
+      56456,
+      888,
+      38016,
+      "reported"
+    ],
+    [
+      "agent",
+      null,
+      null,
+      null,
+      "unknown"
+    ]
+  ],
+  "worker_calls": [
+    [
+      {
+        "status": "completed",
+        "sequence": 1,
+        "started_at": "2026-11-28T12:45:45.014Z",
+        "duration_ms": 1659,
+        "input_tokens": 6413,
+        "usage_status": "reported",
+        "output_tokens": 141,
+        "failure_reason": null,
+        "cache_read_tokens": 4864,
+        "cache_write_tokens": null
+      }
+    ],
+    [
+      {
+        "status": "completed",
+        "sequence": 1,
+        "started_at": "2026-11-28T12:45:45.037Z",
+        "duration_ms": 2247,
+        "input_tokens": 6394,
+        "usage_status": "reported",
+        "output_tokens": 258,
+        "failure_reason": null,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": null
+      }
+    ],
+    [
+      {
+        "status": "completed",
+        "sequence": 2,
+        "started_at": "2026-11-28T12:45:48.551Z",
+        "duration_ms": 1179,
+        "input_tokens": 8366,
+        "usage_status": "reported",
+        "output_tokens": 100,
+        "failure_reason": null,
+        "cache_read_tokens": 6144,
+        "cache_write_tokens": null
+      }
+    ],
+    [
+      {
+        "status": "completed",
+        "sequence": 3,
+        "started_at": "2026-11-28T12:45:49.790Z",
+        "duration_ms": 15238,
+        "input_tokens": 8923,
+        "usage_status": "reported",
+        "output_tokens": 2069,
+        "failure_reason": null,
+        "cache_read_tokens": 8320,
+        "cache_write_tokens": null
+      }
+    ],
+    [
+      {
+        "status": "completed",
+        "sequence": 2,
+        "started_at": "2026-11-28T12:45:48.494Z",
+        "duration_ms": 17083,
+        "input_tokens": 6639,
+        "usage_status": "reported",
+        "output_tokens": 2470,
+        "failure_reason": null,
+        "cache_read_tokens": 6144,
+        "cache_write_tokens": null
+      }
+    ],
+    [
+      {
+        "status": "completed",
+        "sequence": 3,
+        "started_at": "2026-11-28T12:46:07.811Z",
+        "duration_ms": 1506,
+        "input_tokens": 9264,
+        "usage_status": "reported",
+        "output_tokens": 78,
+        "failure_reason": null,
+        "cache_read_tokens": 6528,
+        "cache_write_tokens": null
+      }
+    ],
+    [
+      {
+        "status": "completed",
+        "sequence": 4,
+        "started_at": "2026-11-28T12:46:07.180Z",
+        "duration_ms": 5505,
+        "input_tokens": 11148,
+        "usage_status": "reported",
+        "output_tokens": 761,
+        "failure_reason": null,
+        "cache_read_tokens": 8832,
+        "cache_write_tokens": null
+      }
+    ],
+    [
+      {
+        "status": "completed",
+        "sequence": 4,
+        "started_at": "2026-11-28T12:46:10.295Z",
+        "duration_ms": 3686,
+        "input_tokens": 9902,
+        "usage_status": "reported",
+        "output_tokens": 485,
+        "failure_reason": null,
+        "cache_read_tokens": 9216,
+        "cache_write_tokens": null
+      }
+    ],
+    [
+      {
+        "status": "completed",
+        "sequence": 5,
+        "started_at": "2026-11-28T12:46:12.760Z",
+        "duration_ms": 6408,
+        "input_tokens": 11962,
+        "usage_status": "reported",
+        "output_tokens": 944,
+        "failure_reason": null,
+        "cache_read_tokens": 11136,
+        "cache_write_tokens": null
+      }
+    ],
+    [
+      {
+        "status": "completed",
+        "sequence": 5,
+        "started_at": "2026-11-28T12:46:14.032Z",
+        "duration_ms": 6074,
+        "input_tokens": 10442,
+        "usage_status": "reported",
+        "output_tokens": 781,
+        "failure_reason": null,
+        "cache_read_tokens": 9856,
+        "cache_write_tokens": null
+      }
+    ],
+    [
+      {
+        "status": "completed",
+        "sequence": 1,
+        "started_at": "2026-11-28T12:47:40.227Z",
+        "duration_ms": 3547,
+        "input_tokens": 7081,
+        "usage_status": "reported",
+        "output_tokens": 532,
+        "failure_reason": null,
+        "cache_read_tokens": 4864,
+        "cache_write_tokens": null
+      }
+    ],
+    [
+      {
+        "status": "completed",
+        "sequence": 1,
+        "started_at": "2026-11-28T12:47:40.235Z",
+        "duration_ms": 4374,
+        "input_tokens": 6912,
+        "usage_status": "reported",
+        "output_tokens": 598,
+        "failure_reason": null,
+        "cache_read_tokens": 4864,
+        "cache_write_tokens": null
+      }
+    ],
+    [
+      {
+        "status": "completed",
+        "sequence": 2,
+        "started_at": "2026-11-28T12:47:43.858Z",
+        "duration_ms": 1839,
+        "input_tokens": 7741,
+        "usage_status": "reported",
+        "output_tokens": 101,
+        "failure_reason": null,
+        "cache_read_tokens": 6016,
+        "cache_write_tokens": null
+      }
+    ],
+    [
+      {
+        "status": "completed",
+        "sequence": 2,
+        "started_at": "2026-11-28T12:47:44.665Z",
+        "duration_ms": 2238,
+        "input_tokens": 8124,
+        "usage_status": "reported",
+        "output_tokens": 211,
+        "failure_reason": null,
+        "cache_read_tokens": 6656,
+        "cache_write_tokens": null
+      }
+    ],
+    [
+      {
+        "status": "completed",
+        "sequence": 1,
+        "started_at": "2026-11-28T12:47:45.293Z",
+        "duration_ms": 1823,
+        "input_tokens": 6473,
+        "usage_status": "reported",
+        "output_tokens": 218,
+        "failure_reason": null,
+        "cache_read_tokens": 4864,
+        "cache_write_tokens": null
+      }
+    ],
+    [
+      {
+        "status": "completed",
+        "sequence": 3,
+        "started_at": "2026-11-28T12:47:46.803Z",
+        "duration_ms": 1474,
+        "input_tokens": 7926,
+        "usage_status": "reported",
+        "output_tokens": 197,
+        "failure_reason": null,
+        "cache_read_tokens": 7680,
+        "cache_write_tokens": null
+      }
+    ],
+    [
+      {
+        "status": "completed",
+        "sequence": 4,
+        "started_at": "2026-11-28T12:47:48.386Z",
+        "duration_ms": 905,
+        "input_tokens": 8673,
+        "usage_status": "reported",
+        "output_tokens": 61,
+        "failure_reason": null,
+        "cache_read_tokens": 7808,
+        "cache_write_tokens": null
+      }
+    ],
+    [
+      {
+        "status": "completed",
+        "sequence": 2,
+        "started_at": "2026-11-28T12:47:48.439Z",
+        "duration_ms": 13270,
+        "input_tokens": 6777,
+        "usage_status": "reported",
+        "output_tokens": 1725,
+        "failure_reason": null,
+        "cache_read_tokens": 6272,
+        "cache_write_tokens": null
+      }
+    ],
+    [
+      {
+        "status": "completed",
+        "sequence": 3,
+        "started_at": "2026-11-28T12:47:46.961Z",
+        "duration_ms": 2453,
+        "input_tokens": 9266,
+        "usage_status": "reported",
+        "output_tokens": 247,
+        "failure_reason": null,
+        "cache_read_tokens": 8064,
+        "cache_write_tokens": null
+      }
+    ],
+    [
+      {
+        "status": "completed",
+        "sequence": 5,
+        "started_at": "2026-11-28T12:47:49.374Z",
+        "duration_ms": 3091,
+        "input_tokens": 9186,
+        "usage_status": "reported",
+        "output_tokens": 442,
+        "failure_reason": null,
+        "cache_read_tokens": 8576,
+        "cache_write_tokens": null
+      }
+    ],
+    [
+      {
+        "status": "completed",
+        "sequence": 6,
+        "started_at": "2026-11-28T12:47:52.583Z",
+        "duration_ms": 4882,
+        "input_tokens": 9688,
+        "usage_status": "reported",
+        "output_tokens": 807,
+        "failure_reason": null,
+        "cache_read_tokens": 9088,
+        "cache_write_tokens": null
+      }
+    ],
+    [
+      {
+        "status": "completed",
+        "sequence": 7,
+        "started_at": "2026-11-28T12:47:57.600Z",
+        "duration_ms": 6246,
+        "input_tokens": 12258,
+        "usage_status": "reported",
+        "output_tokens": 1027,
+        "failure_reason": null,
+        "cache_read_tokens": 6912,
+        "cache_write_tokens": null
+      }
+    ],
+    [
+      {
+        "status": "completed",
+        "sequence": 4,
+        "started_at": "2026-11-28T12:48:10.719Z",
+        "duration_ms": 1188,
+        "input_tokens": 9594,
+        "usage_status": "reported",
+        "output_tokens": 78,
+        "failure_reason": null,
+        "cache_read_tokens": 9216,
+        "cache_write_tokens": null
+      }
+    ],
+    [
+      {
+        "status": "completed",
+        "sequence": 4,
+        "started_at": "2026-11-28T12:48:08.401Z",
+        "duration_ms": 4529,
+        "input_tokens": 8855,
+        "usage_status": "reported",
+        "output_tokens": 705,
+        "failure_reason": null,
+        "cache_read_tokens": 8576,
+        "cache_write_tokens": null
+      }
+    ],
+    [
+      {
+        "status": "completed",
+        "sequence": 3,
+        "started_at": "2026-11-28T12:48:04.687Z",
+        "duration_ms": 2057,
+        "input_tokens": 8650,
+        "usage_status": "reported",
+        "output_tokens": 90,
+        "failure_reason": null,
+        "cache_read_tokens": 6656,
+        "cache_write_tokens": null
+      }
+    ],
+    [
+      {
+        "status": "completed",
+        "sequence": 5,
+        "started_at": "2026-11-28T12:48:11.978Z",
+        "duration_ms": 3189,
+        "input_tokens": 10602,
+        "usage_status": "reported",
+        "output_tokens": 416,
+        "failure_reason": null,
+        "cache_read_tokens": 9472,
+        "cache_write_tokens": null
+      }
+    ],
+    [
+      {
+        "status": "completed",
+        "sequence": 6,
+        "started_at": "2026-11-28T12:48:15.239Z",
+        "duration_ms": 8200,
+        "input_tokens": 11074,
+        "usage_status": "reported",
+        "output_tokens": 1280,
+        "failure_reason": null,
+        "cache_read_tokens": 10496,
+        "cache_write_tokens": null
+      }
+    ]
+  ]
+}

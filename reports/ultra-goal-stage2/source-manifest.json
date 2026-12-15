@@ -1,0 +1,110 @@
+{
+  "head": "a5520782651ecb5dd95a7b7d238091570fe08645",
+  "commits_created": [],
+  "files": [
+    {
+      "path": "src/agent_workbench/contracts/worker_evidence.py",
+      "sha256": "64ca04ad2cefa96f1cf1dbffbbc76262fbe6f139c303fca74b57122d9c7b01d8"
+    },
+    {
+      "path": "src/agent_workbench/domain/worker_evidence.py",
+      "sha256": "7e46067524e7f4a257d5df3ed8c438a14b588d77299a065c2548c4b4bf95447d"
+    },
+    {
+      "path": "src/agent_workbench/api/worker_evidence.py",
+      "sha256": "c201bc433673b5fa10c34e1be7b21bb0e4cf3094c7b422d5036b1792d66b95fc"
+    },
+    {
+      "path": "worker/src/evidence.ts",
+      "sha256": "8275d02bfe7937a0d5898b480635b5509655854f3e499ba2ab123edfe1981c08"
+    },
+    {
+      "path": "migrations/versions/c83f510d2b47_worker_evidence_reads.py",
+      "sha256": "925eb91249d128c3d08e8ee61dfb42ce4a874b93af65377574538fcbcbeaeafb"
+    },
+    {
+      "path": "tests/integration/test_worker_evidence.py",
+      "sha256": "7a01381431e31b04bfcba686ac4157d6d7b2dc4fef32fdc5013b3b230c8f31ff"
+    },
+    {
+      "path": "worker/test/evidence.test.ts",
+      "sha256": "3e918bce92ebc7dce44dececdc8541b5c68357289d53560da2eb08cfda5a1a1e"
+    },
+    {
+      "path": "worker/test/evidence-a2a-server.ts",
+      "sha256": "0844b6a3e0683c34df9afca075dec2de576a07bbcb4d19357bd024db5d8ccc8d"
+    },
+    {
+      "path": "scripts/verify_ultra_evidence_model.py",
+      "sha256": "5591906edd2eb9280db4b1b93397a0da16c44bc80a157b671f751de15dc47b89"
+    },
+    {
+      "path": "src/agent_workbench/contracts/delegation.py",
+      "sha256": "91f42eab802420e7023de87c669128764d163ef220e5188e074a236ae5ca0cc0"
+    },
+    {
+      "path": "src/agent_workbench/domain/agent_delegations.py",
+      "sha256": "139137ead4f043c94820f8e076e5c7923492d7e9ea033da0fdd978a274537814"
+    },
+    {
+      "path": "src/agent_workbench/persistence/tables.py",
+      "sha256": "94782aa42b7c3ca2084c55ddfcfa7f1e89c4b67b75a68a80848ba2800b074f56"
+    },
+    {
+      "path": "src/agent_workbench/api/app.py",
+      "sha256": "10a9d33f42fb3c639713359dc51d2676b3de4ed7adb8811d0b679f5ea7e19787"
+    },
+    {
+      "path": "src/agent_workbench/agent/factory.py",
+      "sha256": "4d17f54a4bc51a8cb1dd103673108343f31eb865c571a7ace360b52f1c57ce91"
+    },
+    {
+      "path": "src/agent_workbench/tools/delegation.py",
+      "sha256": "be4158464a1bcc2890515373706c3f3059209f329c9a3de69cd13e0a7f5a3aaa"
+    },
+    {
+      "path": "worker/src/pi-runtime.ts",
+      "sha256": "fa03300dee54f83d95174b406bb76ccc6517b6b50f183edcadd0cd65aa9378fe"
+    },
+    {
+      "path": "worker/src/executor.ts",
+      "sha256": "90edb44199e91f2417c55e29c57fbd4547231d122dbd9d62224a9585b399a1df"
+    },
+    {
+      "path": "worker/src/server.ts",
+      "sha256": "d534a0c2f1d263d25d86ded03f2aebe1246f1c0903999fe6aad1255f3b87306e"
+    },
+    {
+      "path": "worker/src/task-package.ts",
+      "sha256": "59f00bc04d059d4874511c71915773a1854f02f91550019b6216b681413f041d"
+    },
+    {
+      "path": "scripts/start_ultra_worker.py",
+      "sha256": "908078c6a5dc4e6b33f08b5c641b85f81c9ecca61171416d74afca4faf12a155"
+    },
+    {
+      "path": "tests/unit/test_state_upgrade_guard.py",
+      "sha256": "19e2197c27c17cccda2686b6c22919245414819e5974ddde5cc06db8b1cddbc8"
+    },
+    {
+      "path": "web/src/console/Ultra.tsx",
+      "sha256": "39ea6366724e5a8fe6e69ea2ec0868de18623915c7ece769375320f28f80fb76"
+    },
+    {
+      "path": "web/src/api/generated/schema.d.ts",
+      "sha256": "3479d743a177811fddff702743c0263104423f6249730dd13715c42a30ef5118"
+    },
+    {
+      "path": "docs/implementation-status.md",
+      "sha256": "1f319a60f84c0d2526bc71712b233ea8381ab909246993f8616addf2b8255ef5"
+    },
+    {
+      "path": "docs/decisions/0021-ultra-session-evidence.md",
+      "sha256": "6abe3c734b5faff65b52179465bf844a226b2d6a0a25b16c9772b8a4cc7f0319"
+    },
+    {
+      "path": "reports/ultra-goal-stage2/implementation-report.md",
+      "sha256": "1b1bb0e9b5f71b5585b6e4d83c2c9fd027b4bdabda3099a1fc2cf10aa7fb8c42"
+    }
+  ]
+}

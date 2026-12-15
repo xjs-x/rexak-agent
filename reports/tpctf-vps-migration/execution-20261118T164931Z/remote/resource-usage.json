@@ -1,0 +1,140 @@
+{
+  "samples_idle_10_seconds": [
+    {
+      "cpu_percent": 5.3,
+      "memory_used": 1283117056,
+      "memory_available": 6603612160
+    },
+    {
+      "cpu_percent": 0.5,
+      "memory_used": 1268826112,
+      "memory_available": 6617903104
+    },
+    {
+      "cpu_percent": 0.3,
+      "memory_used": 1261756416,
+      "memory_available": 6624972800
+    },
+    {
+      "cpu_percent": 1.2,
+      "memory_used": 1255854080,
+      "memory_available": 6630875136
+    },
+    {
+      "cpu_percent": 2.0,
+      "memory_used": 1247215616,
+      "memory_available": 6639513600
+    },
+    {
+      "cpu_percent": 0.7,
+      "memory_used": 1242386432,
+      "memory_available": 6644342784
+    },
+    {
+      "cpu_percent": 0.5,
+      "memory_used": 1238073344,
+      "memory_available": 6648655872
+    },
+    {
+      "cpu_percent": 0.5,
+      "memory_used": 1234255872,
+      "memory_available": 6652473344
+    },
+    {
+      "cpu_percent": 0.5,
+      "memory_used": 1230925824,
+      "memory_available": 6655803392
+    },
+    {
+      "cpu_percent": 2.0,
+      "memory_used": 1228427264,
+      "memory_available": 6658301952
+    }
+  ],
+  "services": {
+    "rexak-infrastructure": {
+      "ActiveState": "active",
+      "SubState": "exited",
+      "MainPID": "0",
+      "NRestarts": "0",
+      "MemoryCurrent": "[not set]",
+      "MemoryPeak": "71221248",
+      "User": ""
+    },
+    "rexak-api": {
+      "ActiveState": "active",
+      "SubState": "running",
+      "MainPID": "2206",
+      "NRestarts": "0",
+      "MemoryCurrent": "219844608",
+      "MemoryPeak": "220246016",
+      "User": "rexak"
+    },
+    "rexak-worker": {
+      "ActiveState": "active",
+      "SubState": "running",
+      "MainPID": "2207",
+      "NRestarts": "0",
+      "MemoryCurrent": "322732032",
+      "MemoryPeak": "331362304",
+      "User": "rexak"
+    },
+    "rexak-runner": {
+      "ActiveState": "active",
+      "SubState": "running",
+      "MainPID": "2208",
+      "NRestarts": "0",
+      "MemoryCurrent": "217559040",
+      "MemoryPeak": "218542080",
+      "User": "rexak"
+    }
+  },
+  "containers": [
+    {
+      "name": "rexak-tpctf-postgres",
+      "image_id": "sha256:89ec47deeeddac28eb60b5672a456c54213ff4528f8752fda7f7c2a0e4ead36a",
+      "health": "healthy",
+      "memory_current": 78258176,
+      "memory_peak": 83132416,
+      "memory_limit": 1073741824,
+      "nano_cpus": 1500000000,
+      "log_config": {
+        "Type": "json-file",
+        "Config": {
+          "max-file": "3",
+          "max-size": "10m"
+        }
+      }
+    },
+    {
+      "name": "workbench-kali",
+      "image_id": "sha256:e736c791838dc3ac4bbe30ca86db373a71a070a7a278feb7f5f11fbd0c387566",
+      "health": "healthy",
+      "memory_current": 137592832,
+      "memory_peak": 156168192,
+      "memory_limit": 2147483648,
+      "nano_cpus": 2000000000,
+      "log_config": {
+        "Type": "json-file",
+        "Config": {
+          "max-file": "3",
+          "max-size": "10m"
+        }
+      }
+    }
+  ],
+  "memory_total": 7886729216,
+  "swap_total": 0,
+  "disk_root": {
+    "total": 105286258688,
+    "used": 11682725888,
+    "free": 89090879488
+  },
+  "load_average": [
+    0.54638671875,
+    0.4296875,
+    0.17529296875
+  ],
+  "cpu_count": 4,
+  "parallel_workers_capacity": "NOT_TESTED"
+}

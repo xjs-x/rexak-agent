@@ -1,0 +1,7 @@
+{
+  "source_manifest_unchanged": true,
+  "daily_database_unchanged": true,
+  "worker_test_databases_remaining": [],
+  "required_reports_utf8": true,
+  "git_commit_push": false
+}

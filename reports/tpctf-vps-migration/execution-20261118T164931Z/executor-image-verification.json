@@ -1,0 +1,9 @@
+{
+  "image": "rexak-kali-executor:local",
+  "source_files": 27,
+  "image_files": 27,
+  "missing": [],
+  "changed": [],
+  "extra": [],
+  "match": true
+}

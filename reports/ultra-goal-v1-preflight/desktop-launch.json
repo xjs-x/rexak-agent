@@ -1,0 +1,7 @@
+{
+  "LauncherPid": 3832,
+  "StartedAt": "2026-11-04T16:32:44.0057300+08:00",
+  "Arguments": "start-workbench.cmd --no-browser",
+  "ApiOnly": false,
+  "NormalRecovery": true
+}

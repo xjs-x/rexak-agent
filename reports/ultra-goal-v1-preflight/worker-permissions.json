@@ -1,0 +1,5 @@
+{
+  "worker_app_schema_usage": false,
+  "history_select": true,
+  "history_insert": true
+}

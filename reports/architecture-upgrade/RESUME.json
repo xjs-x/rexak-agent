@@ -1,0 +1,14 @@
+{
+  "automation_id": "rexak",
+  "status": "EXECUTED_AND_DELETED",
+  "reset_at": "2026-11-29T12:03:24+08:00",
+  "scheduled_at": "2026-11-29T12:08:24+08:00",
+  "quota_used_percent_at_creation": 85,
+  "target_thread_id": "01a2233c-57aa-7f20-8c88-bce37dc6ba6b",
+  "working_directory": "C:/xjs/rexak-agent",
+  "binding": "thread heartbeat; explicit workdir in prompt; no independent worktree",
+  "count": 1,
+  "verified": "automation create + view + persisted automation.toml",
+  "actual_resume": "2026-11-29T12:08:46.625+08:00",
+  "deletion": "confirmed by automation_update delete"
+}

@@ -1,0 +1,6 @@
+{
+  "business_counts_equal": true,
+  "paused_runs_equal": true,
+  "env_hash_equal": true,
+  "kali_boot_equal": true
+}

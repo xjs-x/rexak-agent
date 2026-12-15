@@ -1,0 +1,64 @@
+{
+  "corrected_attempts": 23,
+  "corrected_reported": 22,
+  "exploratory_attempts": 15,
+  "all_attempts": 38,
+  "main_attempts": 22,
+  "main_reported": 21,
+  "main_reported_input_sum": 235261,
+  "main_reported_output_sum": 7496,
+  "main_reported_cache_read_sum": 203264,
+  "main_input_range": [
+    6271,
+    15482
+  ],
+  "main_reported_latency_median": 4.52491,
+  "main_reported_latency_range": [
+    2.154033,
+    7.428176
+  ],
+  "cache_read_input_ratio": 0.8639936071001993,
+  "state_view_counts": [
+    1
+  ],
+  "history_view_counts": [
+    0,
+    1
+  ],
+  "checkpoints_read": 181,
+  "checkpoint_projection_max": 0,
+  "precompaction_factual_prefix_pairs": 15,
+  "precompaction_factual_prefix_all_stable": true,
+  "wire_observed_attempts": 5,
+  "wire_system_hashes": 1,
+  "wire_tool_hashes": 1,
+  "wire_common_message_prefixes": [
+    11,
+    10
+  ],
+  "real_compaction": {
+    "from_messages": 33,
+    "summary_version": 1,
+    "summary_artifact_id": "57e4060d-bcb9-4b6a-a867-7241f8a52f44",
+    "restored_messages": 6,
+    "objective_preserved": true
+  },
+  "checkpoint_reopen_verified": true,
+  "facts_checked": 12,
+  "facts_passed": 12,
+  "source_preserved": true,
+  "model_call_statuses": {
+    "success": 22,
+    "ModelRequestTimeout": 1
+  },
+  "all_reported_attempts": 37,
+  "all_known_input_tokens": 546195,
+  "all_known_output_tokens": 20636,
+  "all_known_cache_read_tokens": 463872,
+  "compaction_usage": {
+    "input_tokens": 13210,
+    "output_tokens": 1546,
+    "cache_read_tokens": 0,
+    "seconds": 15.508312
+  }
+}

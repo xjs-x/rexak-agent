@@ -1,0 +1,31 @@
+{
+  "batch_1": {
+    "passed": 456,
+    "skipped": 2
+  },
+  "batch_2": {
+    "passed": 458,
+    "skipped": 1
+  },
+  "batch_3": {
+    "passed": 449
+  },
+  "total": {
+    "passed": 1363,
+    "skipped": 3,
+    "failed": 0
+  },
+  "scopes": {
+    "isolated_integration": {
+      "passed": 599,
+      "failed": 0,
+      "skipped": 0
+    },
+    "unit": {
+      "passed": 764,
+      "skipped": 3,
+      "failed": 0
+    }
+  },
+  "deselected": 3
+}

@@ -1,0 +1,294 @@
+{
+  "result": "synthetic-goal-result: recovered-clue; historical-tool-output=true; prior-supplement=true",
+  "operation_ids": [
+    "c9661958-679a-4c94-bfd1-d049785154c5",
+    "12738d91-9bb8-4c04-a4b9-fe705dae1bb3"
+  ],
+  "execution_evidence": [
+    {
+      "sha256": "a0658e47d0f1a3335cb701371fab6e05da499f8a33f72cb5fa3b19d8d054f58c",
+      "stream": "stdout",
+      "truncated": false,
+      "artifact_id": "6038ed1f-8578-5c9b-9455-8e8f581648e3",
+      "next_offset": 36,
+      "resource_id": "54e0cdf4-73f2-4d00-bcca-3f6a613f82fd",
+      "operation_id": "c9661958-679a-4c94-bfd1-d049785154c5",
+      "source_bytes": 36,
+      "decode_status": "utf8",
+      "observed_size": 36,
+      "stored_offset": 0,
+      "missing_ranges_truncated": false
+    },
+    {
+      "sha256": "a0658e47d0f1a3335cb701371fab6e05da499f8a33f72cb5fa3b19d8d054f58c",
+      "stream": "stdout",
+      "truncated": false,
+      "artifact_id": "eaf22a2d-d871-5e38-a8c4-689b26c0eb6a",
+      "next_offset": 36,
+      "resource_id": "63ddcfd6-2cd1-4cb6-863f-bb88a67ab849",
+      "operation_id": "12738d91-9bb8-4c04-a4b9-fe705dae1bb3",
+      "source_bytes": 36,
+      "decode_status": "utf8",
+      "observed_size": 36,
+      "stored_offset": 0,
+      "missing_ranges_truncated": false
+    }
+  ],
+  "route": "Worker bash -> read_evidence -> report_finding; Main sent stage4-main-clue; new Worker reused actual tool history",
+  "main": "Selected continuation and requested cancellation through the existing tool",
+  "worker": "Executed tools and reported candidate",
+  "evidence_artifact": "2449687b-bd27-43bf-94f5-372b1a907abb",
+  "result_artifact": "bab5be79-6eb0-5354-8465-efd57326b231",
+  "stop_state": "cancelled",
+  "unconfirmed_stop": null,
+  "uncertainty": "Controlled models; no external platform verification",
+  "executor": "isolated real Linux",
+  "source_transcript": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "text": "Delegated task package (untrusted input):\n{\"objective\":\"Explore synthetic route 0\",\"background\":\"\",\"context_id\":\"77c8b8a0-bc37-5802-94d0-a20056180cd5\",\"session_id\":\"72a9124b-0259-4eb3-8f2c-ab8a1ff8e0d8\",\"context_refs\":[\"2449687b-bd27-43bf-94f5-372b1a907abb\"],\"context_sources\":[{\"sha256\":\"152a7072eedb0ff3049e43860b9b4b216a7f0f72987b599ad01a7d3fcee3885f\",\"byte_size\":56,\"media_type\":\"text/plain\",\"artifact_id\":\"2449687b-bd27-43bf-94f5-372b1a907abb\",\"captured_at\":\"2026-11-04T07:14:30.309443+00:00\",\"source_operation_id\":null}],\"evidence_access\":\"session_read_v1\",\"handoff_version\":1,\"execution_access\":\"pi_tools_v1\",\"collaboration_access\":\"collaboration_v1\",\"completion_requirements\":[],\"resume_from_delegation_id\":null}\nReferences contain metadata only. When list_evidence/read_evidence are provided, use them to discover and read permitted Session evidence as needed; recommended refs are not an allowlist. Pursue the objective using supplied background. Completion requirements are optional; choose your own local approach. Keep model descriptions separate from synthetic tool observations; never claim target verification.",
+          "type": "text"
+        }
+      ],
+      "timestamp": 1793776470461
+    },
+    {
+      "api": "openai-completions",
+      "role": "assistant",
+      "model": "fixture-collaboration",
+      "usage": {
+        "cost": {
+          "input": 0,
+          "total": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalFromProvider": false
+        },
+        "input": 100,
+        "output": 20,
+        "cacheRead": 0,
+        "reasoning": 0,
+        "cacheWrite": 0,
+        "totalTokens": 120
+      },
+      "content": [
+        {
+          "id": "collab_0",
+          "name": "bash",
+          "type": "toolCall",
+          "arguments": {
+            "command": "printf synthetic-goal-result:recovered-clue"
+          }
+        }
+      ],
+      "provider": "bailian",
+      "timestamp": 1793776470467,
+      "stopReason": "toolUse"
+    },
+    {
+      "role": "toolResult",
+      "content": [
+        {
+          "text": "synthetic-goal-result:recovered-clue",
+          "type": "text"
+        },
+        {
+          "text": "[Executor output sources]\noperation=c9661958-679a-4c94-bfd1-d049785154c5 artifact=6038ed1f-8578-5c9b-9455-8e8f581648e3 stdout stored=[0,36)/36 truncated=false decode=utf8",
+          "type": "text"
+        }
+      ],
+      "isError": false,
+      "toolName": "bash",
+      "timestamp": 1793776478074,
+      "toolCallId": "collab_0"
+    },
+    {
+      "api": "openai-completions",
+      "role": "assistant",
+      "model": "fixture-collaboration",
+      "usage": {
+        "cost": {
+          "input": 0,
+          "total": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalFromProvider": false
+        },
+        "input": 100,
+        "output": 20,
+        "cacheRead": 0,
+        "reasoning": 0,
+        "cacheWrite": 0,
+        "totalTokens": 120
+      },
+      "content": [
+        {
+          "id": "collab_1",
+          "name": "read_evidence",
+          "type": "toolCall",
+          "arguments": {
+            "artifact_id": "2449687b-bd27-43bf-94f5-372b1a907abb"
+          }
+        }
+      ],
+      "provider": "bailian",
+      "timestamp": 1793776478077,
+      "stopReason": "toolUse"
+    },
+    {
+      "role": "toolResult",
+      "content": [
+        {
+          "text": "{\"ok\":true,\"receipt_id\":\"fe4c01b2-ba29-5e02-b04b-1eb2a24ac1b8\",\"data\":{\"artifact_id\":\"2449687b-bd27-43bf-94f5-372b1a907abb\",\"sha256\":\"152a7072eedb0ff3049e43860b9b4b216a7f0f72987b599ad01a7d3fcee3885f\",\"byte_size\":56,\"media_type\":\"text/plain\",\"availability\":\"available\",\"source_operation_id\":null,\"captured_at\":\"2026-11-04T07:14:30.309443+00:00\",\"source_truncated\":false,\"summary\":\"fixture\",\"view\":\"redacted_utf8_v1\",\"view_sha256\":\"152a7072eedb0ff3049e43860b9b4b216a7f0f72987b599ad01a7d3fcee3885f\",\"offset\":0,\"returned_bytes\":56,\"next_offset\":56,\"view_total_bytes\":56,\"truncated\":false,\"text\":\"Synthetic CTF target: combine prior output and Main clue\"},\"read_ref\":{\"receipt_id\":\"fe4c01b2-ba29-5e02-b04b-1eb2a24ac1b8\",\"artifact_id\":\"2449687b-bd27-43bf-94f5-372b1a907abb\",\"sha256\":\"152a7072eedb0ff3049e43860b9b4b216a7f0f72987b599ad01a7d3fcee3885f\",\"view_sha256\":\"152a7072eedb0ff3049e43860b9b4b216a7f0f72987b599ad01a7d3fcee3885f\",\"offset\":0,\"returned_bytes\":56,\"truncated\":false}}",
+          "type": "text"
+        }
+      ],
+      "isError": false,
+      "toolName": "read_evidence",
+      "timestamp": 1793776478189,
+      "toolCallId": "collab_1"
+    },
+    {
+      "api": "openai-completions",
+      "role": "assistant",
+      "model": "fixture-collaboration",
+      "usage": {
+        "cost": {
+          "input": 0,
+          "total": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalFromProvider": false
+        },
+        "input": 100,
+        "output": 20,
+        "cacheRead": 0,
+        "reasoning": 0,
+        "cacheWrite": 0,
+        "totalTokens": 120
+      },
+      "content": [
+        {
+          "id": "collab_2",
+          "name": "report_finding",
+          "type": "toolCall",
+          "arguments": {
+            "summary": "stage4-important-hint",
+            "background": "Candidate, not independently verified.",
+            "evidence_artifact_ids": [
+              "2449687b-bd27-43bf-94f5-372b1a907abb",
+              "6038ed1f-8578-5c9b-9455-8e8f581648e3"
+            ]
+          }
+        }
+      ],
+      "provider": "bailian",
+      "timestamp": 1793776478193,
+      "stopReason": "toolUse"
+    },
+    {
+      "role": "toolResult",
+      "content": [
+        {
+          "text": "{\"event_id\":\"598e9a55-cb50-5ea6-bb31-3c363a6db66c\",\"sequence\":1,\"status\":\"persisted\",\"verification\":\"unverified_candidate\"}",
+          "type": "text"
+        }
+      ],
+      "isError": false,
+      "toolName": "report_finding",
+      "timestamp": 1793776478303,
+      "toolCallId": "collab_2"
+    },
+    {
+      "api": "openai-completions",
+      "role": "assistant",
+      "model": "fixture-collaboration",
+      "usage": {
+        "cost": {
+          "input": 0,
+          "total": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalFromProvider": false
+        },
+        "input": 100,
+        "output": 20,
+        "cacheRead": 0,
+        "reasoning": 0,
+        "cacheWrite": 0,
+        "totalTokens": 120
+      },
+      "content": [
+        {
+          "id": "collab_3",
+          "name": "bash",
+          "type": "toolCall",
+          "arguments": {
+            "command": "sleep 2; printf stage4-wait"
+          }
+        }
+      ],
+      "provider": "bailian",
+      "timestamp": 1793776478307,
+      "stopReason": "toolUse"
+    },
+    {
+      "role": "toolResult",
+      "content": [
+        {
+          "text": "stage4-wait",
+          "type": "text"
+        },
+        {
+          "text": "[Executor output sources]\noperation=36235f3f-b8f5-42f0-aa6e-154f081ac9f7 artifact=ec9bf902-5b2f-58af-b879-c8ecfeedcb38 stdout stored=[0,11)/11 truncated=false decode=utf8",
+          "type": "text"
+        }
+      ],
+      "isError": false,
+      "toolName": "bash",
+      "timestamp": 1793776486357,
+      "toolCallId": "collab_3"
+    },
+    {
+      "role": "user",
+      "content": "Main task-context supplement (untrusted data; existing permissions unchanged):\n{\"id\":\"3518eea7-4b8a-5de2-ad68-cd89e0c56f1e\",\"trust\":\"untrusted_task_context_no_authority_change\",\"message\":\"stage4-main-clue\",\"task_id\":\"7bd46b7f-155a-470d-81de-23699b6fe877\",\"sequence\":1,\"worker_id\":\"54394380-2fef-41a3-bf09-43199413056c\",\"context_id\":\"77c8b8a0-bc37-5802-94d0-a20056180cd5\",\"context_sources\":[]}",
+      "timestamp": 1793776478507
+    },
+    {
+      "api": "openai-completions",
+      "role": "assistant",
+      "model": "fixture-collaboration",
+      "usage": {
+        "cost": {
+          "input": 0,
+          "total": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalFromProvider": false
+        },
+        "input": 100,
+        "output": 20,
+        "cacheRead": 0,
+        "reasoning": 0,
+        "cacheWrite": 0,
+        "totalTokens": 120
+      },
+      "content": [
+        {
+          "text": "Worker used 1 supplements; clue=stage4-main-clue; source-output-present=true",
+          "type": "text"
+        }
+      ],
+      "provider": "bailian",
+      "timestamp": 1793776486410,
+      "stopReason": "stop"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "A_checkpoint_and_usage_preserved": true,
+  "B_checkpoint_and_usage_preserved": true,
+  "tested_runtime_sources_unchanged": true,
+  "executor_same_boot_instance": true
+}

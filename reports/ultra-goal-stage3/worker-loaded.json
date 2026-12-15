@@ -1,0 +1,32 @@
+{
+  "runtime": "pi",
+  "provider": "bailian",
+  "model": "deepseek-v4.1-flash",
+  "tools": "delegated_kali_and_session_evidence",
+  "protocol": "1.0",
+  "active_requests": 0,
+  "app_schema_usage": false,
+  "operation_table_access": false,
+  "source_files_sha256": {
+    "dist/evidence.js": "345067065ac54330a101d9dab69004c3492c962ef945ce5b0356fd7d0b73eaa6",
+    "dist/executor.js": "5514901f9e054453ec05651bf0f858ff8a84cd0bc0ae4c2c2153f030b5cef322",
+    "dist/model-provider.js": "7892720cbcffc1add68b20c3b4366b8dde1f2fe9a97a355e339d3c65e7d6d0b1",
+    "dist/pi-runtime.js": "cbe67ca1beff902aa554b428c2a2658141c09fa61efb3ee05809455a3b9b4ee7",
+    "dist/remote-tools.js": "a7dd945258e7ad1e34772b97d13e5e4607718669a90e3392bb7c06d460594044",
+    "dist/server.js": "fc0782d6ce64876a0219885265197048524760f7e18fba5374eadc157bfa9b48",
+    "dist/store.js": "5d460670c2ae578be61a08ad248a0031755719819348525f42456d29aed23d7f",
+    "dist/task-package.js": "518a901a7bb8fb6fc314c604e299182e27de796c4ed5022fe14d6418dab6ecb4",
+    "vendor/pi-tools/bash.js": "296af7ae321cc5510c4352cb5161f411af56f2cf4ea4dcc527b40f0533ee9514",
+    "vendor/pi-tools/edit-diff.js": "9fb0c9a5c3f289fa1f7cd7b76bfcd5470817f984421581dbff35aee4216c5bc4",
+    "vendor/pi-tools/edit.js": "908587d1cdb6e2c57c34d5bc23e4a13e4cfb87caab0335cae2d784667548e006",
+    "vendor/pi-tools/file-mutation-queue.js": "d8f52779b97cb9ed989e2bdf016686a93dd9df6329d3cefc59428b653ce94a03",
+    "vendor/pi-tools/find.js": "afd1e4a76c264a8afb99c8f2953c3fecf7b9ea91322e101608a59f453e87bfdd",
+    "vendor/pi-tools/grep.js": "e63f4cdce65696e36a013b2b74d2378f2bd58fa53b14a57e136ab7929de9af30",
+    "vendor/pi-tools/index.js": "f24d073f60fa4e948cc0b4cdd80f2c90dc7aa9809b974fac211b8b2a05ce99c0",
+    "vendor/pi-tools/output-accumulator.js": "e0d681bd2a471ca5b35bd0e8068d3474f10d39989bd4bbc7c5e1e2a31490062e",
+    "vendor/pi-tools/read.js": "6586a1830b9380a79b071eeda5db829fdf1ed0cdd8cd4a96a407c934315818b1",
+    "vendor/pi-tools/remote-path.js": "81a14c5754496d1e5b5e301ea6773b8dbe1136bade6f605d7b9e4b7459b0a166",
+    "vendor/pi-tools/truncate.js": "2d35dba41fe40c0235c8d23adf9cda644b97c926c47c11ab5097a996adeeba2f",
+    "vendor/pi-tools/write.js": "62d00de8a6c0a3eefb419fc2d3a263678ecdc1c368cade4d18e5c4d98771d04b"
+  }
+}

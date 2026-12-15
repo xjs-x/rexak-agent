@@ -1,0 +1,15 @@
+{
+  "ssh_http_capabilities": "PASS",
+  "installed_executor_source_hashes": "PASS",
+  "shell_python": "PASS",
+  "web_pwn_tools": "PASS",
+  "gdb_child_debugging": "PASS",
+  "concurrent_workspace_isolation": "PASS",
+  "input_file_upload": "succeeded",
+  "uploaded_file_readback": "PASS",
+  "curl_http_artifact_download": "PASS",
+  "cancel_process_group": "PASS",
+  "pty": "PASS",
+  "playwright_chromium": "PASS",
+  "worker_executor_channel": "PASS"
+}

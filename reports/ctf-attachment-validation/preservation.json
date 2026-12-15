@@ -1,0 +1,6 @@
+{
+  "env_sha256": true,
+  "table_counts": true,
+  "nonterminal_summary": true,
+  "changed_table_counts": {}
+}

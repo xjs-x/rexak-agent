@@ -1,0 +1,48 @@
+{
+  "browser": "151.0.7922.34",
+  "loaded": {
+    "n": 101,
+    "tail": "已验证",
+    "hasBoundary": true,
+    "hasNew": false,
+    "calls": {
+      "pages": [
+        0,
+        100
+      ],
+      "details": 1
+    }
+  },
+  "updated": {
+    "n": 101,
+    "tail": "已验证",
+    "hasBoundary": false,
+    "hasNew": true,
+    "calls": {
+      "pages": [
+        0,
+        100,
+        0
+      ],
+      "details": 2
+    }
+  },
+  "unchanged": {
+    "n": 101,
+    "tail": "已验证",
+    "hasBoundary": false,
+    "hasNew": true,
+    "calls": {
+      "pages": [
+        0,
+        100,
+        0,
+        0
+      ],
+      "details": 3
+    }
+  },
+  "overflow_1280": false,
+  "overflow_390": false,
+  "errors": []
+}

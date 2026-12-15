@@ -1,0 +1,94 @@
+{
+ "scalars_1": 1,
+ "scalars_100": 100,
+ "scalars_200": 200,
+ "registered": {
+  "count": 83,
+  "converted": 28958,
+  "raw": 28958
+ },
+ "initial": {
+  "count": 65,
+  "converted": 25173,
+  "raw": 25173
+ },
+ "copy_ms": 4.3111500001487,
+ "0": {
+  "n": 15,
+  "model_requests": 102.0,
+  "total_seconds": 884.158,
+  "decision_seconds": 879.002,
+  "tool_ms": 11598.0,
+  "input_tokens": 2632113.0,
+  "output_tokens": 112728.0,
+  "cache_read_tokens": 855296.0
+ },
+ "1": {
+  "n": 15,
+  "model_requests": 61.0,
+  "total_seconds": 633.405,
+  "decision_seconds": 628.72,
+  "tool_ms": 5772.0,
+  "input_tokens": 2117508.0,
+  "output_tokens": 79659.0,
+  "cache_read_tokens": 716544.0
+ },
+ "versions": {
+  "a2a-sdk": [
+   "1.3.0",
+   "1.3.0"
+  ],
+  "fastapi": [
+   "0.143.0",
+   "0.143.0"
+  ],
+  "langchain": [
+   "1.4.3",
+   "1.4.3"
+  ],
+  "langchain-core": [
+   "1.6.7",
+   "1.6.7"
+  ],
+  "langchain-openai": [
+   "1.6.7",
+   "1.6.7"
+  ],
+  "langgraph": [
+   "1.2.14",
+   "1.2.14"
+  ],
+  "langgraph-checkpoint": [
+   "4.2.0",
+   "4.2.0"
+  ],
+  "langgraph-checkpoint-postgres": [
+   "3.1.2",
+   "3.1.2"
+  ],
+  "mcp": [
+   "1.30.0",
+   "1.30.0"
+  ],
+  "openai": [
+   "3.26.1",
+   "3.26.1"
+  ],
+  "playwright": [
+   "1.63.0",
+   "1.63.0"
+  ],
+  "psycopg": [
+   "3.3.6",
+   "3.3.6"
+  ],
+  "pydantic": [
+   "2.14.0",
+   "2.14.0"
+  ],
+  "sqlalchemy": [
+   "2.1.4",
+   "2.1.4"
+  ]
+ }
+}

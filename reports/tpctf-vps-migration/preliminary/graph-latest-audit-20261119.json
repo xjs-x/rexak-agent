@@ -1,0 +1,1 @@
+{"at": "2026-11-19T03:01:43.432917+00:00", "graph_http": 200, "revision": 1, "sizes": {"information_graph": {"nodes": 4, "edges": 2}, "attack_graph": {"nodes": 2, "edges": 3}}, "runs": [{"id": "ddf758eb-49ff-4fca-825a-ca136326c0ed", "status": "running", "stop_reason": null}]}

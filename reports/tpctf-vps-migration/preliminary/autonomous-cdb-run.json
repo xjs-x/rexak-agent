@@ -1,0 +1,22 @@
+{
+  "session": {
+    "id": "b22157a2-9100-452f-acc6-17734401c63d",
+    "project_id": null,
+    "title": "TPCTF 测试赛 · Cut the Clock 自主联调",
+    "execution_mode": "ultra",
+    "status": "active",
+    "provider_id": "tpctf-gateway",
+    "model_name": "deepseek-v4.1-flash-1017",
+    "created_at": "2026-11-19T02:32:10.581660+00:00"
+  },
+  "run": null,
+  "note": "附件草稿会话；发送真实消息前不会启动 Agent。",
+  "start_receipt": {
+    "command_id": "36467f6e-143e-4c51-b296-8b0408616168",
+    "status": "queued",
+    "created": true,
+    "run_id": "ddf758eb-49ff-4fca-825a-ca136326c0ed",
+    "created_run": true,
+    "message": "已受理：将创建新的运行阶段"
+  }
+}

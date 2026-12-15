@@ -1,0 +1,15 @@
+{
+  "started_at": "2026-11-28T08:07:49.202490+00:00",
+  "provider": "bailian",
+  "model": "deepseek-v4.1-flash-1017",
+  "temperature": 1.0,
+  "max_tokens": 393216,
+  "timeout_ms": 300000,
+  "real_model": true,
+  "target_access": false,
+  "execution_tools": "mock_only",
+  "passed": false,
+  "error_type": "RuntimeError",
+  "database": "workbench_evidence_verify_4a1d7f55405644ab9c672e876e467ac5",
+  "finished_at": "2026-11-28T08:08:20.131972+00:00"
+}

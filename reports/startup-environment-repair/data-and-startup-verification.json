@@ -1,0 +1,414 @@
+{
+  "status": "PASS",
+  "original_copy_tables_checked": 46,
+  "changed_historical_tables": [],
+  "historical_sequences_unchanged": true,
+  "before": {
+    "agent_checkpoint.checkpoint_blobs": {
+      "rows": 8895,
+      "sha256_copy_header_and_rows": "97a2cf64dfe2b676e6a74064d21dcacc13ff4af08653f73d88f9ae8f297adc75"
+    },
+    "agent_checkpoint.checkpoint_migrations": {
+      "rows": 10,
+      "sha256_copy_header_and_rows": "53b84e35ac06eb521a25654b2d2fe165486dfe8526f8b831d0092bcf53041864"
+    },
+    "agent_checkpoint.checkpoint_writes": {
+      "rows": 27571,
+      "sha256_copy_header_and_rows": "357eabd0956a67d4ad1dbd4bfe10ef52610e9cf5b62002d9bb55bace1b3697d9"
+    },
+    "agent_checkpoint.checkpoints": {
+      "rows": 11111,
+      "sha256_copy_header_and_rows": "a46e649c6e45090275c6221c27b0aab0be1749f7e629b45a52508fc47f02a91e"
+    },
+    "agent_memory.store": {
+      "rows": 199,
+      "sha256_copy_header_and_rows": "fa4f13b807669b136004d7c19bfe142ac09bd6688d0c3c1bc782d8fa716d75cc"
+    },
+    "agent_memory.store_migrations": {
+      "rows": 4,
+      "sha256_copy_header_and_rows": "bbb843ec11fcc7f76ff2efa22940f37a2165a3e86b0d7b1484b678aa5abbdcc7"
+    },
+    "app.alembic_version": {
+      "rows": 1,
+      "sha256_copy_header_and_rows": "6437a9155ef9d794bcb1918424e60b9334e5ad7f139ecb1e14fdc47b21984bc6"
+    },
+    "app.artifact_links": {
+      "rows": 0,
+      "sha256_copy_header_and_rows": "9b0908abcd8b44089327217d2e993c551b15bbe976bf51f6804ee1e62bf3a07f"
+    },
+    "app.artifact_provenance": {
+      "rows": 91,
+      "sha256_copy_header_and_rows": "c2dfdccbee53da67573667232e39d7339663860691ea01b84af5bbe3da3cc861"
+    },
+    "app.artifacts": {
+      "rows": 4272,
+      "sha256_copy_header_and_rows": "e6bb17be0fb92d5b49f04a881601779750e114eb784bcb489c29dc3237a38203"
+    },
+    "app.assets": {
+      "rows": 250,
+      "sha256_copy_header_and_rows": "eda537b5af960ac3fcc07bb8fd6246ca9a96078feb30c7145383c7a6baff4e5b"
+    },
+    "app.checkpoint_heads": {
+      "rows": 24,
+      "sha256_copy_header_and_rows": "e92ca9e2a4b0853ccfb0117c9ddad6c2a0baac786a4316da7eeef43ae561c07f"
+    },
+    "app.checkpoint_write_receipts": {
+      "rows": 4972,
+      "sha256_copy_header_and_rows": "c5ec232c70beba24bf7e504aa7f4a1116db95382dea23523b21295d4876823eb"
+    },
+    "app.commands": {
+      "rows": 758,
+      "sha256_copy_header_and_rows": "36ad8d56cd180a1f49b1f89e726117a29a3cef8e1b09c29d7e2b25c409504f59"
+    },
+    "app.coverage": {
+      "rows": 95,
+      "sha256_copy_header_and_rows": "bb1496a06065e80aef22818c72452c0fe090f48f48ff69003e730764b466a244"
+    },
+    "app.coverage_profiles": {
+      "rows": 8,
+      "sha256_copy_header_and_rows": "a30d87c3a384e582c6df2da001576de3ff8052706f98ca04ef78ebbdb14b9b1d"
+    },
+    "app.domain_integrations": {
+      "rows": 44,
+      "sha256_copy_header_and_rows": "d95b4383c923c00bd5614d86392fcf72615dd5b74c9e8eaded5f77e7d429a30d"
+    },
+    "app.events": {
+      "rows": 146888,
+      "sha256_copy_header_and_rows": "8c80319c46a19079ef6bb99c3c1c29968135f8c80603107006bb955bfdc321c9"
+    },
+    "app.execution_delegations": {
+      "rows": 0,
+      "sha256_copy_header_and_rows": "87669adede13e59accf505444fcac17dcb37e5f44cee2dbc5cb8c224a2ef4996"
+    },
+    "app.execution_delivery_batches": {
+      "rows": 0,
+      "sha256_copy_header_and_rows": "7b0f9c853ca1902d56deeb3a14dded1d939fd879b17748b4cdc414ce774ace8d"
+    },
+    "app.execution_event_cursors": {
+      "rows": 1,
+      "sha256_copy_header_and_rows": "cd937ab7c871f1346462fb2b1c037630d51b32dd85a7168a2a3ff5dec8033ee8"
+    },
+    "app.execution_event_receipts": {
+      "rows": 555,
+      "sha256_copy_header_and_rows": "5a8e050a3e65abdd960d0b5d0e28a09fed7e1202c80f25b6bd0051bc56fdc573"
+    },
+    "app.execution_resources": {
+      "rows": 106,
+      "sha256_copy_header_and_rows": "23dbba622cf77dae3688139ebbf700dcc85fe6456216b4a3f5c12be8e902ee75"
+    },
+    "app.execution_template_versions": {
+      "rows": 0,
+      "sha256_copy_header_and_rows": "b1ed4e210c866e4e46cbdb8e6e3b47c0b470ef76dc9ee667a1db811a945f1c9f"
+    },
+    "app.execution_templates": {
+      "rows": 0,
+      "sha256_copy_header_and_rows": "eada0174a7d4c29ac2f61620bc2cb2179d5aed4769e9c51c8aead17d6d313de4"
+    },
+    "app.execution_wait_sets": {
+      "rows": 20,
+      "sha256_copy_header_and_rows": "b61c6bad331e81aecd459ca095d04edace0818e8e8a5025c176e37fb7cbd7d66"
+    },
+    "app.findings": {
+      "rows": 578,
+      "sha256_copy_header_and_rows": "a3f0e59acf1f30e4d3636ebf6b76007f8e5f498683ecde9af895e8c375c10b13"
+    },
+    "app.identities": {
+      "rows": 0,
+      "sha256_copy_header_and_rows": "50fafed594d7e7974a7217c9a4510af9adaf5207cb888ca8f7ad94c50c7b0c7d"
+    },
+    "app.lead_weakness_links": {
+      "rows": 8,
+      "sha256_copy_header_and_rows": "eb4049e2ca09d253b3175dfbe704363c78fe4d57845dacbcddb6da95daa444a8"
+    },
+    "app.leads": {
+      "rows": 178,
+      "sha256_copy_header_and_rows": "a7c7e21b1c709b460339feada269f50397ad582abf104402f2cd8ac23a18f3d8"
+    },
+    "app.model_calls": {
+      "rows": 963,
+      "sha256_copy_header_and_rows": "82ad94794978efa71269d9ea0e181c9ed0dfb9f1d1ef9bd488d01c102fdc9f96"
+    },
+    "app.observations": {
+      "rows": 223,
+      "sha256_copy_header_and_rows": "7635a0316990b549b660953a3e3dbbd5f40c4e1112b5a5781070426eb5df4369"
+    },
+    "app.parameters": {
+      "rows": 13,
+      "sha256_copy_header_and_rows": "a2ff01d86f43ca6d9bbfa188e279190d08b075651a13292ed85f4ac5e311c985"
+    },
+    "app.plan_contracts": {
+      "rows": 83,
+      "sha256_copy_header_and_rows": "61f8e8035edda3728a9a5f00a4d43b2f26c30d2ff86f8639bbd09c947dcfb872"
+    },
+    "app.price_catalog_versions": {
+      "rows": 1,
+      "sha256_copy_header_and_rows": "46aa2104fff1b28491b9d5e5b69254e27b22945cdb17989e7b6d6092fa888ebe"
+    },
+    "app.projects": {
+      "rows": 4636,
+      "sha256_copy_header_and_rows": "6a3f4afae4c6a00c3248b409028c516b7f835272bd312d653a56d9054a6bcdcf"
+    },
+    "app.report_versions": {
+      "rows": 394,
+      "sha256_copy_header_and_rows": "140856cc00ea3c66d13e80e6bb8097fd9bd5ee2f55e6e9b814f0d42fdf985b78"
+    },
+    "app.request_variants": {
+      "rows": 0,
+      "sha256_copy_header_and_rows": "d328f984f10c79b66f00476c169c88baf99d305b6ddc1d6d71a1555a9a3dff97"
+    },
+    "app.runs": {
+      "rows": 4055,
+      "sha256_copy_header_and_rows": "50555ed26679b93d7d9cd73a3383a9c4f9c3881f0e1a1ccd38d2d96403b440f0"
+    },
+    "app.service_member_versions": {
+      "rows": 10,
+      "sha256_copy_header_and_rows": "ef154a019f4a19e147cdb5c592fb779e07043d3797b1799d85c9302a4f00b214"
+    },
+    "app.sessions": {
+      "rows": 4806,
+      "sha256_copy_header_and_rows": "d0e676e61f0b8f518f510947351cbf0611b2bed9cb9088c19dc0e66b45293954"
+    },
+    "app.skill_installations": {
+      "rows": 4,
+      "sha256_copy_header_and_rows": "963466e289dbb942a680e75a78f573ae52c44c879bed49948a337078fc436dfb"
+    },
+    "app.skill_versions": {
+      "rows": 4,
+      "sha256_copy_header_and_rows": "bc1d374282661853a9b6cc9f2bd554087aba5b7cf8dd619563431a5a5fd60999"
+    },
+    "app.spans": {
+      "rows": 1597,
+      "sha256_copy_header_and_rows": "8f358d2d44c3b315cc1ee5692644d7877002eab3a6f6a64a69dab036d4445b71"
+    },
+    "app.tool_jobs": {
+      "rows": 2567,
+      "sha256_copy_header_and_rows": "d72b162565eb473b095de312f0b6a1a637868fffc56145ad93c61e82a543518c"
+    },
+    "app.tool_operations": {
+      "rows": 3013,
+      "sha256_copy_header_and_rows": "9bd299a01b05b337fc1c28a57e4974a4f3e2fe15300239912f6068b5bfb5e8ce"
+    },
+    "app.verifications": {
+      "rows": 254,
+      "sha256_copy_header_and_rows": "8b511c7548ebf89f051966fa8780c3c84d729f361a34f8f0df075e91f19ef820"
+    }
+  },
+  "after": {
+    "agent_checkpoint.checkpoint_blobs": {
+      "rows": 8895,
+      "sha256_copy_header_and_rows": "97a2cf64dfe2b676e6a74064d21dcacc13ff4af08653f73d88f9ae8f297adc75"
+    },
+    "agent_checkpoint.checkpoint_migrations": {
+      "rows": 10,
+      "sha256_copy_header_and_rows": "53b84e35ac06eb521a25654b2d2fe165486dfe8526f8b831d0092bcf53041864"
+    },
+    "agent_checkpoint.checkpoint_writes": {
+      "rows": 27571,
+      "sha256_copy_header_and_rows": "357eabd0956a67d4ad1dbd4bfe10ef52610e9cf5b62002d9bb55bace1b3697d9"
+    },
+    "agent_checkpoint.checkpoints": {
+      "rows": 11111,
+      "sha256_copy_header_and_rows": "a46e649c6e45090275c6221c27b0aab0be1749f7e629b45a52508fc47f02a91e"
+    },
+    "agent_memory.store": {
+      "rows": 199,
+      "sha256_copy_header_and_rows": "fa4f13b807669b136004d7c19bfe142ac09bd6688d0c3c1bc782d8fa716d75cc"
+    },
+    "agent_memory.store_migrations": {
+      "rows": 4,
+      "sha256_copy_header_and_rows": "bbb843ec11fcc7f76ff2efa22940f37a2165a3e86b0d7b1484b678aa5abbdcc7"
+    },
+    "app.alembic_version": {
+      "rows": 2,
+      "sha256_copy_header_and_rows": "4ede90b046818c286a4fe3b8ac732df6f758e5873aa3a34a259aa11d9209bc5a"
+    },
+    "app.artifacts": {
+      "rows": 4272,
+      "sha256_copy_header_and_rows": "e6bb17be0fb92d5b49f04a881601779750e114eb784bcb489c29dc3237a38203"
+    },
+    "app.artifact_links": {
+      "rows": 0,
+      "sha256_copy_header_and_rows": "9b0908abcd8b44089327217d2e993c551b15bbe976bf51f6804ee1e62bf3a07f"
+    },
+    "app.artifact_provenance": {
+      "rows": 91,
+      "sha256_copy_header_and_rows": "c2dfdccbee53da67573667232e39d7339663860691ea01b84af5bbe3da3cc861"
+    },
+    "app.projects": {
+      "rows": 4636,
+      "sha256_copy_header_and_rows": "6a3f4afae4c6a00c3248b409028c516b7f835272bd312d653a56d9054a6bcdcf"
+    },
+    "app.identities": {
+      "rows": 0,
+      "sha256_copy_header_and_rows": "50fafed594d7e7974a7217c9a4510af9adaf5207cb888ca8f7ad94c50c7b0c7d"
+    },
+    "app.sessions": {
+      "rows": 4806,
+      "sha256_copy_header_and_rows": "d0e676e61f0b8f518f510947351cbf0611b2bed9cb9088c19dc0e66b45293954"
+    },
+    "app.assets": {
+      "rows": 250,
+      "sha256_copy_header_and_rows": "eda537b5af960ac3fcc07bb8fd6246ca9a96078feb30c7145383c7a6baff4e5b"
+    },
+    "app.checkpoint_heads": {
+      "rows": 24,
+      "sha256_copy_header_and_rows": "e92ca9e2a4b0853ccfb0117c9ddad6c2a0baac786a4316da7eeef43ae561c07f"
+    },
+    "app.checkpoint_write_receipts": {
+      "rows": 4972,
+      "sha256_copy_header_and_rows": "c5ec232c70beba24bf7e504aa7f4a1116db95382dea23523b21295d4876823eb"
+    },
+    "app.runs": {
+      "rows": 4055,
+      "sha256_copy_header_and_rows": "50555ed26679b93d7d9cd73a3383a9c4f9c3881f0e1a1ccd38d2d96403b440f0"
+    },
+    "app.commands": {
+      "rows": 758,
+      "sha256_copy_header_and_rows": "36ad8d56cd180a1f49b1f89e726117a29a3cef8e1b09c29d7e2b25c409504f59"
+    },
+    "app.parameters": {
+      "rows": 13,
+      "sha256_copy_header_and_rows": "a2ff01d86f43ca6d9bbfa188e279190d08b075651a13292ed85f4ac5e311c985"
+    },
+    "app.coverage": {
+      "rows": 95,
+      "sha256_copy_header_and_rows": "bb1496a06065e80aef22818c72452c0fe090f48f48ff69003e730764b466a244"
+    },
+    "app.coverage_profiles": {
+      "rows": 8,
+      "sha256_copy_header_and_rows": "a30d87c3a384e582c6df2da001576de3ff8052706f98ca04ef78ebbdb14b9b1d"
+    },
+    "app.domain_integrations": {
+      "rows": 44,
+      "sha256_copy_header_and_rows": "d95b4383c923c00bd5614d86392fcf72615dd5b74c9e8eaded5f77e7d429a30d"
+    },
+    "app.events": {
+      "rows": 146888,
+      "sha256_copy_header_and_rows": "8c80319c46a19079ef6bb99c3c1c29968135f8c80603107006bb955bfdc321c9"
+    },
+    "app.execution_delegations": {
+      "rows": 0,
+      "sha256_copy_header_and_rows": "87669adede13e59accf505444fcac17dcb37e5f44cee2dbc5cb8c224a2ef4996"
+    },
+    "app.execution_delivery_batches": {
+      "rows": 0,
+      "sha256_copy_header_and_rows": "7b0f9c853ca1902d56deeb3a14dded1d939fd879b17748b4cdc414ce774ace8d"
+    },
+    "app.execution_event_cursors": {
+      "rows": 1,
+      "sha256_copy_header_and_rows": "cd937ab7c871f1346462fb2b1c037630d51b32dd85a7168a2a3ff5dec8033ee8"
+    },
+    "app.execution_event_receipts": {
+      "rows": 555,
+      "sha256_copy_header_and_rows": "5a8e050a3e65abdd960d0b5d0e28a09fed7e1202c80f25b6bd0051bc56fdc573"
+    },
+    "app.execution_resources": {
+      "rows": 106,
+      "sha256_copy_header_and_rows": "23dbba622cf77dae3688139ebbf700dcc85fe6456216b4a3f5c12be8e902ee75"
+    },
+    "app.execution_templates": {
+      "rows": 0,
+      "sha256_copy_header_and_rows": "eada0174a7d4c29ac2f61620bc2cb2179d5aed4769e9c51c8aead17d6d313de4"
+    },
+    "app.execution_template_versions": {
+      "rows": 0,
+      "sha256_copy_header_and_rows": "b1ed4e210c866e4e46cbdb8e6e3b47c0b470ef76dc9ee667a1db811a945f1c9f"
+    },
+    "app.execution_wait_sets": {
+      "rows": 20,
+      "sha256_copy_header_and_rows": "b61c6bad331e81aecd459ca095d04edace0818e8e8a5025c176e37fb7cbd7d66"
+    },
+    "app.findings": {
+      "rows": 578,
+      "sha256_copy_header_and_rows": "a3f0e59acf1f30e4d3636ebf6b76007f8e5f498683ecde9af895e8c375c10b13"
+    },
+    "app.leads": {
+      "rows": 178,
+      "sha256_copy_header_and_rows": "a7c7e21b1c709b460339feada269f50397ad582abf104402f2cd8ac23a18f3d8"
+    },
+    "app.lead_weakness_links": {
+      "rows": 8,
+      "sha256_copy_header_and_rows": "eb4049e2ca09d253b3175dfbe704363c78fe4d57845dacbcddb6da95daa444a8"
+    },
+    "app.model_calls": {
+      "rows": 963,
+      "sha256_copy_header_and_rows": "82ad94794978efa71269d9ea0e181c9ed0dfb9f1d1ef9bd488d01c102fdc9f96"
+    },
+    "app.observations": {
+      "rows": 223,
+      "sha256_copy_header_and_rows": "7635a0316990b549b660953a3e3dbbd5f40c4e1112b5a5781070426eb5df4369"
+    },
+    "app.plan_contracts": {
+      "rows": 83,
+      "sha256_copy_header_and_rows": "61f8e8035edda3728a9a5f00a4d43b2f26c30d2ff86f8639bbd09c947dcfb872"
+    },
+    "app.price_catalog_versions": {
+      "rows": 1,
+      "sha256_copy_header_and_rows": "46aa2104fff1b28491b9d5e5b69254e27b22945cdb17989e7b6d6092fa888ebe"
+    },
+    "app.report_versions": {
+      "rows": 394,
+      "sha256_copy_header_and_rows": "140856cc00ea3c66d13e80e6bb8097fd9bd5ee2f55e6e9b814f0d42fdf985b78"
+    },
+    "app.request_variants": {
+      "rows": 0,
+      "sha256_copy_header_and_rows": "d328f984f10c79b66f00476c169c88baf99d305b6ddc1d6d71a1555a9a3dff97"
+    },
+    "app.service_member_versions": {
+      "rows": 10,
+      "sha256_copy_header_and_rows": "ef154a019f4a19e147cdb5c592fb779e07043d3797b1799d85c9302a4f00b214"
+    },
+    "app.session_graph_receipts": {
+      "rows": 0,
+      "sha256_copy_header_and_rows": "daeb08f30a00c244ab4f568bd686e76d002cfc0514827900f054cefc6e8d6418"
+    },
+    "app.session_graphs": {
+      "rows": 0,
+      "sha256_copy_header_and_rows": "e68ea6644430f633e306421b4746dcd1af795741eb28d5305a814bc04c77009c"
+    },
+    "app.skill_installations": {
+      "rows": 4,
+      "sha256_copy_header_and_rows": "963466e289dbb942a680e75a78f573ae52c44c879bed49948a337078fc436dfb"
+    },
+    "app.skill_versions": {
+      "rows": 4,
+      "sha256_copy_header_and_rows": "bc1d374282661853a9b6cc9f2bd554087aba5b7cf8dd619563431a5a5fd60999"
+    },
+    "app.spans": {
+      "rows": 1597,
+      "sha256_copy_header_and_rows": "8f358d2d44c3b315cc1ee5692644d7877002eab3a6f6a64a69dab036d4445b71"
+    },
+    "app.tool_jobs": {
+      "rows": 2567,
+      "sha256_copy_header_and_rows": "d72b162565eb473b095de312f0b6a1a637868fffc56145ad93c61e82a543518c"
+    },
+    "app.tool_operations": {
+      "rows": 3013,
+      "sha256_copy_header_and_rows": "9bd299a01b05b337fc1c28a57e4974a4f3e2fe15300239912f6068b5bfb5e8ce"
+    },
+    "app.verifications": {
+      "rows": 254,
+      "sha256_copy_header_and_rows": "8b511c7548ebf89f051966fa8780c3c84d729f361a34f8f0df075e91f19ef820"
+    }
+  },
+  "expected_new_tables": [
+    "app.session_graph_receipts",
+    "app.session_graphs"
+  ],
+  "allowed_version_metadata_change": "app.alembic_version adds b903eaf18201; c416a8d2e016 preserved",
+  "runner_startup": {
+    "status": "PASS",
+    "scope": "nonexistent Run ID; --once --no-recover; no history dispatch",
+    "history_mode": "memory",
+    "force_off": false
+  },
+  "api_startup": {
+    "status": "PASS",
+    "entry": "start-workbench.cmd --api-only --no-browser --smoke-seconds 5",
+    "health_http": 200,
+    "console_http": 200,
+    "clean_shutdown": true
+  },
+  "provider_requests": 0,
+  "target_tests": 0
+}

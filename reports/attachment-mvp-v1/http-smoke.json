@@ -1,0 +1,13 @@
+{
+  "http_upload": "passed",
+  "draft_does_not_start_run": true,
+  "sha256_verified": true,
+  "message_binding": "passed",
+  "download_matches": true,
+  "new_cookie_history_reload": "passed",
+  "bounded_read_reference": "attachment:362f9925-7bac-4bc0-9337-c761c67efb85:sha256:6826ddfa87f391f77d6c4559ae7f69e839f21a67b8fa042b141a2e7a4f04ca31#page=1&line=1&char=0",
+  "database": "workbench_attachment_ui_471e0d45ed2349f98a95c733cc228e4b",
+  "runner_started": false,
+  "real_model_calls": false,
+  "browser_clicks": "NOT_VERIFIED_URL_POLICY_BLOCK"
+}

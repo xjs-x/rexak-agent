@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>交付核对 · 工作空间设计稿</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f6;color:#152d3a;font:15px/1.7 system-ui,"Microsoft YaHei",sans-serif}
+header{background:#122f40;color:white}header div,main{width:min(1150px,92%);margin:auto}header div,.row,nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap}header div{padding:15px 0;justify-content:space-between}header b{letter-spacing:2px}main{padding:32px 0}h1,h2,h3,p{margin:0 0 10px}h1{font-size:clamp(21px,3vw,30px)}h2{font-size:18px}small,.meta{font-size:13px;color:#536a79}header small{color:#bcd6dd}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(290px,1fr);gap:20px;align-items:start}section,aside{padding:24px;background:white;border:1px solid #dce4e7;border-radius:14px}nav{border-bottom:1px solid #cbd7dd;margin:14px 0 20px;gap:24px}button{cursor:pointer;background:none;border:0;font:inherit;color:#145c69;text-align:left;padding:8px 0}button:focus-visible{outline:3px solid #047c79;outline-offset:3px}nav button{color:#465d69;border-bottom:3px solid transparent}nav button[aria-pressed=true]{border-color:#117770;color:#12544f;font-weight:bold}
+.badge{display:inline-block;border-radius:5px;background:#e0f3ee;color:#14665d;padding:2px 8px;font-size:13px}.warn{background:#fff0cf;color:#835013}
+.item{display:block;width:100%;position:relative;padding:17px 12px 17px 24px;border-left:2px solid #dae5e8;color:#183648}.item:before{content:"";position:absolute;background:#7095a4;border-radius:50%;height:10px;width:10px;top:24px;left:-6px}.item[aria-pressed=true],.item:hover{background:#edf6f5}.item[aria-pressed=true]:before{background:#05756a}.item small{display:block;margin-bottom:3px}.item span{float:right;font-size:13px;color:#16695e}.lead{background:#eef5f8;padding:14px;border-radius:8px;margin-bottom:20px}dl{margin-bottom:18px}dt{color:#577080;font-size:13px}dd{margin:3px 0 17px}aside h2{margin:12px 0}details{border-top:1px solid #e0e8eb;padding-top:14px}summary{cursor:pointer;color:#155f67}#back{display:none}
+@media(max-width:760px){.grid{display:block}section,aside{padding:18px}aside{margin-top:12px}#back{display:block}nav{gap:16px}.item span{float:none;display:block}main{padding:18px 0}}
+</style>
+<header><div><b>REXAK　 /　 工作空间</b><small>交互设计稿　·　虚构档案　·　无服务连接</small></div></header>
+<main><p class="meta">采购部　 /　 12 月交付复核　 /　 本次任务</p>
+<div class="row"><h1>核对订单 R-47 的最新交付日期</h1><p class="badge warn">等待补充</p></div>
+<p>已核实日期变更。承运人仍待确认。</p>
+<nav aria-label="工作视图"></nav><div class="grid"><section><div class="lead"><b>主智能体当前重点</b><br>确认承运人，不把旧版本中的公司名称带入新版。</div><h2 id="title"></h2><div id="list"></div></section>
+<aside tabindex="-1"><button id="back">← 返回原条目</button><div id="detail"></div></aside></div>
+<p class="meta" style="margin-top:20px">仅展示已记录的摘要和来源。点选条目查看依据，时间顺序本身不代表因果关系。</p></main>
+<script>
+const data=[
+['10:34　主智能体 · 判断变化','采用修订版日期，保留承运人未知','已记录理由','引用助手乙的修订通知，交付时间改为 12 月 19 日。通知未指定承运人。','主智能体明确引用 E-12。助手甲的旧资料只作历史对照。','D-03 · 修订 3 · E-12','查看修订依据',1],
+['10:31　助手乙 · 反证','补充协议替代原交付条款','已核验日期','第 2 版明确覆盖原日期。复核记录仅涉及这一项。','E-12　补充协议第 2 条。12 月 19 日交付，承运方另行通知。','V-2 · 原件 E-12 · 适用版本 2','查看旧版记录',3],
+['10:24　助手甲 · 交接','已将旧版记录交给助手乙','已送达','助手乙已收到版本号，收件回执无法证明采纳。','交接记录 H-8。内容引用历史文件 E-09。','H-8 · 上下文 A 至 B','查看助手乙的结果',1],
+['10:18　助手甲 · 历史依据','原定 12 月 15 日交付','已被替代','资料来自原订单，仍可核对当时的文字。','E-09　原订单第 4 条。此日期仅适用于第 1 版。','E-09 · 历史版本 1','查看新版本',1],
+['10:12　主智能体 · 待核实','旧承运人是否仍然有效','未解决','当前档案没有新的承运确认。没有依据将旧值写成当前事实。','尚无明确来源。需要补充新版委托书。','Q-1 · 未提供确认文件','查看当前判断',0]
+]
+const tabs=[['总览','关键变化',[0,1,2,3,4]],['任务台','助手分工与接力',[2,1]],['成果','一项已核验 · 一项未解决',[1,4,3]]]
+const $=s=>document.querySelector(s)
+let last
+function show(i,go){
+ const d=data[i];document.querySelectorAll('.item').forEach(el=>el.setAttribute('aria-pressed',el.dataset.id==i))
+ $('#detail').innerHTML='<span class="badge '+([3,4].includes(i)?'warn':'')+'">'+d[2]+'</span><h2>'+d[1]+'</h2><small>'+d[0]+'</small><dl><dt>可见摘要</dt><dd>'+d[3]+'</dd><dt>依据与适用范围</dt><dd>'+d[4]+'</dd></dl><details><summary>来源记录</summary><p>'+d[5]+'</p></details><button>'+d[6]+' →</button>'
+ $('#detail button').onclick=()=>show(d[7],true)
+ if(go&&innerWidth<=760){$('aside').focus();$('aside').scrollIntoView()}
+}
+function tab(n){
+ document.querySelectorAll('nav button').forEach((el,i)=>el.setAttribute('aria-pressed',i===n))
+ $('#title').textContent=tabs[n][1];$('#list').replaceChildren()
+ tabs[n][2].forEach(i=>{let b=document.createElement('button'),d=data[i];b.className='item';b.dataset.id=i;b.innerHTML='<small>'+d[0]+'</small><span>'+d[2]+'</span><b>'+d[1]+'</b>';b.onclick=()=>{last=b;show(i,true)};$('#list').append(b)})
+ last=$('.item');show(tabs[n][2][0],false)
+}
+tabs.forEach((t,i)=>{let b=document.createElement('button');b.textContent=t[0];b.onclick=()=>tab(i);$('nav').append(b)})
+$('#back').onclick=()=>{last.focus();last.scrollIntoView({block:'center'})};tab(0)
+</script></html>

@@ -1,0 +1,20 @@
+{
+  "command": "uv run ruff check .",
+  "result": "failed",
+  "reported_errors": 26283,
+  "paths_by_root": {
+    "ctf_firewall_rrrr22": 10706,
+    "_ctf": 8479,
+    ".ctf-crypto1": 6266,
+    "work": 569,
+    "burnheart-web": 77,
+    "experiments": 74,
+    "reports": 64,
+    "ctf-redstone": 27,
+    ".pytest-full": 14,
+    "mc_probe.py": 3,
+    "pwn1-analysis": 3,
+    "mc_flag.py": 1
+  },
+  "new_hosted_code": "passes targeted Ruff"
+}

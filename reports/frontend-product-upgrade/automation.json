@@ -1,0 +1,16 @@
+{
+  "id": "rexak",
+  "status": "ACTIVE",
+  "final_status": "deleted",
+  "triggered_local": "2026-11-30T05:56:27.424+08:00",
+  "delete_receipt": "deleted",
+  "config_present_after_deletion": false,
+  "kind": "heartbeat",
+  "thread": "01a22837-9390-7af2-99cc-c606d7c422d1",
+  "working_directory": "C:\\xjs\\rexak-agent",
+  "window_minutes": 300,
+  "reset_epoch": 1795989066,
+  "scheduled_local": "2026-11-30T05:56:06+08:00",
+  "count": 1,
+  "recorded": "2026-11-30T01:07:52.927050+08:00"
+}

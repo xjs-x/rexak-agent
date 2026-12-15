@@ -1,0 +1,10 @@
+{
+  "common_business_counts_equal": true,
+  "paused_summary_equal": true,
+  "env_hash_equal": true,
+  "executor_boot_unchanged": true,
+  "executor_files_match": true,
+  "new_tables": {
+    "delegation_collaboration": 0
+  }
+}

@@ -1,0 +1,361 @@
+{
+  "status": "ready",
+  "profile": {
+    "family": "pe",
+    "format": "PE32+",
+    "extension_mismatch": false,
+    "size": 27990016,
+    "sha256": "5c09f586174c0afd563eea3f69699a94e3447037e47590e0c28fe2f003cc93ca",
+    "analyzer": "rexak-static",
+    "analyzer_version": "1.0.0;pefile=2024.8.26;pyelftools=0.33;capstone=5.0.9",
+    "architecture": "x86_64",
+    "bits": 64,
+    "endian": "little",
+    "image_base": 5368709120,
+    "entry": 5369266420,
+    "platform": "Windows",
+    "subsystem": "Windows GUI",
+    "sections": [
+      {
+        "name": ".text",
+        "offset": 1024,
+        "file_size": 737280,
+        "virtual_size": 736876,
+        "rva": 4096,
+        "va": 5368713216,
+        "executable": true,
+        "writable": false
+      },
+      {
+        "name": ".rdata",
+        "offset": 738304,
+        "file_size": 188928,
+        "virtual_size": 188456,
+        "rva": 741376,
+        "va": 5369450496,
+        "executable": false,
+        "writable": false
+      },
+      {
+        "name": ".data",
+        "offset": 927232,
+        "file_size": 6144,
+        "virtual_size": 11528,
+        "rva": 933888,
+        "va": 5369643008,
+        "executable": false,
+        "writable": true
+      },
+      {
+        "name": ".pdata",
+        "offset": 933376,
+        "file_size": 32256,
+        "virtual_size": 31764,
+        "rva": 946176,
+        "va": 5369655296,
+        "executable": false,
+        "writable": false
+      },
+      {
+        "name": ".fptable",
+        "offset": 965632,
+        "file_size": 512,
+        "virtual_size": 256,
+        "rva": 978944,
+        "va": 5369688064,
+        "executable": false,
+        "writable": true
+      },
+      {
+        "name": ".rsrc",
+        "offset": 966144,
+        "file_size": 27019776,
+        "virtual_size": 27019728,
+        "rva": 983040,
+        "va": 5369692160,
+        "executable": false,
+        "writable": false
+      },
+      {
+        "name": ".reloc",
+        "offset": 27985920,
+        "file_size": 4096,
+        "virtual_size": 3636,
+        "rva": 28004352,
+        "va": 5396713472,
+        "executable": false,
+        "writable": false
+      }
+    ],
+    "section_count": 7,
+    "imports": {
+      "library_count": 9,
+      "function_count": 187,
+      "libraries": [
+        {
+          "library": "ole32.dll",
+          "count": 3,
+          "sample": [
+            "CoCreateInstance",
+            "CoInitializeEx",
+            "CoUninitialize"
+          ]
+        },
+        {
+          "library": "SHELL32.dll",
+          "count": 2,
+          "sample": [
+            "ShellExecuteW",
+            "CommandLineToArgvW"
+          ]
+        },
+        {
+          "library": "WININET.dll",
+          "count": 7,
+          "sample": [
+            "InternetCloseHandle",
+            "InternetOpenW",
+            "InternetOpenUrlW",
+            "InternetReadFile"
+          ]
+        },
+        {
+          "library": "d3d11.dll",
+          "count": 1,
+          "sample": [
+            "D3D11CreateDeviceAndSwapChain"
+          ]
+        },
+        {
+          "library": "D3DCOMPILER_47.dll",
+          "count": 1,
+          "sample": [
+            "D3DCompile"
+          ]
+        },
+        {
+          "library": "dwmapi.dll",
+          "count": 2,
+          "sample": [
+            "DwmSetWindowAttribute",
+            "DwmExtendFrameIntoClientArea"
+          ]
+        },
+        {
+          "library": "KERNEL32.dll",
+          "count": 118,
+          "sample": [
+            "GetOEMCP",
+            "GetACP",
+            "IsValidCodePage",
+            "HeapReAlloc"
+          ]
+        },
+        {
+          "library": "USER32.dll",
+          "count": 49,
+          "sample": [
+            "SetCursor",
+            "SetCursorPos",
+            "GetForegroundWindow",
+            "IsWindowUnicode"
+          ]
+        },
+        {
+          "library": "IMM32.dll",
+          "count": 4,
+          "sample": [
+            "ImmReleaseContext",
+            "ImmSetCandidateWindow",
+            "ImmSetCompositionWindow",
+            "ImmGetContext"
+          ]
+        }
+      ],
+      "truncated": false
+    },
+    "exports": {
+      "count": 0,
+      "sample": []
+    },
+    "resources": {
+      "entries": 267,
+      "type_count": 5,
+      "bytes_by_type": {
+        "10": 27005618,
+        "3": 5571,
+        "24": 926,
+        "16": 608,
+        "14": 90
+      }
+    },
+    "overlay": {
+      "offset": null,
+      "bytes": 0
+    },
+    "managed_dotnet": false,
+    "technology_hints": [
+      {
+        "feature": "WININET import",
+        "basis": "import_table",
+        "heuristic": true
+      },
+      {
+        "feature": "ImGui",
+        "basis": "indexed_string",
+        "heuristic": true
+      },
+      {
+        "feature": "C++ RTTI",
+        "basis": "indexed_string",
+        "heuristic": true
+      }
+    ],
+    "limitations": [],
+    "strings": {
+      "observed": 353952,
+      "indexed": 100000,
+      "by_kind": {
+        "plain": 338383,
+        "config": 14699,
+        "error": 104,
+        "url": 719,
+        "file_path": 43,
+        "api_path": 3,
+        "ip": 1
+      },
+      "truncated": true,
+      "encodings": [
+        "ascii",
+        "utf-16le",
+        "utf-16be"
+      ],
+      "note": "UTF-16 当前仅索引双字节对齐的可打印 ASCII 子集；无完整 Unicode 字符串恢复。"
+    }
+  },
+  "queries": {
+    "http://127.0.0.1:2333": {
+      "status": "ok",
+      "total": 2,
+      "offset": 0,
+      "statistics": {
+        "observed": 353952,
+        "indexed": 100000,
+        "by_kind": {
+          "plain": 338383,
+          "config": 14699,
+          "error": 104,
+          "url": 719,
+          "file_path": 43,
+          "api_path": 3,
+          "ip": 1
+        },
+        "truncated": true,
+        "encodings": [
+          "ascii",
+          "utf-16le",
+          "utf-16be"
+        ],
+        "note": "UTF-16 当前仅索引双字节对齐的可打印 ASCII 子集；无完整 Unicode 字符串恢复。"
+      },
+      "truncated": true,
+      "items": [
+        {
+          "file_offset": 746056,
+          "text": "http://127.0.0.1:2333",
+          "encoding": "ascii",
+          "section": ".rdata",
+          "rva": 749128,
+          "va": 5369458248,
+          "kind": "url"
+        },
+        {
+          "file_offset": 767254,
+          "text": " http://127.0.0.1:2333",
+          "encoding": "ascii",
+          "section": ".rdata",
+          "rva": 770326,
+          "va": 5369479446,
+          "kind": "url"
+        }
+      ],
+      "next_offset": null
+    },
+    "/api.php?op=archive&file=": {
+      "status": "ok",
+      "total": 1,
+      "offset": 0,
+      "statistics": {
+        "observed": 353952,
+        "indexed": 100000,
+        "by_kind": {
+          "plain": 338383,
+          "config": 14699,
+          "error": 104,
+          "url": 719,
+          "file_path": 43,
+          "api_path": 3,
+          "ip": 1
+        },
+        "truncated": true,
+        "encodings": [
+          "ascii",
+          "utf-16le",
+          "utf-16be"
+        ],
+        "note": "UTF-16 当前仅索引双字节对齐的可打印 ASCII 子集；无完整 Unicode 字符串恢复。"
+      },
+      "truncated": true,
+      "items": [
+        {
+          "file_offset": 768376,
+          "text": "/api.php?op=archive&file=",
+          "encoding": "ascii",
+          "section": ".rdata",
+          "rva": 771448,
+          "va": 5369480568,
+          "kind": "api_path"
+        }
+      ],
+      "next_offset": null
+    },
+    "&maintainer=1": {
+      "status": "ok",
+      "total": 1,
+      "offset": 0,
+      "statistics": {
+        "observed": 353952,
+        "indexed": 100000,
+        "by_kind": {
+          "plain": 338383,
+          "config": 14699,
+          "error": 104,
+          "url": 719,
+          "file_path": 43,
+          "api_path": 3,
+          "ip": 1
+        },
+        "truncated": true,
+        "encodings": [
+          "ascii",
+          "utf-16le",
+          "utf-16be"
+        ],
+        "note": "UTF-16 当前仅索引双字节对齐的可打印 ASCII 子集；无完整 Unicode 字符串恢复。"
+      },
+      "truncated": true,
+      "items": [
+        {
+          "file_offset": 768488,
+          "text": "&maintainer=1",
+          "encoding": "ascii",
+          "section": ".rdata",
+          "rva": 771560,
+          "va": 5369480680,
+          "kind": "config"
+        }
+      ],
+      "next_offset": null
+    }
+  }
+}

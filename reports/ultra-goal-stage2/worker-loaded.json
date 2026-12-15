@@ -1,0 +1,19 @@
+{
+  "runtime": "pi",
+  "provider": "bailian",
+  "model": "deepseek-v4.1-flash",
+  "tools": "session_evidence_and_mock",
+  "protocol": "1.0",
+  "app_schema_usage": false,
+  "business_receipts_select": false,
+  "active_requests": 0,
+  "build_hashes": {
+    "evidence.js": "345067065ac54330a101d9dab69004c3492c962ef945ce5b0356fd7d0b73eaa6",
+    "executor.js": "986fe902b6552a7f8c4f86bff6eb301a1632c3d5eb39c409d9b7299b2eaedbaa",
+    "model-provider.js": "7892720cbcffc1add68b20c3b4366b8dde1f2fe9a97a355e339d3c65e7d6d0b1",
+    "pi-runtime.js": "80768a30e60cd879544654017a1e73b01dac0e0bb9fb2c75df63a3bd07928e87",
+    "server.js": "6f6080b7c2de2a4c7bbadde8775bb4a782b981b1ebbc1387c1127a38185e8e09",
+    "store.js": "38014f55711f485ef119c93f2f08eb3ee82a5e2a48532f57d88f4bda821d3695",
+    "task-package.js": "040e8f137e9622c53cbabb6123edfdb907a0615878b2397a62211e35d2d6d210"
+  }
+}

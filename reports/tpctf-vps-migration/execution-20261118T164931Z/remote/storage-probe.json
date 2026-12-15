@@ -1,0 +1,11 @@
+{
+  "artifact_id": "f00b09ea-e4fa-5615-8da3-ed7e8ae36220",
+  "sha256": "e6c5ed250d261f7ea22526e4a47f15911eb3e4553fc2015093138f9db2f5ec21",
+  "relative_key": "e6/e6c5ed250d261f7ea22526e4a47f15911eb3e4553fc2015093138f9db2f5ec21",
+  "artifact_database_reference": "PASS",
+  "artifact_bytes_and_hash": "PASS",
+  "checkpoint": "PASS",
+  "store": "PASS",
+  "real_runs": 0,
+  "mode": "verify_only"
+}

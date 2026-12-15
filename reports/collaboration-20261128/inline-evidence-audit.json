@@ -1,0 +1,22 @@
+[
+  {
+    "artifact_id": "2a8d9a0d-fbf4-564e-ab42-80c6246ebf76",
+    "work_item_id": "975e30d9-2fb6-45f1-8018-64a99db327bc",
+    "attempt_id": "24844574-acd4-5bcd-a9c8-d045c1247620",
+    "host_id": "a7d9e27e-47d2-5df1-9c40-208b7b9db53f",
+    "actual_owner": "24844574-acd4-5bcd-a9c8-d045c1247620",
+    "actual_work_item": "975e30d9-2fb6-45f1-8018-64a99db327bc",
+    "hash_verified": true,
+    "owned_by_inline_attempt": true
+  },
+  {
+    "artifact_id": "e33895d9-ee79-5636-9c32-b7b8a54deceb",
+    "work_item_id": "975e30d9-2fb6-45f1-8018-64a99db327bc",
+    "attempt_id": "24844574-acd4-5bcd-a9c8-d045c1247620",
+    "host_id": "a7d9e27e-47d2-5df1-9c40-208b7b9db53f",
+    "actual_owner": "24844574-acd4-5bcd-a9c8-d045c1247620",
+    "actual_work_item": "975e30d9-2fb6-45f1-8018-64a99db327bc",
+    "hash_verified": true,
+    "owned_by_inline_attempt": true
+  }
+]

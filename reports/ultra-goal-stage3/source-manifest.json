@@ -1,0 +1,247 @@
+{
+  "head": "a5520782651ecb5dd95a7b7d238091570fe08645",
+  "committed": false,
+  "note": "Stage 3 touched paths; previous-stage uncommitted changes in these files are retained. Report/artifact files are listed separately by directory.",
+  "files": [
+    {
+      "path": "docs/architecture.md",
+      "sha256": "0c73b2fefc456c934730dbfc8cf57892857476fbeaf0b83d1e4523b6ee46c4c6"
+    },
+    {
+      "path": "docs/decisions/0022-ultra-pi-executor-tools.md",
+      "sha256": "e5d203accf5c83e7c4314ccbca5c4d96c84f2e6ed2afd536b5031fe82223418e"
+    },
+    {
+      "path": "docs/implementation-status.md",
+      "sha256": "a7120121a41299641979db2867ab1e203d996e167fb370017066492b9db3ed60"
+    },
+    {
+      "path": "executor/src/workbench_executor/_generated/contracts/execution_runtime.py",
+      "sha256": "690823754e29e17533b6e07dd25ceb1123ead453d440138ad1f6cbd168c5bedf"
+    },
+    {
+      "path": "executor/src/workbench_executor/api.py",
+      "sha256": "762069cffed49f9f96b4b4a7b90fbe227fc618280094b646183ede8195602af4"
+    },
+    {
+      "path": "executor/src/workbench_executor/command_runtime.py",
+      "sha256": "73184a3452379bc8d7b0d763a946a9d2a570243adb0f136864acd69fc635b3fd"
+    },
+    {
+      "path": "executor/src/workbench_executor/execution_api.py",
+      "sha256": "0c9581890ed79b937056c4a6b3e6e67ce9c669f0c57a10b054d7d9d3fcbefc75"
+    },
+    {
+      "path": "executor/src/workbench_executor/worker_files.py",
+      "sha256": "a5bf5ceab67df9ea17b9b9067684f112f8963f7f454ea4a82139327c5e36f837"
+    },
+    {
+      "path": "scripts/check_encoding.py",
+      "sha256": "16deece6fa00e89dcf1d97a43bd90b72bcbf9767a3a89ece1bb5b9860749dd43"
+    },
+    {
+      "path": "scripts/vendor_pi_tools.mjs",
+      "sha256": "b8af54787e11abc40fab29d6d625092cbef19c4a208bdcf263dd18a732ba28ff"
+    },
+    {
+      "path": "scripts/verify_ultra_evidence_model.py",
+      "sha256": "330ed392d2eeca0f93219e41cc6b59ffadec92b3db22007eafedaee8d2097f57"
+    },
+    {
+      "path": "scripts/verify_ultra_executor.py",
+      "sha256": "4edc05ae6ed1110450195f5d89742fa0154409cd8726c27aebc2e8157e71c8a5"
+    },
+    {
+      "path": "scripts/verify_ultra_goal_model.py",
+      "sha256": "26011b14ef87634c7f430eafd70fbeff6094d496f72b324099635d05daf63d62"
+    },
+    {
+      "path": "src/agent_workbench/agent/factory.py",
+      "sha256": "9d0c19ebf0a9c285c7a606756677871ac0d97ce42c6210eac4d69e76d0722eeb"
+    },
+    {
+      "path": "src/agent_workbench/api/app.py",
+      "sha256": "4b00c21019fd953ea9bcb87d8856be9cf18d2d95a9db73d8bf3a19ad906e2725"
+    },
+    {
+      "path": "src/agent_workbench/api/worker_tools.py",
+      "sha256": "5cd91c59623191e1a9b66518d5d9bd13d8650afe0f33c6579bedcac04f874d9c"
+    },
+    {
+      "path": "src/agent_workbench/config/settings.py",
+      "sha256": "466b652a5e56a76da63b3246cfd0b7fe7fe8d82c97bbad711470a38d7e1c7303"
+    },
+    {
+      "path": "src/agent_workbench/contracts/delegation.py",
+      "sha256": "f27e5f3e3fc60eb2de4f41caec0b961a09734a7c5511940b8174d397c822467e"
+    },
+    {
+      "path": "src/agent_workbench/contracts/execution_runtime.py",
+      "sha256": "128e8d70b9040f4d390f33281575aa42087e21645a2805ed5bdbf49863d60432"
+    },
+    {
+      "path": "src/agent_workbench/contracts/worker_tools.py",
+      "sha256": "64f95df587cf8287b1f098ac4dee9612cdcba0108baa4cbb66e3916af7db90f2"
+    },
+    {
+      "path": "src/agent_workbench/domain/agent_delegations.py",
+      "sha256": "6b5df7612a69ff1fa97c5a52cd9a18a12fe7c69c3a786e1d4c16d05b2f795d8d"
+    },
+    {
+      "path": "src/agent_workbench/domain/execution_delegations.py",
+      "sha256": "afb2dfc51d0d82d29fb488f6428c5824c24993e8489d8492ad21b43832764b89"
+    },
+    {
+      "path": "src/agent_workbench/domain/worker_tools.py",
+      "sha256": "7b9ac6385953dc9153954d5e30b3762acbd565384d6c17133bd7ef98f8e60238"
+    },
+    {
+      "path": "src/agent_workbench/tools/delegation.py",
+      "sha256": "08d683366ff1fd7298e5802e8e3150b9853b0319bb4caac7be31c0c76c29781a"
+    },
+    {
+      "path": "tests/conftest.py",
+      "sha256": "da27140a22259270e7f2089a23c919632bf9e9ea605cd2ad3f56599c4aa5991f"
+    },
+    {
+      "path": "tests/integration/test_pi_tools_a2a.py",
+      "sha256": "cefaa103b3f5b7017d60c16348ef27994f1e1aa4bfbf209bb113dc2ba4237714"
+    },
+    {
+      "path": "tests/integration/test_pi_worker_tools.py",
+      "sha256": "02932c98afec0b844ce75221807441d3fffac5ed0f5e7702be8899849f802aee"
+    },
+    {
+      "path": "tests/integration/test_ultra_node_suite.py",
+      "sha256": "ac0c9c2bb7fe320d92e1eea3ebf4cf6d3eb9eaf14e30c58bd6c1a6beb29225cd"
+    },
+    {
+      "path": "tests/support/pi_api.py",
+      "sha256": "eb8371dd64f3f5fe5e6698a4e92a6ff6972614a7e730d6f0235602946a772ef1"
+    },
+    {
+      "path": "tests/support/pi_executor.py",
+      "sha256": "08772f83596acf02d4773fc850c75ad23c57839d23f4635817347bad7c88b91f"
+    },
+    {
+      "path": "tests/unit/test_worker_file_backend.py",
+      "sha256": "ae6c544d6975fd92323d1d34561628a3e5eb15a2bb052bd678678d909733b930"
+    },
+    {
+      "path": "web/openapi.json",
+      "sha256": "7c80b3b4bf86ea64c1d918a1d3357dcf0518247cd629c73daadef8e752a46db5"
+    },
+    {
+      "path": "web/src/api/generated/schema.d.ts",
+      "sha256": "6bda65ac1cfca80672ecf07dcbc90eb80c86e7b021e0fa18de9ab29b6886d383"
+    },
+    {
+      "path": "web/src/console/Ultra.tsx",
+      "sha256": "f90fb16dff2393ba6a94ae8a8469510cf9eaa632e50a86d5e6106eb752492ea3"
+    },
+    {
+      "path": "web/src/console/Workbench.tsx",
+      "sha256": "e43f065a70be31ff6c3251ad115af68a8c0530aa31fb5ef2117f547c9542ec0b"
+    },
+    {
+      "path": "worker/package-lock.json",
+      "sha256": "ab57d24c6b01cbb597b3729575c77190eda5bbd482a3dc8380ef2b04ff3aa1cf"
+    },
+    {
+      "path": "worker/package.json",
+      "sha256": "5305a2ccca2a10071de7fa5b874fd66af0c575d7036cce315739dedf2e212552"
+    },
+    {
+      "path": "worker/src/executor.ts",
+      "sha256": "8c2655a2af65a0327be7e06817dd3a8a61a6afee72842e7bda6ae986a000955a"
+    },
+    {
+      "path": "worker/src/pi-runtime.ts",
+      "sha256": "5f43fc0d12682ee25db8e6c745a05494e9aadd63b07643a2b7cd04d8b98d15f8"
+    },
+    {
+      "path": "worker/src/remote-tools.ts",
+      "sha256": "1a078eca128c532b0598b99f3bd1cb48f9bc5bfe470edba9cc8102c867c2bf1a"
+    },
+    {
+      "path": "worker/src/server.ts",
+      "sha256": "446f1915954718d504e8a7aea3f07611bde03c9b4c71efd00d1e6b207e86adc5"
+    },
+    {
+      "path": "worker/src/store.ts",
+      "sha256": "d80405869baa0701953f0d363f31bc52c55fdaf0088d847bcf3402095190e4d3"
+    },
+    {
+      "path": "worker/src/task-package.ts",
+      "sha256": "a29bf2c3d77cea10b001f17fc58e3b7ccab5f50f9982ac3616f2c800f8499a19"
+    },
+    {
+      "path": "worker/test/remote-tools.test.ts",
+      "sha256": "f60cec354cb02753272663abb0c7e2564404b98647c94460a7d72137a9ba6aff"
+    },
+    {
+      "path": "worker/test/tools-a2a-server.ts",
+      "sha256": "cea26a8bd1540d7dd20875bb3f265c7f51a2e98655e513072a170d6c93efe9c0"
+    },
+    {
+      "path": "worker/vendor/pi-tools/LICENSE",
+      "sha256": "0457f5bcec3b3b211605dfb5d1a49042fd638f3686a410fe099c24a25af13c48"
+    },
+    {
+      "path": "worker/vendor/pi-tools/bash.js",
+      "sha256": "296af7ae321cc5510c4352cb5161f411af56f2cf4ea4dcc527b40f0533ee9514"
+    },
+    {
+      "path": "worker/vendor/pi-tools/edit-diff.js",
+      "sha256": "9fb0c9a5c3f289fa1f7cd7b76bfcd5470817f984421581dbff35aee4216c5bc4"
+    },
+    {
+      "path": "worker/vendor/pi-tools/edit.js",
+      "sha256": "908587d1cdb6e2c57c34d5bc23e4a13e4cfb87caab0335cae2d784667548e006"
+    },
+    {
+      "path": "worker/vendor/pi-tools/file-mutation-queue.js",
+      "sha256": "d8f52779b97cb9ed989e2bdf016686a93dd9df6329d3cefc59428b653ce94a03"
+    },
+    {
+      "path": "worker/vendor/pi-tools/find.js",
+      "sha256": "afd1e4a76c264a8afb99c8f2953c3fecf7b9ea91322e101608a59f453e87bfdd"
+    },
+    {
+      "path": "worker/vendor/pi-tools/grep.js",
+      "sha256": "e63f4cdce65696e36a013b2b74d2378f2bd58fa53b14a57e136ab7929de9af30"
+    },
+    {
+      "path": "worker/vendor/pi-tools/index.d.ts",
+      "sha256": "a45dbe4027757418ea10fb22f3d701e76949f477f648623219d3550a2858870c"
+    },
+    {
+      "path": "worker/vendor/pi-tools/index.js",
+      "sha256": "f24d073f60fa4e948cc0b4cdd80f2c90dc7aa9809b974fac211b8b2a05ce99c0"
+    },
+    {
+      "path": "worker/vendor/pi-tools/output-accumulator.js",
+      "sha256": "e0d681bd2a471ca5b35bd0e8068d3474f10d39989bd4bbc7c5e1e2a31490062e"
+    },
+    {
+      "path": "worker/vendor/pi-tools/provenance.json",
+      "sha256": "73df06495bb787cd813a6e3e053e2092873202391a3ba90aaeffb60aec704000"
+    },
+    {
+      "path": "worker/vendor/pi-tools/read.js",
+      "sha256": "6586a1830b9380a79b071eeda5db829fdf1ed0cdd8cd4a96a407c934315818b1"
+    },
+    {
+      "path": "worker/vendor/pi-tools/remote-path.js",
+      "sha256": "81a14c5754496d1e5b5e301ea6773b8dbe1136bade6f605d7b9e4b7459b0a166"
+    },
+    {
+      "path": "worker/vendor/pi-tools/truncate.js",
+      "sha256": "2d35dba41fe40c0235c8d23adf9cda644b97c926c47c11ab5097a996adeeba2f"
+    },
+    {
+      "path": "worker/vendor/pi-tools/write.js",
+      "sha256": "62d00de8a6c0a3eefb419fc2d3a263678ecdc1c368cade4d18e5c4d98771d04b"
+    }
+  ]
+}

@@ -1,0 +1,190 @@
+{
+  "base_commit": "b7e0c2c63bc0e0a6e774021fa8646f220790121d",
+  "working_tree_changes": [
+    {
+      "path": ".env.example",
+      "sha256": "4c743e600d297476516618ef42a120bc6633773332a8eb1d0c949b61c70a6fd5",
+      "bytes": 6797
+    },
+    {
+      "path": "docs/implementation-status.md",
+      "sha256": "62457617c45826c962aa2c9592f1b21f2c5fde96ab2da9af4e419b34adafd4d4",
+      "bytes": 50551
+    },
+    {
+      "path": "migrations/versions/d240a68c917e_binary_analyses.py",
+      "sha256": "33e0199a123fbfb0824ae5484d72588b363be039dc91eb02ee3422158d653fb2",
+      "bytes": 2219
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "b5d5ec8e044a45a6c8d64249dbde434b9da85921e21af0037001c900b9f887f3",
+      "bytes": 4254
+    },
+    {
+      "path": "reports/binary-analysis-v1-implementation.md",
+      "sha256": "55bf56b1ec28ed92f5e5db690773361b030a520e4748068336d5c3a10836df50",
+      "bytes": 17661
+    },
+    {
+      "path": "scripts/accept_binary_analysis.py",
+      "sha256": "8b8bec094052499bba3e8dc01f88c3b33edb1bd550d89732bb4bf425e6972384",
+      "bytes": 15895
+    },
+    {
+      "path": "src/agent_workbench/agent/middleware/working_context.py",
+      "sha256": "1d00e10c3f91a1b856ec0935991678518dc99aeaee5783651a718f108eca38a1",
+      "bytes": 2834
+    },
+    {
+      "path": "src/agent_workbench/agent/prompts/system.py",
+      "sha256": "06752fb5d5866d79779e577fb43316ad0554feea2ee195d3b19f2ce583cba5dd",
+      "bytes": 5489
+    },
+    {
+      "path": "src/agent_workbench/api/app.py",
+      "sha256": "d5c89b4b3a06bf90bed8908ef96237e48be453e67031bd7f4724170c9bc7008d",
+      "bytes": 9961
+    },
+    {
+      "path": "src/agent_workbench/api/attachments.py",
+      "sha256": "2a38d8a901bafebc6d8a05347ea343e072dcf18b915a4987f70ace32a15a38c6",
+      "bytes": 14009
+    },
+    {
+      "path": "src/agent_workbench/config/settings.py",
+      "sha256": "ed36413593fd644c40e5c34ddbae4881fc2dc69e461a36101627e43ef56b508d",
+      "bytes": 11882
+    },
+    {
+      "path": "src/agent_workbench/contracts/binary_analysis.py",
+      "sha256": "c9a3af2ed4d3ffd65703c08558280a04a43fd66be41166712207d84a39b85102",
+      "bytes": 2826
+    },
+    {
+      "path": "src/agent_workbench/domain/attachment_parser.py",
+      "sha256": "4bb166e72928c0978ec932f7a018809b1e7804093c6dabf72cd0c10ea6de504e",
+      "bytes": 5957
+    },
+    {
+      "path": "src/agent_workbench/domain/attachments.py",
+      "sha256": "49ade9efa5d017d767ac98c419f98e24fb66ca1f5ad0fc8b8e7974cb0e11a848",
+      "bytes": 13649
+    },
+    {
+      "path": "src/agent_workbench/domain/binary/__init__.py",
+      "sha256": "c70da2be5f43d9b9d10b1eb95d7a678719d4f580126001a64b5182435284443d",
+      "bytes": 68
+    },
+    {
+      "path": "src/agent_workbench/domain/binary/detect.py",
+      "sha256": "4ae8bc7f115b27da6c439948d8e33664f19d95378fb87560d17298db6f81f71d",
+      "bytes": 1756
+    },
+    {
+      "path": "src/agent_workbench/domain/binary/disasm.py",
+      "sha256": "17c77161463edf86a19318d14df51c01835ae082fe6345819b4b4472d2d62cea",
+      "bytes": 11800
+    },
+    {
+      "path": "src/agent_workbench/domain/binary/elf.py",
+      "sha256": "928f2362ebb95d1ac6e38d0296f40b4e948b3ea20245a508208a8242f2c3f55f",
+      "bytes": 4259
+    },
+    {
+      "path": "src/agent_workbench/domain/binary/model.py",
+      "sha256": "39e7e2061361e47a1a8e6b512042cf3912e084251d6cd686a2f9482ace0f9eab",
+      "bytes": 1195
+    },
+    {
+      "path": "src/agent_workbench/domain/binary/pe.py",
+      "sha256": "3a99bf904e6c5e91dc619ef1d11f81d052d54287bb9b8595510e97acdad2ae68",
+      "bytes": 7087
+    },
+    {
+      "path": "src/agent_workbench/domain/binary/service.py",
+      "sha256": "179064dd3082ac135ed71bccbd663d7f4b9ce7f60c9c42d317789083c8fe8a5c",
+      "bytes": 21745
+    },
+    {
+      "path": "src/agent_workbench/domain/binary/strings.py",
+      "sha256": "297df85f054bb07d2487a6105ead4370282348579b49fca281d3fcf41f4d0389",
+      "bytes": 3311
+    },
+    {
+      "path": "src/agent_workbench/domain/binary/worker.py",
+      "sha256": "f88b66f11a19409c05b7b887e990c71cadf3b108eb4bdc3ea635a723d7109781",
+      "bytes": 5002
+    },
+    {
+      "path": "src/agent_workbench/domain/isolated.py",
+      "sha256": "0f5eaddb237a8ad0383ed6e9f91de0e85a43fcfaf8a530b93cd67c2ddc35bb86",
+      "bytes": 2935
+    },
+    {
+      "path": "src/agent_workbench/persistence/tables.py",
+      "sha256": "d73d88062a6941613880f7b9b14705fa88d55ab7de34027a713efca583680831",
+      "bytes": 58082
+    },
+    {
+      "path": "src/agent_workbench/tools/binary.py",
+      "sha256": "cebcdfe44efc3e26d5403a8d17f48d70f5e784cc035ed420b8f68ed7e905c1e1",
+      "bytes": 4789
+    },
+    {
+      "path": "src/agent_workbench/tools/registry.py",
+      "sha256": "90e672b7dc7fb1a014e81c35148a8b6c319bfa973e0a82f5391a233918ec8e08",
+      "bytes": 10745
+    },
+    {
+      "path": "tests/integration/test_binary_analysis.py",
+      "sha256": "fd7721d59932cca66939fd1788e1321fc0ccd22ab581b8fc8bc3b2ed16315146",
+      "bytes": 16698
+    },
+    {
+      "path": "tests/support/binary_fixtures.py",
+      "sha256": "b376b2f599bf0de020e4d778b35c56ac2f73dc131ecc5840eadb109980a32c52",
+      "bytes": 3602
+    },
+    {
+      "path": "tests/support/binary_isolation_probe.py",
+      "sha256": "548545f372c9f12ca661f0942e14295ccf45b28e96d5a8b94d697a348f88cee7",
+      "bytes": 1568
+    },
+    {
+      "path": "tests/unit/test_binary_analysis.py",
+      "sha256": "3bc4fc36753f474fa3028d1924d8d0a4ec531ae03aa8a0a2d219b87a9dac702b",
+      "bytes": 10303
+    },
+    {
+      "path": "uv.lock",
+      "sha256": "da3ac60095a8f576ba9a903337813f81edc19464a42ccf3259d27cdff4889a6d",
+      "bytes": 296515
+    },
+    {
+      "path": "web/src/api/client.ts",
+      "sha256": "bd3949cf5ec2013273351b7a408661e2d10cf79716ad839ac4e235892fdf5618",
+      "bytes": 22323
+    },
+    {
+      "path": "web/src/api/generated/schema.d.ts",
+      "sha256": "36b69da3fc431321960484b19580f102b9ba1c12860751c0275e66eb9166d9dc",
+      "bytes": 154778
+    },
+    {
+      "path": "web/src/console/Attachments.test.tsx",
+      "sha256": "258afe5fb8f8cb20a91d0abf8e04924a703940e998c6e92e6e0341716c071b29",
+      "bytes": 9062
+    },
+    {
+      "path": "web/src/console/Attachments.tsx",
+      "sha256": "de463ea1e48438f529f11f2a31063cda5adbf9e185d47c156938de17a25d9204",
+      "bytes": 12547
+    },
+    {
+      "path": "web/src/console/labels.ts",
+      "sha256": "021268d3a37defcd912fead9ba05ddab9c56c1b19481b89c5bf79c3ad051e2fc",
+      "bytes": 11612
+    }
+  ]
+}

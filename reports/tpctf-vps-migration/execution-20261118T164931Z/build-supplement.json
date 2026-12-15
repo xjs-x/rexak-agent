@@ -1,0 +1,84 @@
+{
+  "file": "C:\\Users\\HP\\AppData\\Local\\Temp\\rexak-tpctf-build-supplement.tar.gz",
+  "bytes": 22684678,
+  "sha256": "a9a4f6e2334f323f95e7c55b4eeb0ba7dfcace2e6a3817f3a5a68c636387da55",
+  "test_support_files": [
+    {
+      "path": "experiments/decision_memory_ab_comparison_v1/harness.py",
+      "sha256": "cda1b2d4cff81a0a459104d90c00d487ee124bf32b0204a7b3c2b93d9f3f8d8a"
+    },
+    {
+      "path": "experiments/decision_memory_ab_comparison_v1/metrics.py",
+      "sha256": "1e5a737b7f91d61bfbd6c64e72ee1a1070d5a8d117e807e4e8d463b36da77f28"
+    },
+    {
+      "path": "experiments/decision_memory_ab_comparison_v1/prepare.py",
+      "sha256": "23cb197f6c8d649a601c019212afb9c5c438b978c10010a4d06f9967575f40ac"
+    },
+    {
+      "path": "experiments/decision_memory_live_v1/harness.py",
+      "sha256": "5c2157f8d0cfb4f02363f005650fa9dc653df23341c8e13783dbd86e07a2b598"
+    },
+    {
+      "path": "experiments/decision_memory_live_v1/prepare.py",
+      "sha256": "70ffebb54a594aa8c204178283fb44a2eccce605ce2f8ca8a09b6ecd7006a892"
+    },
+    {
+      "path": "experiments/decision_memory_s14c_r2/harness.py",
+      "sha256": "d5844afb8e7f84094ceffa5c82d82e7eafc6afa192e825a6bdbe80f8967d40f5"
+    },
+    {
+      "path": "experiments/decision_memory_s14c_r2/prepare.py",
+      "sha256": "0542a0d34de775cec9ef59058680b93491463b0f2bd05e8c3a8f0665a310ca09"
+    },
+    {
+      "path": "experiments/decision_memory_s14c_r3/harness.py",
+      "sha256": "df672bc4539450d21b76fa93ea4079c527833aba601dba6d7cc5abb4fbbefacc"
+    },
+    {
+      "path": "experiments/decision_memory_s14c_r3/prepare.py",
+      "sha256": "f34d4733f89d6d394f7cda2956f67c96b9eb9f11faa40c18c45cbf7886872df9"
+    },
+    {
+      "path": "experiments/dual_graph_replay/prepare.py",
+      "sha256": "bcffdb34e6981b67952d1087d357fa84a5bc9a42224b1f0febacbe4a8d3f8b52"
+    },
+    {
+      "path": "experiments/dual_graph_replay/replay.py",
+      "sha256": "e0697cc7221f5f32c15897fd9623aa5989f20552e996eb5f50ceaa35a20e229c"
+    },
+    {
+      "path": "experiments/evidence_action_control_reliability_v1/evaluate.py",
+      "sha256": "f17e3d9a0c6f140d448c28a6f1d06bad8f2b7dd3d0fd1412c9b1a78fd19276f1"
+    },
+    {
+      "path": "experiments/evidence_action_control_reliability_v1/evaluator.py",
+      "sha256": "9103b1b63fa204140eb01b3890889474c5feb0179be64bf381eec4cbfb906c01"
+    },
+    {
+      "path": "experiments/evidence_action_control_reliability_v1/prepare_inputs.py",
+      "sha256": "ae4b9693c1a7a745c28aa64a7d74b0a4a59b5fb2a42e4af82d98adafa71883d0"
+    },
+    {
+      "path": "experiments/evidence_action_control_v1/contracts.py",
+      "sha256": "95b7268cf81edc27fd1224d3f7153b92e574e521f239cc5e6c40b66fed74f56c"
+    },
+    {
+      "path": "experiments/evidence_action_control_v1/evaluate.py",
+      "sha256": "4783aea78bd6571fb6a9c1efa7f26bd998b02ebf2b4c920229c0af8c7ab3cd49"
+    },
+    {
+      "path": "experiments/evidence_action_control_v1/evaluator.py",
+      "sha256": "d9f6a852c1048bee807bb4626aa2ac201d5e9aef19fae6b98159bcfb32f9234e"
+    },
+    {
+      "path": "experiments/evidence_action_control_v1/replay.py",
+      "sha256": "237e695d8c45bccf6552aa7863c8d1ccabf94a59fe5d11b4c006c47016d59117"
+    },
+    {
+      "path": "experiments/evidence_action_control_v1/synthetic.py",
+      "sha256": "e09e3addc5423ffc682c48d2f07f68942a37e8e2620c711b921e6b076751e256"
+    }
+  ],
+  "metadata_files": 198
+}

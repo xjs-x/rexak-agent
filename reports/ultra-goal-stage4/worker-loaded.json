@@ -1,0 +1,30 @@
+{
+  "health": {
+    "runtime": "pi",
+    "provider": "bailian",
+    "model": "deepseek-v4.1-flash",
+    "tools": "delegated_kali_and_session_evidence",
+    "protocol": "1.0"
+  },
+  "card_version": "0.3.0",
+  "unauthenticated_status": 401,
+  "interfaces": [
+    {
+      "url": "http://127.0.0.1:8795/a2a",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "active_requests_created": false,
+  "compiled_files": {
+    "worker\\dist\\collaboration.js": "2343b6ee733541a43a2208c16541171cae4822b6112b909ea36599e777e6ca55",
+    "worker\\dist\\evidence.js": "345067065ac54330a101d9dab69004c3492c962ef945ce5b0356fd7d0b73eaa6",
+    "worker\\dist\\executor.js": "fa80c9240623f1ea785c594bd7e6e034b86f4c420f5aa085839d26795ba7182c",
+    "worker\\dist\\model-provider.js": "7892720cbcffc1add68b20c3b4366b8dde1f2fe9a97a355e339d3c65e7d6d0b1",
+    "worker\\dist\\pi-runtime.js": "345a0b1be7c0d2450913a84c4497d92adc9d8fb257dbcc9209b3695c879d5c57",
+    "worker\\dist\\remote-tools.js": "f77664414bcd91ce819c1a530f6f77fc1370861fb1eca2993e9b742ff4486ca4",
+    "worker\\dist\\server.js": "63ef59fc4d264dd730067dab313a3b14a9c60d5fbec4f2bc8ce3d4d78396d57e",
+    "worker\\dist\\store.js": "667c86c3a7f2d0e31c8e3142efb5670c8a2c0d9abc4b0a245d2a878daaa5fb33",
+    "worker\\dist\\task-package.js": "b15d6e4bc20c9b166f3c3adc7c32760db198836fa77df382017fc73e2d629faa"
+  }
+}

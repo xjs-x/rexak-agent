@@ -1,0 +1,9 @@
+{
+  "files": {
+    "C:\\xjs\\rexak-agent\\.env": "d342c545d807ee13e34bba50940e1863d95912eae72fe8503bcd1ac9805ba93e",
+    "C:\\xjs\\rexak-agent\\start-workbench.cmd": "6198ef2229985c5054f8556cbd4c0156eeb5a453e4291049b7f35cd16611952b",
+    "C:\\xjs\\rexak-agent\\data\\settings\\models.json": "43fb1ea8cca22ef4efff6a382d6d91409e7390003a50adf2959f6a46108ea978"
+  },
+  "matches_before": true,
+  "note": "Original .env, model preferences and desktop entry; application DB only queried read-only. 25 paused and 4 recovering Runs preserved."
+}

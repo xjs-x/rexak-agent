@@ -1,0 +1,26 @@
+{
+  "files": [
+    {
+      "path": ".env.example",
+      "sha256": "8d728fc990d0636b73519a93bd52b9c6f5300d4f3b696dd31f0161d028998461"
+    },
+    {
+      "path": "experiments/graph_error_recovery_ab_20261028/run_recovery.py",
+      "sha256": "ffda3d222e47f8eb1c9940b2b0e293880d17bedb4fde87904be81597f54c8957"
+    },
+    {
+      "path": "experiments/graph_error_recovery_ab_20261028/freeze.json",
+      "sha256": "e16a89d58efe1fd07093ffbe4d5a88189895de570a17c67c09869eae2f5916cc"
+    },
+    {
+      "path": "experiments/graph_update_engineering_fix_20261028/model_ab/run_ab.py",
+      "sha256": "e05c2812f71cf7d7d1a9fa0f7628211459216bc4874cd28fea9cb9c1ae52291c"
+    },
+    {
+      "path": "experiments/graph_update_engineering_fix_20261028/model_ab/budget.py",
+      "sha256": "a1868b0d6dc9f7c878ee7263c71455bc5007b540f085a4f55cad1367e977d1fd"
+    }
+  ],
+  "archive_sha256": "d26278061fac502668f6bcea738ff3b51f4f1d06364c0ab3a00dab3a60dd7eb0",
+  "archive_bytes": 149495
+}

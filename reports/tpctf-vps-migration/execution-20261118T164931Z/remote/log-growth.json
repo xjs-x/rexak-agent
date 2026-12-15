@@ -1,0 +1,26 @@
+{
+  "interval_seconds": 10,
+  "before": {
+    "journal_bytes": {
+      "rexak-api": 12021,
+      "rexak-worker": 893,
+      "rexak-runner": 18550
+    },
+    "executor_log_bytes": 21483
+  },
+  "after": {
+    "journal_bytes": {
+      "rexak-api": 12021,
+      "rexak-worker": 893,
+      "rexak-runner": 18550
+    },
+    "executor_log_bytes": 21541
+  },
+  "journal_growth_bytes": {
+    "rexak-api": 0,
+    "rexak-worker": 0,
+    "rexak-runner": 0
+  },
+  "executor_log_growth_bytes": 58,
+  "executor_file_log_rotation": "daily; maxsize 10M; rotate 7; compressed; copytruncate; debug configuration check passed"
+}

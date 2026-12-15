@@ -1,0 +1,13 @@
+{
+  "loaded_worker_health": {
+    "runtime": "mock_pi",
+    "protocol": "1.0"
+  },
+  "final_build_sources": {
+    "worker\\dist\\executor.js": "5420c9bcb5cd18f7dd1a786ce1e3aa4c949d2fe6fef06e3c0a6c93c15922d68c",
+    "worker\\dist\\pi-runtime.js": "b9e124e122e6e7ada9bd99d23578b752adb0660e49cd824fb6d6786c9ac5c153",
+    "worker\\dist\\server.js": "8a237e6d0c99de2e90d4ae959b29a61e7e3b0f3a6375208d5872854cc91c2bff",
+    "worker\\dist\\store.js": "7a849089da3dbeb392e19fab75cc9e06ab2b16beb8e6be2085e4bb41038d0727"
+  },
+  "tests_repeated_after_user_stop": false
+}

@@ -1,0 +1,24 @@
+{
+  "backup": "/var/backups/rexak-agent/20261118T173500391760Z",
+  "auxiliary_backup": "/var/backups/rexak-agent-aux/20261118T173458Z",
+  "separate_credentials_backup": "/var/backups/rexak-agent-credentials/20261118T173458Z",
+  "restore_database": "rexak_restore_20261118t173458z",
+  "restore_data_root": "/var/lib/rexak-restore-20261118T173458Z",
+  "database_restore": "PASS",
+  "artifact_reference_and_hash": "PASS",
+  "checkpoint_and_store_restore": "PASS",
+  "corruption_detection": "PASS",
+  "files_sha256": {
+    "/var/backups/rexak-agent/20261118T173500391760Z/MANIFEST.json": "2e9428b35e47ac441999a65efca3a244d4fa060c12660ee5ce1c95945244d259",
+    "/var/backups/rexak-agent/20261118T173500391760Z/MANIFEST.txt": "ef574a95efc6618f053b58bfb60360982e5dd5ec9f03d911b95e213b1cf974f0",
+    "/var/backups/rexak-agent/20261118T173500391760Z/database.sql": "a97e1a32ed85cbee4bb35061905f689bfbde512b5d1855648fdd27d76ac32984",
+    "/var/backups/rexak-agent/20261118T173500391760Z/artifacts/e6/e6c5ed250d261f7ea22526e4a47f15911eb3e4553fc2015093138f9db2f5ec21": "e6c5ed250d261f7ea22526e4a47f15911eb3e4553fc2015093138f9db2f5ec21",
+    "/var/backups/rexak-agent/20261118T173500391760Z/artifacts/e6/e6c5ed250d261f7ea22526e4a47f15911eb3e4553fc2015093138f9db2f5ec21.meta.json": "c9f418e5c20883b5b785db3ab331a8d1b53d55ff082945fb1f59429665da6d50",
+    "/var/backups/rexak-agent-aux/20261118T173458Z/settings-skills.tar.gz": "168232da2046afea3ca53afe0ac0895708ed8c828ed85247ce9c6be7dd765e31",
+    "/var/backups/rexak-agent-aux/20261118T173458Z/kali-data.tar.gz": "33d25df99449258b0dd4703e70abd9ba7ef9ad3697baaf2b8d5bef0033cbf937",
+    "/var/backups/rexak-agent-credentials/20261118T173458Z/configuration.tar.gz": "836fa5126bc33b70c298c208ce3ecb5af1f091d3b38e45bbb6ecc8a4de8167dd",
+    "/var/backups/rexak-agent-credentials/20261118T173458Z/roles.sql": "b89454bcd0fefd0c3eab23b29f641dca5cb4eacc6af84eee1f45781fa2f0a35e",
+    "/var/backups/rexak-agent-credentials/20261118T173458Z/kali-hostkeys.tar.gz": "d0cd06b7c0a5863a5b696ab97ff1e889d55a08dfc025959539fc4a2566f1dc94"
+  },
+  "source_database_or_volume_deleted": false
+}

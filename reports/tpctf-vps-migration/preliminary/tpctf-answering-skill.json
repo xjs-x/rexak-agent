@@ -1,0 +1,13 @@
+{
+  "skill_id": "ff587875-7523-4ed0-aacd-90ec701d9b21",
+  "name": "tpctf-answering",
+  "description": "TPCTF 2026 初赛答题协议参考。用于已获用户授权的比赛实例、附件、VPN 与答案提交；不包含出题流程，不授权启动新比赛。",
+  "source": "user:web:tpctf-answering",
+  "enabled": true,
+  "version_id": "8c365dda-e828-4626-9a5b-ae0744966281",
+  "package_hash": "81c80f62d7336ad65745101d03457565751b200fa432611073b28e0678fd3fd0",
+  "label": "",
+  "diagnostics": [],
+  "project_ids": [],
+  "default_for_projects": []
+}

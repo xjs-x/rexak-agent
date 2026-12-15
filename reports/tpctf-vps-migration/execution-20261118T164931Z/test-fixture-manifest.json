@@ -1,0 +1,102 @@
+{
+  "files": [
+    {
+      "path": "experiments/graph_error_recovery_ab_20261028/metrics.py",
+      "bytes": 2469,
+      "sha256": "b44da843f5246178c93384b94a453f6a82d23c431b75d2f533595f58d86ce231"
+    },
+    {
+      "path": "experiments/graph_error_recovery_ab_20261028/reliable_transport.py",
+      "bytes": 7387,
+      "sha256": "7dedc4f645986ffd178b5136b891606c8bc3e4f32c745526da426c0729b366e4"
+    },
+    {
+      "path": "experiments/graph_update_engineering_fix_20261028/baseline-source/src/agent_workbench/domain/session_graph.py",
+      "bytes": 11064,
+      "sha256": "525ac773ec4cde789fcb27af0ca77a05cc8efa902c42893c9de4ab8627b6a576"
+    },
+    {
+      "path": "experiments/graph_update_engineering_fix_20261028/baseline-source/manifest.json",
+      "bytes": 806,
+      "sha256": "fc30de679f4518d7dca53e0563bea7de88d9d602975ad22a7590b72332f90a69"
+    },
+    {
+      "path": "experiments/graph_update_engineering_fix_20261028/history/snapshot-20261028T070507678035Z/manifest.json",
+      "bytes": 8088,
+      "sha256": "387986c9fe11f496679a5a65419c04c673d6bf31d410896101042fba0fc7d02a"
+    },
+    {
+      "path": "experiments/graph_update_engineering_fix_20261028/history/snapshot-20261028T070507678035Z/R1-F01.json",
+      "bytes": 39490,
+      "sha256": "d20f425647712eb41d1aeec4c9681b79ceb378382ab234dad6e6d823103bd393"
+    },
+    {
+      "path": "experiments/graph_update_engineering_fix_20261028/history/snapshot-20261028T070507678035Z/R1-F02.json",
+      "bytes": 47402,
+      "sha256": "c85be5436a0662b0c024915079788574ca9bfc6e6fe53a0726ba97af1ad9dc91"
+    },
+    {
+      "path": "experiments/graph_update_engineering_fix_20261028/history/snapshot-20261028T070507678035Z/R1-F03.json",
+      "bytes": 44339,
+      "sha256": "44926a13ffbdece985f62f40b4dcc73df3785f718e5c7127be0b066455920dd0"
+    },
+    {
+      "path": "experiments/graph_update_engineering_fix_20261028/history/snapshot-20261028T070507678035Z/R2-F01.json",
+      "bytes": 26409,
+      "sha256": "c73590502d6459b52bb7f04dadc06e1eb8f2f3e6db8251b17a744b1645d1fa30"
+    },
+    {
+      "path": "experiments/graph_update_engineering_fix_20261028/history/snapshot-20261028T070507678035Z/R2-F02.json",
+      "bytes": 39357,
+      "sha256": "e6e390b562bad88a5f8ae5359a0b88410bb408164b5c8d4b24f2849ffa764cc6"
+    },
+    {
+      "path": "experiments/graph_update_engineering_fix_20261028/history/snapshot-20261028T070507678035Z/R3-F01.json",
+      "bytes": 63593,
+      "sha256": "abe24f34e1f115e68c393fc38fb213d69713b1468144654ce43a1740db96f90e"
+    },
+    {
+      "path": "experiments/graph_update_engineering_fix_20261028/history/snapshot-20261028T070507678035Z/R3-F02.json",
+      "bytes": 77937,
+      "sha256": "e0585931235783a94d4d81089a6cd2163cc935cffd3f91d1421a764562e5a0d2"
+    },
+    {
+      "path": "experiments/graph_update_engineering_fix_20261028/history/snapshot-20261028T070507678035Z/R3-F03.json",
+      "bytes": 77114,
+      "sha256": "7736dac12df6785d47014f30b712519880459d7f767c9482961d649c06333048"
+    },
+    {
+      "path": "experiments/graph_update_engineering_fix_20261028/history/snapshot-20261028T070507678035Z/R4-F01.json",
+      "bytes": 23791,
+      "sha256": "3b2bbcd0a88874fe651c4e4b6149685ee3247e010fbb4ec49613ec91283faee8"
+    },
+    {
+      "path": "experiments/graph_update_engineering_fix_20261028/history/snapshot-20261028T070507678035Z/R4-F02.json",
+      "bytes": 29256,
+      "sha256": "848c2f019c3bf085c549bf249a10aac9921ee14e46cb3a28130b65757d9829f5"
+    },
+    {
+      "path": "experiments/graph_update_engineering_fix_20261028/history/snapshot-20261028T070507678035Z/R4-F03.json",
+      "bytes": 37181,
+      "sha256": "95ab2d2d875d20cd754a746e9c49f5d06ce885ebf88e9da98385f996b825f160"
+    },
+    {
+      "path": "experiments/graph_update_engineering_fix_20261028/history/snapshot-20261028T070507678035Z/R6-F01.json",
+      "bytes": 17675,
+      "sha256": "b9320e12ad1162a787f77e020518104dc1aa75bcd7875f74115b56cf3f416bf7"
+    },
+    {
+      "path": "experiments/graph_update_engineering_fix_20261028/history/snapshot-20261028T070507678035Z/R6-F02.json",
+      "bytes": 21968,
+      "sha256": "9b567a7f14ca3591499da23ada7b71b0bd3e9b8eb0dd857c9a88430943c29666"
+    },
+    {
+      "path": "experiments/graph_update_engineering_fix_20261028/history/snapshot-20261028T070507678035Z/R6-F03.json",
+      "bytes": 26582,
+      "sha256": "b03a1168133c6e02f75a3130bd0691204f9f67b31c10949aaaa72dc89802d721"
+    }
+  ],
+  "archive_sha256": "d9b399cde8c2b4d9f097784ffe67f088753708de794ed917a821207ab44f5620",
+  "archive_bytes": 105114,
+  "purpose": "Existing no-model graph regression test imports and frozen redacted fixture inputs; no experiment results or runtime logs"
+}

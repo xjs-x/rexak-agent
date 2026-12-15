@@ -1,0 +1,12 @@
+{
+  "src/agent_workbench/domain/missions.py": "3f1a7d1a34d5e41ac3a33cf4700833a987aad141c867d65e54cca60e1d92a0f6",
+  "src/agent_workbench/domain/worker_traces.py": "d559ead65b5ca91b3d1d6006eaa22a643cdbffc96dc166ef7e4d6bb2b7099196",
+  "src/agent_workbench/runtime/runner.py": "f6c93dc043b79b225c7ec90611fa52f96fb0d4b7407aeb88354503602c1c3814",
+  "src/agent_workbench/integrations/mcp_runtime.py": "64d7951afd82b2af2449f1b2c8525df5fa7526849790f160baafca50acc2a8b7",
+  "src/agent_workbench/api/mcp.py": "5139f80161e75e175a8e1ef255781d2eb98982a64f748cc7dc73b563baca44c5",
+  "src/agent_workbench/domain/mcp_client.py": "a0dfb7dcb99963526cca82ee7feb2c635ffebb5b46c61a85da95a0b241ee7c06",
+  "src/agent_workbench/agent/middleware/collaboration.py": "838ce4b746f5c8ced71462052b3c7a494e49f34f8dc49a83f3ba51123b1e8d86",
+  "tests/integration/test_architecture_p1.py": "b486822076dd83b57b83dab12d044f2898bb26fca061af8a3108ecb7dbd38f4b",
+  "tests/integration/test_mcp_inline.py": "0079ba062b19c07c7a7665cf27df1d3e89bbc010c67098b5def4e42229377ade",
+  "docs/implementation-status.md": "1e3be29a520576eb67ab1f36b337bea15889b89d224528b710729539e631ef70"
+}

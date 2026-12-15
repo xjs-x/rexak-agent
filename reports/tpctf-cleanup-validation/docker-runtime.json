@@ -1,0 +1,11 @@
+{
+  "container_image": "sha256:d5e628f086f366cfacc5e7f4e28d842f74d4a7ed11901f4b5c56b9a976bf7157",
+  "started_at": "2026-11-23T13:30:59.955656773Z",
+  "health": "healthy",
+  "ssh_port": 22222,
+  "no_vpn_mount_or_privileges": true,
+  "entrypoint_sha256": "ef5108d40855c9f7b8d95142fe286bb206b2f45dc2a664e48b27be2580d1f7ca",
+  "vpn_module_exists": false,
+  "wireguard_binary": null,
+  "dnsmasq_binary": null
+}

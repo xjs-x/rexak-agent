@@ -1,0 +1,33 @@
+{
+  "branch": "master",
+  "head": "94bd7317210ebeb62276554e7d2cafb268adaee2",
+  "tracked_modified": 38,
+  "tracked_deleted": 10,
+  "untracked_enumerated": 38630,
+  "staged_entries_unchanged": true,
+  "python": {
+    "passed": 1399,
+    "skipped": 3,
+    "deselected": 3
+  },
+  "worker": {
+    "passed": 66,
+    "skipped": 0
+  },
+  "web": {
+    "passed": 73,
+    "files": 12
+  },
+  "executor_windows": {
+    "passed": 68,
+    "skipped": 60
+  },
+  "launcher_delta": {
+    "passed": 9
+  },
+  "pyright_errors": 0,
+  "active_ruff": "PASS",
+  "whole_repository_ruff": "FAIL: historical non-product files",
+  "desktop_api_only_smoke": "PASS",
+  "real_model_or_target_experiment": "NOT_RUN"
+}

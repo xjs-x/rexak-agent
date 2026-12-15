@@ -1,0 +1,112 @@
+[
+  {
+    "path": "src/agent_workbench/api/app.py",
+    "before": "89c0104a96c76115a469ba50ae74951e01f6d247fdc2198339d9751acac53fac",
+    "after": "0435dcca9e49708f848997c25e6c31c9d9f63addff37fe645fba3389d3cfa6f9"
+  },
+  {
+    "path": "src/agent_workbench/api/worker_traces.py",
+    "before": null,
+    "after": "4bc398a9a8d5f751aa6a3de78822a812e3e0194323b8e26b542b49c44b0d0a3c"
+  },
+  {
+    "path": "src/agent_workbench/contracts/delegation.py",
+    "before": "c1a8f5342de7d6a1bf9a30342c125e283d123ce30f429f17f065347daafee11b",
+    "after": "5cb523c9fb902a149b4c7957c6da5ffe913b2590f3ecafe4a1b634c6af658809"
+  },
+  {
+    "path": "src/agent_workbench/contracts/worker_evidence.py",
+    "before": "3f708b52f279455c41b366bb0bf044121d9f8bb84e75ba0eca2373c416860ae6",
+    "after": "3771c228223d3564be9cd46a16f0054b62e5a079598be2e2d2dba298504583ab"
+  },
+  {
+    "path": "src/agent_workbench/contracts/worker_traces.py",
+    "before": null,
+    "after": "6fd2a0502c5c2cf09ef14f8ffbfd3fd92caccc8641f6acb881e6a1ba0818e09c"
+  },
+  {
+    "path": "src/agent_workbench/domain/agent_delegations.py",
+    "before": "bf54e2cfb5757064192d5e4fed9576e97784169fe92baf861bd52f94ead99705",
+    "after": "306e74585961f0244c5b6ac6a1fc8bcca0989fbf37da28585d8ada6be382661c"
+  },
+  {
+    "path": "src/agent_workbench/domain/worker_evidence.py",
+    "before": "0a23865b684c6a1bc2f6078fe018609f070a2f6f90a304e80c5545d01fbc4d56",
+    "after": "50febe03b75a96f9c13d136aeff4c8d7aa1cc085ad16356811b86f07e8d7f288"
+  },
+  {
+    "path": "src/agent_workbench/domain/worker_traces.py",
+    "before": null,
+    "after": "a45a770b05b801efe90b1c53d7522f8a81ebb7d9d20a14498aab9f3fd0435531"
+  },
+  {
+    "path": "src/agent_workbench/runtime/work_items.py",
+    "before": "e105902dea3e3748a24bc8e8eb955d994fdb27b39678fde718c7220af430e0c3",
+    "after": "49b9e177de50b14a5361679984b9a2d58bb4d9ddfd157e87243a1089365c8233"
+  },
+  {
+    "path": "src/agent_workbench/tools/registry.py",
+    "before": "46d58e08ba982b9c5e7f94ca44195acac44598da9cfb560a4261a4ca154268c8",
+    "after": "b429c300daad5bf0111832f858fd7f47956ecd827e58dc840d253f711ff0c34c"
+  },
+  {
+    "path": "src/agent_workbench/tools/worker_traces.py",
+    "before": null,
+    "after": "9574c4ccb8e5914c0f0d289eb3a2961e4aa28de74277381e044165ded8a70835"
+  },
+  {
+    "path": "tests/integration/test_worker_traces.py",
+    "before": null,
+    "after": "f58f5456a7296edd2b70c41675bf29a38eb1929f4ea5ed1ba1cd608da85fb46a"
+  },
+  {
+    "path": "worker/src/evidence.ts",
+    "before": "ef94d75b68d2ee2f304d60b879f38164e91d947f7a9aa2d8ae92cf05254eecac",
+    "after": "1a3e652bbdce3a3fd2c7d43c1e741420ef0e7eb4bbc2b95542e5ae7da94887a8"
+  },
+  {
+    "path": "worker/src/task-package.ts",
+    "before": "fe4538342c629c364485dc72c6619732c05830b9e08d9f6b9f600bd625ef40e8",
+    "after": "27cc33cf0bd05088e5ca2bc8b9cd7612ddea0ee2e851b9bf409bb91d6a09a04d"
+  },
+  {
+    "path": "worker/src/trace-contract.ts",
+    "before": null,
+    "after": "97ec2f494826484ad5fdd290d21b18450f1b842d6615d4ab4f4fe5b3441b3cb6"
+  },
+  {
+    "path": "worker/test/evidence-a2a-server.ts",
+    "before": "0844b6a3e0683c34df9afca075dec2de576a07bbcb4d19357bd024db5d8ccc8d",
+    "after": "b6d6eb0159ac38c1cd42eb782e5cdc62664ebb7a3dc48acbfcb9571dba9ee687"
+  },
+  {
+    "path": "worker/test/evidence.test.ts",
+    "before": "3e918bce92ebc7dce44dececdc8541b5c68357289d53560da2eb08cfda5a1a1e",
+    "after": "e2b0d9364db7814ebc259ba639cc84a607bc79280f06904590e77f1be719c892"
+  },
+  {
+    "path": "web/src/api/client.ts",
+    "before": "9888945b5cc403e708501f71564ed236e341a8b2bee6f7e8d4bedd4958628ec7",
+    "after": "a130198463b76db635d662ef76220c081d5d47a242c4012248649a6029f88723"
+  },
+  {
+    "path": "web/src/pages/TaskWorkspace.tsx",
+    "before": "3d6ae09ac7f94607ca075c03c42f92585b75fdcc41e132c4abf72779427284d5",
+    "after": "2d42783acab2fc49a01a12e437ca470470ade3c84bcd534a5b6d1994254052bf"
+  },
+  {
+    "path": "web/src/pages/WorkerTraceSearch.test.tsx",
+    "before": null,
+    "after": "75f613403ad12aecf32b3d4183d719045aa636e4d2da4de39169c397b19a6d32"
+  },
+  {
+    "path": "web/src/pages/WorkerTraceSearch.tsx",
+    "before": null,
+    "after": "eac5423e730dde21f4a331307d2cff041e7ad33306b534c7f13f285a21e205e0"
+  },
+  {
+    "path": "web/src/api/generated/schema.d.ts",
+    "before": "355ea02a7622f21ec7d10a95bd5561038bc3b546e233c24152bbdb6c32ea4137",
+    "after": "f7f290924fd069aad6e25f3bb8080d48e32c8e870361e3d41a585f32be197042"
+  }
+]

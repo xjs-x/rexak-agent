@@ -1,0 +1,24 @@
+{
+  "result": "synthetic-goal-result: recovered-clue; historical-tool-output=true; prior-supplement=true",
+  "route": "Worker bash -> read_evidence -> report_finding; Main sent stage4-main-clue; new Worker reused actual tool history",
+  "main": "Selected continuation and stopped redundant Worker",
+  "worker": "Executed tools and reported candidate",
+  "evidence_artifact": "9280656b-c0eb-4fc6-8d52-704f0291b2aa",
+  "result_artifact": "33e60fb3-fc7d-5a32-8b67-62fa333943bb",
+  "stop_state": "cancel_requested",
+  "unconfirmed_stop": "945fd300-71b6-5dce-8606-7d5106f4037a",
+  "uncertainty": "Controlled models; no external platform verification",
+  "executor": "Fake Executor",
+  "operation_ids": [
+    "4b8e8e33-4a36-444b-8d10-09087ad4e79d",
+    "f1f49a96-0410-422c-899b-8279647cb72f",
+    "7c86a804-b497-4850-b4f4-b493b29b0c9f",
+    "8f8f1170-8be6-4557-bc82-18e1638b85bf",
+    "6b9ea144-f174-4be8-9c39-a2295efc0bd7",
+    "17377147-6c31-4269-b8de-8fc667b0aaaa",
+    "750f38dc-2c3c-439b-bf55-8127f1c38907",
+    "2955ace2-045e-4b17-b7b3-0c5a56356bb9",
+    "bac15d68-ef57-435d-ad40-931de434cbf1",
+    "cd4940d4-2b71-4025-a577-56a3af0b1c24"
+  ]
+}

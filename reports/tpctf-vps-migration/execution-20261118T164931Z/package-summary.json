@@ -1,0 +1,8 @@
+{
+  "evidence": "C:\\xjs\\rexak-agent\\reports\\tpctf-vps-migration\\execution-20261118T164931Z",
+  "archive": "C:\\Users\\HP\\AppData\\Local\\Temp\\rexak-tpctf-source-20261118T164931Z.tar.gz",
+  "files": 754,
+  "source_bytes": 7409613,
+  "archive_bytes": 1918200,
+  "archive_sha256": "6e71c7a553ae62288656cd0226903e222c763117296ebdda5173d95f64af15e0"
+}

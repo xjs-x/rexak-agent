@@ -1,0 +1,45 @@
+{
+  "counts": {
+    "runs": 58,
+    "sessions": 56,
+    "model_calls": 491,
+    "tool_operations": 687,
+    "artifacts": 1920
+  },
+  "worker_model_calls": 75,
+  "nonterminal": [
+    [
+      "f6de1c46-b903-4bb8-9066-e65267db2e9a",
+      "paused",
+      null,
+      null
+    ],
+    [
+      "5daf1474-5f5d-4f02-983a-11fc82761c1e",
+      "paused",
+      null,
+      null
+    ],
+    [
+      "870f8879-5d83-4fea-a5f6-5cb30ef9d3c1",
+      "paused",
+      null,
+      null
+    ],
+    [
+      "43555e61-b03d-4e86-b186-660c6d024e3a",
+      "recovering",
+      "runner-local-owner",
+      "2026-11-04 15:15:10.604732+00:00"
+    ]
+  ],
+  "latest_error": [
+    [
+      "error",
+      {
+        "code": "executor_unavailable",
+        "message": "运行基础设施（Executor / Ultra Worker）不可用：ConnectError: All connection attempts failed"
+      }
+    ]
+  ]
+}

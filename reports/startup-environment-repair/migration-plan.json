@@ -1,0 +1,19 @@
+{
+  "current": [
+    "c416a8d2e016"
+  ],
+  "target_heads": [
+    "b903eaf18201",
+    "c416a8d2e016"
+  ],
+  "pending": [
+    "b903eaf18201"
+  ],
+  "existing_migration_sha256": "e7c139972f21661207ba281491f996cdb8da8c4b24f95d4e790d9fe4483b4e07",
+  "business_changes": [
+    "CREATE app.session_graphs",
+    "CREATE app.session_graph_receipts"
+  ],
+  "historical_data_updates": false,
+  "alembic_stamp": false
+}

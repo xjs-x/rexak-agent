@@ -1,0 +1,34 @@
+{
+  "boot_id": "9e3cd1bd-4999-4b39-8163-8e910e7adb07",
+  "runs": 0,
+  "worker_requests": 0,
+  "api_database": {
+    "ok": true,
+    "server_version": "PostgreSQL 16.4 on x86_64-pc-linux-musl",
+    "current_schema": "public"
+  },
+  "worker": {
+    "runtime": "pi",
+    "provider": "bailian",
+    "model": "deepseek-v4.1-flash",
+    "model_source": "controller_shared",
+    "model_configured": true,
+    "tools": "delegated_kali_and_session_evidence",
+    "protocol": "1.0"
+  },
+  "executor_host_public_key_sha256": "71bf730b62a147f27593040fd38f39c2c8bc52d309e7cebcfe1821e58adf4c60",
+  "executor_ledger": {
+    "jobs": {
+      "rows": 13,
+      "sha256": "06d4dc55c9c4ee746addbabfad58125bceb30b1bb6d4618dfce5c5050d94528b"
+    },
+    "terminals": {
+      "rows": 1,
+      "sha256": "efc85ad487e56874744f0aa4ffd501286983506b8621fbf933496a0ba4c5876b"
+    },
+    "files": {
+      "workspaces/9c13c848-89ae-4f0a-85b7-1553bab77593/persistence.txt": "c1cda26362828b69266512052b97cb3729e3b052e4ade47c0a1e3383defe73c7"
+    }
+  },
+  "services_restarted_successfully": true
+}

@@ -1,0 +1,57 @@
+[
+  {
+    "path": "deploy/linux/backup_drill.py",
+    "bytes": 6075,
+    "sha256": "cff7086c6d85663a81971f28604b07834b3151bf445ee21d19e9cdedad7150f5"
+  },
+  {
+    "path": "deploy/linux/bootstrap.py",
+    "bytes": 4131,
+    "sha256": "fd1e1e522eed2f809b85b087c2c9387291263193f45bddb2fd8d7f500cab4701"
+  },
+  {
+    "path": "deploy/linux/compose.yaml",
+    "bytes": 1014,
+    "sha256": "8716e6ec554afcb64a91c5d133fb221c69c17145490adea4a97381ece73e906e"
+  },
+  {
+    "path": "deploy/linux/rexak-api.service",
+    "bytes": 739,
+    "sha256": "8122a4c8cec744724356a17ffc4ecd4f7192b7c96d9f3971472161e5d00e0c75"
+  },
+  {
+    "path": "deploy/linux/rexak-executor.logrotate",
+    "bytes": 210,
+    "sha256": "88404800a32e598d1dd32688daf850c83729d444a43b84d57efeae41e4766f63"
+  },
+  {
+    "path": "deploy/linux/rexak-infrastructure.service",
+    "bytes": 472,
+    "sha256": "30bc2073f113cf00eaa7e79a923c468ab5e698f8a57598d327c61e2bfcb83909"
+  },
+  {
+    "path": "deploy/linux/rexak-runner.service",
+    "bytes": 785,
+    "sha256": "fa61257eedc47436179e5d024237f8f4a39887ceee07941bc21e307bde0c8ad7"
+  },
+  {
+    "path": "deploy/linux/rexak-worker.service",
+    "bytes": 720,
+    "sha256": "51a0d20be93351ded97aaac466b53974846a6247c321f21cdbe8b1d14357e8d8"
+  },
+  {
+    "path": "deploy/linux/validate_storage.py",
+    "bytes": 4298,
+    "sha256": "2006409673c8857f460d0f237de8ab2a50df46651bea49c74960a80c4eba6207"
+  },
+  {
+    "path": "open-tpctf-console.cmd",
+    "bytes": 104,
+    "sha256": "15ee0457553a41f9876704b26efe76ea94ab90395a6e39f1c704937b9e1eeb8c"
+  },
+  {
+    "path": "scripts/open_tpctf_console.ps1",
+    "bytes": 2033,
+    "sha256": "b99231a27f0021416d38e4bc052a16abd958e4ec99d833e8a3fffce477ced3c2"
+  }
+]

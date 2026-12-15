@@ -1,0 +1,239 @@
+{
+  "status": "已完成",
+  "date": "2026-11-29",
+  "baseline": {
+    "rexak": {
+      "head": "94bd7317210ebeb62276554e7d2cafb268adaee2",
+      "branch": "master",
+      "unstaged_modified": 124,
+      "unstaged_deleted": 10,
+      "untracked": 41329,
+      "staged": 0,
+      "status_signature": "329299c2ec64422f39fd6632cfa2bae869882f53ff54b4aa3b1d6ffb47710cf2"
+    },
+    "baize": {
+      "head": "db6dc2c83e1815012087dfa63168c6718d076e2f",
+      "branch": "main",
+      "clean": true
+    },
+    "delivery_manifest": {
+      "checked": 94,
+      "different": 0
+    }
+  },
+  "previous_delivery": {
+    "python": {
+      "passed": 1452,
+      "skipped": 3,
+      "deselected": 6
+    },
+    "worker": {
+      "passed": 65,
+      "skipped": 13
+    },
+    "web": {
+      "passed": 84
+    },
+    "origin": "历史交付日志，未计入本轮测试"
+  },
+  "existing_tests": {
+    "python_first_group": {
+      "passed": 23,
+      "seconds": 34.52
+    },
+    "worker_catalog": {
+      "passed": 4,
+      "skipped": 0
+    },
+    "python_work_item_and_context": {
+      "passed": 8,
+      "seconds": 36.46
+    },
+    "worker_message_with_isolated_postgres": {
+      "passed": 3,
+      "skipped": 0,
+      "seconds": 8.017
+    },
+    "python_delegation_and_restart": {
+      "passed": 3,
+      "seconds": 32.59,
+      "worker": "仓库已有 worker/dist，回环 Node A2A，模拟模型，未重建"
+    },
+    "total": {
+      "python_passed": 34,
+      "worker_source_passed": 7,
+      "skipped": 0
+    }
+  },
+  "isolated_observations": {
+    "sleep_control": {
+      "before": "sleeping",
+      "after_dispatch": "sleeping",
+      "dispatcher_returned_old": false,
+      "calls_on_old": 1,
+      "last_role": "tool",
+      "end": true,
+      "event_claimed_by_old": false,
+      "in_checkpoint": false
+    },
+    "sleep_interleaved": {
+      "before": "sleeping",
+      "after_dispatch": "running",
+      "dispatcher_returned_old": true,
+      "calls_on_old": 2,
+      "last_role": "ai",
+      "end": true,
+      "event_claimed_by_old": true,
+      "in_checkpoint": true
+    },
+    "main_mcp_cancel": {
+      "remote_writes": 1,
+      "pre_cancel": "unknown",
+      "replay_same": true,
+      "receipt_status": "cancelling",
+      "runner_status": "cancelled",
+      "runner_detail": "已确认取消",
+      "mission_after": "cancelled",
+      "run_after": "cancelled",
+      "operation_after": "unknown",
+      "delegation": null,
+      "job": null
+    },
+    "inline_observation": {
+      "publication": "persisted",
+      "trust": "unverified_candidate",
+      "notify_main": false,
+      "missionscope_hits": 1,
+      "work_item_filter_hits": 0,
+      "attempt_filter_and_step_ref_hits": 0,
+      "host_filter_and_step_ref_hits": 1,
+      "pages_have_more": false,
+      "returned_record_has_correct_work_item_and_attempt": true
+    },
+    "mcp_pool_terminal": {
+      "distinct_owners": 4,
+      "initial_pool_size": 4,
+      "closed_tasks": 4,
+      "keys_after_terminal_sweep": 4,
+      "weakrefs_alive_after_sweep": 4,
+      "keys_after_service_shutdown": 0,
+      "weakrefs_alive_after_service_shutdown": 0
+    },
+    "sleep_after_official_END": {
+      "old_calls": 1,
+      "official_end": true,
+      "last_message": "tool",
+      "eligible_before_dispatch": [
+        "completed",
+        "model_finished"
+      ],
+      "unknown_leaf": [
+        "recovering",
+        null
+      ],
+      "settled_leaf": [
+        "completed",
+        "model_finished"
+      ],
+      "event_claimed_by_old": true,
+      "eligible_after_dispatch": [
+        null,
+        null
+      ]
+    },
+    "mcp_pool_active_mission": {
+      "old_run": "completed",
+      "new_run": "running",
+      "mission": "active",
+      "seconds_after_successor_connected": 32,
+      "different_connection_generations": true,
+      "pool_keys": 2,
+      "old_task_alive": true,
+      "new_task_alive": true,
+      "old_stdio_SDK_list_tools_succeeded": true
+    },
+    "worker_mcp_authorization": {
+      "measurement": "调用真实 CollaborationService.locked，计数包装保持原返回与事务",
+      "server_list": 1,
+      "named_discovery": 2,
+      "new_echo": 4,
+      "replay": 2,
+      "echo_succeeded": true,
+      "same_operation_on_replay": true
+    }
+  },
+  "environment": {
+    "database": "tests/conftest.py 的随机 workbench_test_* 本机 PostgreSQL",
+    "data_root": "临时目录",
+    "model": "ScriptedChatModel 或 mock，未连接供应商",
+    "mcp": "本机官方 SDK stdio 及回环 HTTP",
+    "pytest": "仓库 .venv Python，-B -X utf8 -m pytest --assert=plain -p no:cacheprovider -q --tb=short",
+    "node": "node --import tsx --test，REXAK_TEST_DATABASE_URL 仅指向本次随机库",
+    "scope": "仅两个仓库中的指定源码与报告、临时隔离用例。没有生产 Runner、历史 Mission、Kali 或外部业务目标。"
+  },
+  "selections": {
+    "python_group_1": [
+      "tests/integration/test_mission_sleep_boundary.py",
+      "tests/integration/test_mission_lifecycle.py::test_c_concurrent_events_create_only_one_main_run_without_losing_events",
+      "tests/integration/test_mission_lifecycle.py::test_f_user_cancels_sleeping_mission_and_preserves_history",
+      "tests/integration/test_mission_lifecycle.py::test_pause_settles_without_mutating_old_run_then_resume_wakes_main",
+      "tests/integration/test_worker_traces.py::test_cross_worker_search_original_then_evidence_receipt",
+      "tests/integration/test_worker_traces.py::test_process_pagination_scope_and_legacy",
+      "tests/integration/test_worker_traces.py::test_archived_visible_body_and_source_integrity",
+      "tests/integration/test_worker_traces.py::test_existing_delegation_not_silently_granted_trace_access",
+      "tests/integration/test_peer_collaboration.py",
+      "tests/unit/test_tool_catalog.py",
+      "tests/integration/test_operation_admission_race.py",
+      "tests/integration/test_mcp_client.py",
+      "tests/integration/test_mcp_server.py",
+      "tests/integration/test_mcp_inline.py"
+    ],
+    "python_group_2": [
+      "tests/integration/test_inline_creation.py::test_inline_create_is_invisible_until_binding_commits",
+      "tests/integration/test_inline_creation.py::test_real_entries_share_lock_order_and_settle_consistently",
+      "tests/integration/test_inline_creation.py::test_work_item_cancel_waits_for_unresolved_leaf",
+      "tests/integration/test_work_items.py::test_work_item_attempt_is_an_independent_execution_identity",
+      "tests/integration/test_context_continuity.py::test_compaction_restart_keeps_delivery_cursor_and_pending_events",
+      "tests/integration/test_context_continuity.py::test_long_loop_rebuilds_two_views_across_checkpoint_reopens"
+    ],
+    "python_group_3": [
+      "tests/integration/test_ultra_delegations.py::test_main_create_agent_delegates_and_collects",
+      "tests/integration/test_mission_lifecycle.py::test_b_important_finding_wakes_main_and_retrieves_original_source",
+      "tests/integration/test_mission_lifecycle.py::test_d_restart_recovers_pending_event_worker_and_operation_without_replay"
+    ],
+    "worker_source": [
+      "worker/test/tool-catalog.test.ts",
+      "worker/test/collaboration.test.ts"
+    ]
+  },
+  "completed_at": "2026-11-29T18:55:06+08:00",
+  "conclusion": {
+    "P0": 0,
+    "P1": 4,
+    "freeze": "Work Item 基础、消息收件箱及工具装配可冻结。通用架构整体冻结需四项回归通过。"
+  },
+  "verification": {
+    "rexak_before_report_status_sha256": "329299c2ec64422f39fd6632cfa2bae869882f53ff54b4aa3b1d6ffb47710cf2",
+    "rexak_end_excluding_report_status_sha256": "329299c2ec64422f39fd6632cfa2bae869882f53ff54b4aa3b1d6ffb47710cf2",
+    "rexak_status_all_sha256": "31835d46f15d229bc54d4da12d104ae5893d78ece14c24a5a3900c5aab1bc612",
+    "rexak_end_worktree": {
+      "modified_unstaged": 124,
+      "deleted_unstaged": 10,
+      "untracked": 41331,
+      "staged": 0
+    },
+    "changed_by_review": [
+      "reports/architecture-p1-review/REVIEW.md",
+      "reports/architecture-p1-review/verification.json"
+    ],
+    "delivery_files_sha256": {
+      "checked": 94,
+      "mismatch": 0
+    },
+    "baize_head": "db6dc2c83e1815012087dfa63168c6718d076e2f",
+    "baize_end_clean": true,
+    "encoding": "UTF-8 without BOM",
+    "links_checked": 79
+  },
+  "snapshot_method": "状态签名使用 git --no-optional-locks -c core.longpaths=true -c core.quotepath=false status --porcelain=v1 --untracked-files=all -z，按原顺序用 NUL 连接非空记录后取 SHA-256。另对交付清单 94 个文件内容逐个取 SHA-256。"
+}

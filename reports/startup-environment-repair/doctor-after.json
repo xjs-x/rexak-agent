@@ -1,0 +1,21 @@
+{
+  "exit_code": 0,
+  "checks": {
+    "database": "PASS",
+    "business_schema": "PASS",
+    "encoding": "PASS",
+    "model": "NOT_RUN",
+    "executor": "PASS"
+  },
+  "business_schema": {
+    "installed_revisions": [
+      "b903eaf18201",
+      "c416a8d2e016"
+    ],
+    "expected_revisions": [
+      "b903eaf18201",
+      "c416a8d2e016"
+    ],
+    "table_count": 43
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "image_id": "sha256:e63c0612652676fe873163763359b98478aba103d2e056d58e112ac1586ce548",
+  "archive": {
+    "image": "rexak-tsecbench:v2",
+    "archive": "C:\\Users\\HP\\.workbench\\tsecbench\\images\\rexak-agent-v2-20261208-e63c06126526.tar.gz",
+    "bytes": 767483019,
+    "sha256": "39901f98829944491f89e40dd18a71d872e62d6e392f0420284f452dbe4bdb1f"
+  },
+  "archive_tags": [
+    "rexak-tsecbench:v2"
+  ],
+  "existing_source_files_checked": 433,
+  "existing_source_changes": [],
+  "image_source_files_checked": 355,
+  "image_source_mismatches": [],
+  "excluded_image_paths": {
+    ".env": false,
+    ".git": false,
+    "data": false,
+    "reports": false,
+    "tests": false
+  },
+  "production_task_count": 84,
+  "production_task_states_preserved": true,
+  "production_config_files_preserved": true,
+  "kali_installed_files_checked": 27,
+  "kali_installed_hash_mismatches": [],
+  "container_smoke": "PASS, network none, 8 CPUs, 16 GiB limit",
+  "model_calls": 0,
+  "platform_calls": 0,
+  "platform_hosted_acceptance": "NOT_RUN"
+}

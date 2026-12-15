@@ -1,0 +1,55 @@
+{
+  "executor_id": "kali-docker-01",
+  "service_version": "0.1.0",
+  "protocol_version": 1,
+  "boot_id": "11-301985a39e65",
+  "started_at": "2026-11-29T13:26:48.377072Z",
+  "browser_available": true,
+  "browser_version": "1.63.0 (/usr/bin/chromium)",
+  "http_available": true,
+  "command_available": true,
+  "interpreter": "/opt/rexak-executor/.venv/bin/python",
+  "filesystem_available": true,
+  "network_isolation": "unavailable",
+  "capabilities_version": "2",
+  "body_modes": [
+    "raw",
+    "json",
+    "form",
+    "multipart"
+  ],
+  "execution_mode": "trusted",
+  "execution_runtime_versions": [
+    1
+  ],
+  "execution": {
+    "execution_mode": "trusted",
+    "execution_runtime_versions": [
+      1
+    ],
+    "command": "available",
+    "input_files": "available",
+    "worker_tools": "available",
+    "analysis_diagnostics": "available",
+    "script": "available",
+    "pty": "available",
+    "screen": "available",
+    "monitor": "available",
+    "durable_events": "available",
+    "detached_job_recovery": "available",
+    "skill_packages": "available",
+    "output_limit_actions": [
+      "preserve_process",
+      "terminate"
+    ],
+    "workspace_storage_enforcement": "accounting_only",
+    "dependencies": {
+      "pyte": "0.8.2"
+    },
+    "unavailable_reasons": {},
+    "notes": [
+      "detached_job_recovery：非交互任务由独立包装进程承载，服务重启不影响其运行。",
+      "interactive PTY 在 Executor 重启后会失去交互能力：保留记录、核对残留进程，不自动重建。"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "protected_file_hashes": true,
+  "business_fingerprints": true,
+  "worker_model_calls": true,
+  "nonterminal_runs": true,
+  "table_counts": true,
+  "nonterminal_summary": true,
+  "executor": true,
+  "no_eligible_runs": true,
+  "no_active_workers": true
+}

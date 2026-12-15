@@ -1,0 +1,12 @@
+{
+  "runner_versions": [
+    {
+      "event": "runner_runtime_versions",
+      "prompt_version": "18",
+      "code_version": "loaded-runtime-v2:b3236299361c5d37adbcbb6b9bf6c0d6f515b2a2",
+      "timestamp": "2026-11-04T08:33:17.459333Z"
+    }
+  ],
+  "api_factory_version": "loaded-runtime-v2:b3236299361c5d37adbcbb6b9bf6c0d6f515b2a2",
+  "versions_match": true
+}

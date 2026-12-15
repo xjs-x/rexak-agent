@@ -1,0 +1,9 @@
+{
+  "app_schema_usage": false,
+  "app_runs_select": false,
+  "model_calls_insert": true,
+  "superuser": false,
+  "createdb": false,
+  "createrole": false,
+  "bypassrls": false
+}

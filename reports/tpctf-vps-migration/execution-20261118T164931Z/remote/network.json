@@ -1,0 +1,42 @@
+{
+  "selected_provider": "bailian",
+  "selected_model": "deepseek-v4.1-flash",
+  "providers": [
+    {
+      "id": "xiaomi",
+      "model_ids": [
+        "mimo-v2.6-pro",
+        "mimo-v2.6-flash",
+        "mimo-v2.6-pro-ultraspeed"
+      ],
+      "credential_loaded": true,
+      "dns": "PASS",
+      "tls": "FAIL",
+      "error_class": "TLS"
+    },
+    {
+      "id": "bailian",
+      "model_ids": [
+        "deepseek-v4.1-flash"
+      ],
+      "credential_loaded": true,
+      "dns": "FAIL",
+      "error_class": "DNS"
+    },
+    {
+      "id": "bailian22",
+      "model_ids": [
+        "deepseek-v4.1-flash-1017"
+      ],
+      "credential_loaded": true,
+      "dns": "FAIL",
+      "error_class": "DNS"
+    }
+  ],
+  "mcp": {
+    "initialize": "PASS",
+    "tools_list": "PASS",
+    "tool_count": 99,
+    "tools_called": 0
+  }
+}

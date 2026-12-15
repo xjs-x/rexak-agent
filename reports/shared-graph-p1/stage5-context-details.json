@@ -1,0 +1,101 @@
+{
+  "history": [
+    {
+      "bytes": 8361,
+      "messages": [
+        {
+          "role": "user",
+          "bytes": 3176,
+          "graph": false
+        },
+        {
+          "role": "assistant",
+          "bytes": 471,
+          "graph": false
+        },
+        {
+          "role": "toolResult",
+          "bytes": 351,
+          "graph": false
+        },
+        {
+          "role": "assistant",
+          "bytes": 477,
+          "graph": false
+        },
+        {
+          "role": "toolResult",
+          "bytes": 1211,
+          "graph": false
+        },
+        {
+          "role": "assistant",
+          "bytes": 617,
+          "graph": false
+        },
+        {
+          "role": "toolResult",
+          "bytes": 290,
+          "graph": false
+        },
+        {
+          "role": "assistant",
+          "bytes": 455,
+          "graph": false
+        },
+        {
+          "role": "toolResult",
+          "bytes": 351,
+          "graph": false
+        },
+        {
+          "role": "user",
+          "bytes": 475,
+          "graph": false
+        },
+        {
+          "role": "assistant",
+          "bytes": 450,
+          "graph": false
+        }
+      ]
+    }
+  ],
+  "calls": [
+    {
+      "state": "accepted",
+      "summary": "",
+      "diagnostic": null
+    },
+    {
+      "state": "accepted",
+      "summary": "",
+      "diagnostic": null
+    },
+    {
+      "state": "working",
+      "summary": "",
+      "diagnostic": null
+    },
+    {
+      "state": null,
+      "summary": null,
+      "diagnostic": null
+    },
+    {
+      "state": "completed",
+      "summary": "Worker used 1 supplements; clue=stage4-main-clue; source-output-present=true",
+      "diagnostic": null
+    },
+    {
+      "state": "accepted",
+      "summary": "",
+      "diagnostic": null
+    },
+    {
+      "state": "failed",
+      "summary": "Pi context capacity exceeded; unload irrelevant Skills or start a fresh delegation (input_bytes=27011, budget_bytes=26000)",
+      "diagnostic": null
+    }
+  ]
+}

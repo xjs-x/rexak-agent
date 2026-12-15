@@ -1,0 +1,86 @@
+{
+  "boot_id_before": "9e3cd1bd-4999-4b39-8163-8e910e7adb07",
+  "boot_id_after": "9c84f694-63bf-4217-b169-de9fd5edc4cf",
+  "automatic_start": "PASS",
+  "api_http": 200,
+  "console_http": 200,
+  "database": {
+    "ok": true,
+    "server_version": "PostgreSQL 16.4 on x86_64-pc-linux-musl",
+    "current_schema": "public"
+  },
+  "worker": {
+    "runtime": "pi",
+    "provider": "bailian",
+    "model": "deepseek-v4.1-flash",
+    "model_source": "controller_shared",
+    "model_configured": true,
+    "tools": "delegated_kali_and_session_evidence",
+    "protocol": "1.0"
+  },
+  "services": {
+    "rexak-infrastructure": {
+      "ActiveState": "active",
+      "SubState": "exited",
+      "MainPID": "0",
+      "NRestarts": "0",
+      "MemoryCurrent": "[not set]",
+      "MemoryPeak": "71221248",
+      "User": ""
+    },
+    "rexak-api": {
+      "ActiveState": "active",
+      "SubState": "running",
+      "MainPID": "2206",
+      "NRestarts": "0",
+      "MemoryCurrent": "219844608",
+      "MemoryPeak": "220246016",
+      "User": "rexak"
+    },
+    "rexak-worker": {
+      "ActiveState": "active",
+      "SubState": "running",
+      "MainPID": "2207",
+      "NRestarts": "0",
+      "MemoryCurrent": "322732032",
+      "MemoryPeak": "331362304",
+      "User": "rexak"
+    },
+    "rexak-runner": {
+      "ActiveState": "active",
+      "SubState": "running",
+      "MainPID": "2208",
+      "NRestarts": "0",
+      "MemoryCurrent": "217559040",
+      "MemoryPeak": "218542080",
+      "User": "rexak"
+    }
+  },
+  "schemas": {
+    "agent_memory": 2,
+    "app": 48,
+    "agent_checkpoint": 4,
+    "ultra_worker": 6
+  },
+  "application_role_superuser_createdb_createrole": [
+    false,
+    false,
+    false
+  ],
+  "worker_schema_usage_app_checkpoint_worker": [
+    false,
+    false,
+    true
+  ],
+  "runs": 0,
+  "active_executor_jobs": 0,
+  "executor_ledger_and_workspace_unchanged": true,
+  "executor_host_identity_unchanged": true,
+  "executor_extra_source_hashes": {
+    "deploy/executor_control.py": "f3c4e039fef2649074b259e313ad60ed9f63a1cd74ada84197f0dc66a9afa556",
+    "deploy/kali/entrypoint.py": "fcdd0e961b2db897cfba95a4b9b04369d7e17de46ea87c44fe8eb4567d3bfe20",
+    "deploy/kali/vpn.py": "40a87d6f21dab451fbc19d517eaa1845908bc36741de4c3693fceb8957307901",
+    "deploy/kali/sshd_config": "dc2b0312c6f364410749c374c4c309d91db7b285a07efa164352f0f0884e64e2"
+  },
+  "loaded_api_code_version": "loaded-runtime-v2:22c1055402ffa4834504fb08dc507c3e726b0155"
+}

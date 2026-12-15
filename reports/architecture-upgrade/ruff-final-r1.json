@@ -1,0 +1,91 @@
+[
+  {
+    "cell": null,
+    "code": "B009",
+    "end_location": {
+      "column": 46,
+      "row": 100
+    },
+    "filename": "C:\\xjs\\rexak-agent\\tests\\unit\\test_tool_catalog.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "catalog.coroutine",
+          "end_location": {
+            "column": 46,
+            "row": 100
+          },
+          "location": {
+            "column": 17,
+            "row": 100
+          }
+        }
+      ],
+      "message": "Replace `getattr` with attribute access"
+    },
+    "location": {
+      "column": 17,
+      "row": 100
+    },
+    "message": "Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.",
+    "name": "get-attr-with-constant",
+    "noqa_row": 100,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/get-attr-with-constant"
+  },
+  {
+    "cell": null,
+    "code": "ARG002",
+    "end_location": {
+      "column": 44,
+      "row": 81
+    },
+    "filename": "C:\\xjs\\rexak-agent\\work\\architecture_acceptance.py",
+    "fix": null,
+    "location": {
+      "column": 38,
+      "row": 81
+    },
+    "message": "Unused method argument: `kwargs`",
+    "name": "unused-method-argument",
+    "noqa_row": 81,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-method-argument"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 48,
+      "row": 24
+    },
+    "filename": "C:\\xjs\\rexak-agent\\work\\architecture_delivery.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import hashlib\nimport json\nimport os\nimport secrets\nimport shutil\nimport subprocess\nimport time\nfrom pathlib import Path\nfrom uuid import uuid4\n\nimport httpx\nimport psycopg\nfrom playwright.sync_api import sync_playwright\nfrom psycopg import sql\nfrom scripts.kali_docker import activate\nfrom sqlalchemy.engine import make_url\nfrom work.inline_creation_live import free_port\n\nfrom agent_workbench.config.model_settings import preferences_path\nfrom agent_workbench.config.settings import get_settings\nfrom agent_workbench.contracts.mcp import MCPConfiguration, MCPServerConfig\nfrom agent_workbench.integrations.mcp import configuration, definition_hash, save_configuration\n\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 27
+          },
+          "location": {
+            "column": 1,
+            "row": 3
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 3
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 3,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  }
+]

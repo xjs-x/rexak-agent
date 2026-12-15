@@ -1,0 +1,31 @@
+{
+  "rexak-api": {
+    "ActiveState": "active",
+    "SubState": "running",
+    "MainPID": "24369",
+    "NRestarts": "0",
+    "MemoryCurrent": "181080064",
+    "MemoryPeak": "182087680"
+  },
+  "rexak-worker": {
+    "ActiveState": "active",
+    "SubState": "running",
+    "MainPID": "21768",
+    "NRestarts": "0",
+    "MemoryCurrent": "161972224",
+    "MemoryPeak": "177479680"
+  },
+  "rexak-runner": {
+    "ActiveState": "active",
+    "SubState": "running",
+    "MainPID": "22979",
+    "NRestarts": "0",
+    "MemoryCurrent": "196210688",
+    "MemoryPeak": "196698112"
+  },
+  "containers": [
+    "workbench-kali Up 16 minutes (healthy) 127.0.0.1:2222->22/tcp",
+    "rexak-tpctf-postgres Up 18 minutes (healthy) 127.0.0.1:55432->5432/tcp"
+  ],
+  "boot_id": "9e3cd1bd-4999-4b39-8163-8e910e7adb07"
+}

@@ -1,0 +1,13 @@
+{
+  "head": "a5520782651ecb5dd95a7b7d238091570fe08645",
+  "status_entries": 5531,
+  "status_counts": {
+    " M": 43,
+    "??": 5488
+  },
+  "repair_manifest_files": 523,
+  "changed_since_final_repair": [],
+  "baseline_files": 595,
+  "archive_sha256": "fe860ff9a342b4037a2dda1d75b8678b3da3f90f9363bbf0367e12954aa76d02",
+  "archive_scope": "Frozen code, source/configuration templates and dependency locks; no live secrets/database/artifacts. Git HEAD alone is not the Ultra v1 baseline."
+}

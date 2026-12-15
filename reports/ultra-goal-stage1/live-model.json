@@ -1,0 +1,79 @@
+{
+  "provider": "bailian",
+  "model": "deepseek-v4.1-flash",
+  "temperature": 1.0,
+  "max_tokens": 393216,
+  "timeout_ms": 300000,
+  "real_model": true,
+  "tools": "mock_only",
+  "target_access": false,
+  "started_at": "2026-11-03T16:21:05.742129+00:00",
+  "status": "completed",
+  "delegation_id": "328dee65-962f-5bb5-bfd0-d3f895703f13",
+  "task_id": "26789792-16e4-4bda-aac5-5e881aecffc3",
+  "context_id": "4215fe71-285c-5711-9aae-eff349cfaf8a",
+  "diagnostic": null,
+  "model_calls": [
+    {
+      "sequence": 1,
+      "metric": {
+        "status": "completed",
+        "sequence": 1,
+        "started_at": "2026-11-03T16:21:13.623Z",
+        "duration_ms": 1490,
+        "input_tokens": 601,
+        "usage_status": "reported",
+        "output_tokens": 75,
+        "failure_reason": null,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      }
+    },
+    {
+      "sequence": 2,
+      "metric": {
+        "status": "completed",
+        "sequence": 2,
+        "started_at": "2026-11-03T16:21:15.141Z",
+        "duration_ms": 774,
+        "input_tokens": 178,
+        "usage_status": "reported",
+        "output_tokens": 51,
+        "failure_reason": null,
+        "cache_read_tokens": 512,
+        "cache_write_tokens": 0
+      }
+    },
+    {
+      "sequence": 3,
+      "metric": {
+        "status": "completed",
+        "sequence": 3,
+        "started_at": "2026-11-03T16:21:15.933Z",
+        "duration_ms": 1060,
+        "input_tokens": 243,
+        "usage_status": "reported",
+        "output_tokens": 50,
+        "failure_reason": null,
+        "cache_read_tokens": 512,
+        "cache_write_tokens": 0
+      }
+    }
+  ],
+  "model_usage": {
+    "provider": "bailian",
+    "model": "deepseek-v4.1-flash",
+    "calls": 3,
+    "duration_ms": 3324,
+    "usage_status": "reported",
+    "input_tokens": 1022,
+    "output_tokens": 176,
+    "cache_read_tokens": 1024,
+    "cache_write_tokens": 0,
+    "failure_reason": null
+  },
+  "mock_tool_observations": 2,
+  "summary": "验收流程已完成：两轮分别调用 mock_observe，先后记录并回显了 synthetic alpha 与 synthetic beta；本轮仅验证离线工具循环与轮次约束，未涉及任何真实目标，也未做漏洞确认。",
+  "passed": true,
+  "finished_at": "2026-11-03T16:21:17.259628+00:00"
+}

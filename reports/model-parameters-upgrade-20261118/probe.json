@@ -1,0 +1,121 @@
+{
+  "preferences_file_exists": true,
+  "saved_default_provider": "bailian",
+  "saved_default_model": "deepseek-v4.1-flash",
+  "separate_model_secret_file_exists": true,
+  "model": "deepseek-v4.1-flash-1017",
+  "modes": [
+    {
+      "requested_thinking": true,
+      "requests": [
+        {
+          "model": "deepseek-v4.1-flash-1017",
+          "enable_thinking": true,
+          "max_completion_tokens": 8192,
+          "max_tokens": null,
+          "tools": [
+            "lookup_shelf"
+          ],
+          "status": 200
+        },
+        {
+          "model": "deepseek-v4.1-flash-1017",
+          "enable_thinking": true,
+          "max_completion_tokens": 8192,
+          "max_tokens": null,
+          "tools": [
+            "lookup_shelf"
+          ],
+          "status": 200
+        }
+      ],
+      "tool_selected": true,
+      "label_verified": true,
+      "model_turns": [
+        {
+          "finish_reason": "tool_calls",
+          "usage": {
+            "input_tokens": 316,
+            "output_tokens": 66,
+            "total_tokens": 382,
+            "input_token_details": {
+              "cache_read": 0
+            },
+            "output_token_details": {
+              "reasoning": 22
+            }
+          },
+          "reasoning_field_present": true
+        },
+        {
+          "finish_reason": "stop",
+          "usage": {
+            "input_tokens": 398,
+            "output_tokens": 7,
+            "total_tokens": 405,
+            "input_token_details": {
+              "cache_read": 0
+            },
+            "output_token_details": {}
+          },
+          "reasoning_field_present": false
+        }
+      ]
+    },
+    {
+      "requested_thinking": false,
+      "requests": [
+        {
+          "model": "deepseek-v4.1-flash-1017",
+          "enable_thinking": false,
+          "max_completion_tokens": 1024,
+          "max_tokens": null,
+          "tools": [
+            "lookup_shelf"
+          ],
+          "status": 200
+        },
+        {
+          "model": "deepseek-v4.1-flash-1017",
+          "enable_thinking": false,
+          "max_completion_tokens": 1024,
+          "max_tokens": null,
+          "tools": [
+            "lookup_shelf"
+          ],
+          "status": 200
+        }
+      ],
+      "tool_selected": true,
+      "label_verified": true,
+      "model_turns": [
+        {
+          "finish_reason": "tool_calls",
+          "usage": {
+            "input_tokens": 292,
+            "output_tokens": 43,
+            "total_tokens": 335,
+            "input_token_details": {
+              "cache_read": 0
+            },
+            "output_token_details": {}
+          },
+          "reasoning_field_present": false
+        },
+        {
+          "finish_reason": "stop",
+          "usage": {
+            "input_tokens": 351,
+            "output_tokens": 6,
+            "total_tokens": 357,
+            "input_token_details": {
+              "cache_read": 0
+            },
+            "output_token_details": {}
+          },
+          "reasoning_field_present": false
+        }
+      ]
+    }
+  ]
+}

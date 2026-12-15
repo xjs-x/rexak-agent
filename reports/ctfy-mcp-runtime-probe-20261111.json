@@ -1,0 +1,98 @@
+{
+  "captured_at": "2026-11-11T14:32:43.474123+00:00",
+  "real_model_calls": false,
+  "target_tests": false,
+  "env_sha256": "d342c545d807ee13e34bba50940e1863d95912eae72fe8503bcd1ac9805ba93e",
+  "table_counts": {
+    "artifacts": 9682,
+    "events": 55331,
+    "execution_event_cursors": 1,
+    "execution_event_receipts": 8418,
+    "price_catalog_versions": 1,
+    "projects": 4723,
+    "report_versions": 23,
+    "skill_installations": 4,
+    "spans": 117,
+    "tool_jobs": 3319,
+    "model_calls": 3440,
+    "sessions": 168,
+    "skill_versions": 4,
+    "assets": 15,
+    "execution_delegations": 0,
+    "execution_delivery_batches": 2,
+    "execution_resources": 2291,
+    "execution_templates": 0,
+    "findings": 3,
+    "identities": 0,
+    "runs": 172,
+    "session_graph_receipts": 9294,
+    "session_graphs": 116,
+    "agent_delegations": 26,
+    "commands": 119,
+    "coverage": 14,
+    "execution_template_versions": 0,
+    "execution_wait_sets": 35,
+    "leads": 3,
+    "observations": 134,
+    "tool_operations": 3793,
+    "verifications": 0,
+    "attachments": 18,
+    "delegation_collaboration": 13,
+    "delegation_evidence_reads": 5,
+    "lead_weakness_links": 0,
+    "attachment_analyses": 2
+  },
+  "nonterminal_summary": {
+    "count": 16,
+    "by_status": {
+      "paused": 13,
+      "recovering": 3
+    },
+    "snapshot_sha256": "5a5511793b8dd53db0d2723b0c2ccc962fe10cf2fcc1d8b89a4ca1a87ad8711a"
+  },
+  "local_http": {
+    "/health": 200,
+    "/console/": 200,
+    "/openapi.json": 200
+  },
+  "attachment_api_loaded": true,
+  "executor_installed_hashes_match": true,
+  "executor_file_count": 27,
+  "executor": {
+    "executor_id": "kali-01",
+    "boot_id": "4024098-15927873f496",
+    "active_jobs": 0,
+    "protocol_version": 1
+  },
+  "executor_identity_matches": true,
+  "executor_execution": {
+    "execution_mode": "trusted",
+    "execution_runtime_versions": [
+      1
+    ],
+    "command": "available",
+    "input_files": "available",
+    "worker_tools": "available",
+    "analysis_diagnostics": "available",
+    "script": "available",
+    "pty": "available",
+    "screen": "available",
+    "monitor": "available",
+    "durable_events": "available",
+    "detached_job_recovery": "available",
+    "skill_packages": "available",
+    "output_limit_actions": [
+      "preserve_process",
+      "terminate"
+    ],
+    "workspace_storage_enforcement": "accounting_only",
+    "dependencies": {
+      "pyte": "0.8.2"
+    },
+    "unavailable_reasons": {},
+    "notes": [
+      "detached_job_recovery：非交互任务由独立包装进程承载，服务重启不影响其运行。",
+      "interactive PTY 在 Executor 重启后会失去交互能力：保留记录、核对残留进程，不自动重建。"
+    ]
+  }
+}

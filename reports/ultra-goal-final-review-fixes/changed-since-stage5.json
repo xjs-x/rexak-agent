@@ -1,0 +1,8 @@
+[
+  "src/agent_workbench/domain/collaboration.py",
+  "src/agent_workbench/runtime/runner.py",
+  "worker/src/executor.ts",
+  "worker/src/history.ts",
+  "worker/src/remote-tools.ts",
+  "worker/src/store.ts"
+]

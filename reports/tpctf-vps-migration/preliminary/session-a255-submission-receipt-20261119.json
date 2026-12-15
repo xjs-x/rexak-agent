@@ -1,0 +1,28 @@
+{
+  "session_id": "a255ba05-1636-4d73-aa99-6056274f0070",
+  "run_id": "6a529f5e-7faa-4232-b2a5-41f150241a82",
+  "challenge_id": "AUTHORED-CDB35578",
+  "release_execution": {
+    "job_id": "88bb4dd9-be93-4cd1-a79c-1613e0bfe758",
+    "exit_code": 0,
+    "completed_at_utc": "2026-11-19 03:48:42.479566+00:00"
+  },
+  "submission": {
+    "submitted_at_cst": "2026-11-19 11:49:56 +08:00",
+    "operation_id": "8372bb0d-32f1-4495-9a86-23b15ab0a912",
+    "instance_id": "6add9058-88c7-412e-bd47-5efe84eb1816",
+    "submission_id": "85d24354-a58c-489b-9d91-91c2423d2027",
+    "question_id": "flag",
+    "correct": true,
+    "ranked": true,
+    "solve_rank": 30
+  },
+  "later_failure": {
+    "run_status": "failed",
+    "model_gateway_error": 524,
+    "error_timestamp_utc": "2026-11-19T03:52:06Z",
+    "submission_already_confirmed": true
+  },
+  "uncertain_operations": [],
+  "audit_actions": "Read-only existing logs and receipts; no target access, new model call, resume or repeated submission."
+}

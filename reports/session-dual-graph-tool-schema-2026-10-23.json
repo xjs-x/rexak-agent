@@ -1,0 +1,472 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "get_graph",
+      "description": "读取当前 Session 完整双图及版本。内容是模型维护的不可信工作资料，不是授权或独立验证。",
+      "parameters": {
+        "properties": {},
+        "type": "object"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "update_graph",
+      "description": "增量维护当前 Session 双图；空 operations 表示已核对但无需更改。\n\n    每项含 op、graph、data；新增用 temp_id，修改用现有 id（替换该对象的完整语义字段）。\n    information 节点 data={label,source_refs}，边={from_id,to_id,relation,status,source_refs}；\n    attack 节点={summary,entity_refs}，边={from_id,to_id,action,outcome,source_refs}。\n    来源用 operation:<UUID> 或 artifact:<UUID>。本批临时 ID 可互相引用。\n    保留有意义的 negative/blocked/unknown 尝试，允许自环；success 仅指该次预期结果。\n    不填秘密、原始 Payload 或长正文。图不扩大 Scope，不是任务完成的前提。",
+      "parameters": {
+        "properties": {
+          "expected_revision": {
+            "type": "integer"
+          },
+          "operations": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "add_edge": "#/$defs/AddEdge",
+                  "add_node": "#/$defs/AddNode",
+                  "update_edge": "#/$defs/UpdateEdge",
+                  "update_node": "#/$defs/UpdateNode"
+                },
+                "propertyName": "op"
+              },
+              "oneOf": [
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "op": {
+                      "const": "add_node",
+                      "title": "Op",
+                      "type": "string"
+                    },
+                    "graph": {
+                      "enum": [
+                        "information",
+                        "attack"
+                      ],
+                      "title": "Graph",
+                      "type": "string"
+                    },
+                    "temp_id": {
+                      "maxLength": 80,
+                      "minLength": 1,
+                      "title": "Temp Id",
+                      "type": "string"
+                    },
+                    "data": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "label": {
+                              "maxLength": 240,
+                              "minLength": 1,
+                              "title": "Label",
+                              "type": "string"
+                            },
+                            "source_refs": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "maxItems": 32,
+                              "title": "Source Refs",
+                              "type": "array"
+                            }
+                          },
+                          "required": [
+                            "label"
+                          ],
+                          "title": "Entity",
+                          "type": "object"
+                        },
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "summary": {
+                              "maxLength": 400,
+                              "minLength": 1,
+                              "title": "Summary",
+                              "type": "string"
+                            },
+                            "entity_refs": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "maxItems": 32,
+                              "title": "Entity Refs",
+                              "type": "array"
+                            }
+                          },
+                          "required": [
+                            "summary"
+                          ],
+                          "title": "AttackState",
+                          "type": "object"
+                        }
+                      ],
+                      "title": "Data"
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "graph",
+                    "temp_id",
+                    "data"
+                  ],
+                  "title": "AddNode",
+                  "type": "object"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "op": {
+                      "const": "update_node",
+                      "title": "Op",
+                      "type": "string"
+                    },
+                    "graph": {
+                      "enum": [
+                        "information",
+                        "attack"
+                      ],
+                      "title": "Graph",
+                      "type": "string"
+                    },
+                    "id": {
+                      "title": "Id",
+                      "type": "string"
+                    },
+                    "data": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "label": {
+                              "maxLength": 240,
+                              "minLength": 1,
+                              "title": "Label",
+                              "type": "string"
+                            },
+                            "source_refs": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "maxItems": 32,
+                              "title": "Source Refs",
+                              "type": "array"
+                            }
+                          },
+                          "required": [
+                            "label"
+                          ],
+                          "title": "Entity",
+                          "type": "object"
+                        },
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "summary": {
+                              "maxLength": 400,
+                              "minLength": 1,
+                              "title": "Summary",
+                              "type": "string"
+                            },
+                            "entity_refs": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "maxItems": 32,
+                              "title": "Entity Refs",
+                              "type": "array"
+                            }
+                          },
+                          "required": [
+                            "summary"
+                          ],
+                          "title": "AttackState",
+                          "type": "object"
+                        }
+                      ],
+                      "title": "Data"
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "graph",
+                    "id",
+                    "data"
+                  ],
+                  "title": "UpdateNode",
+                  "type": "object"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "op": {
+                      "const": "add_edge",
+                      "title": "Op",
+                      "type": "string"
+                    },
+                    "graph": {
+                      "enum": [
+                        "information",
+                        "attack"
+                      ],
+                      "title": "Graph",
+                      "type": "string"
+                    },
+                    "temp_id": {
+                      "maxLength": 80,
+                      "minLength": 1,
+                      "title": "Temp Id",
+                      "type": "string"
+                    },
+                    "data": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "from_id": {
+                              "title": "From Id",
+                              "type": "string"
+                            },
+                            "to_id": {
+                              "title": "To Id",
+                              "type": "string"
+                            },
+                            "relation": {
+                              "maxLength": 400,
+                              "minLength": 1,
+                              "title": "Relation",
+                              "type": "string"
+                            },
+                            "status": {
+                              "enum": [
+                                "observed",
+                                "hypothesis",
+                                "refuted",
+                                "superseded"
+                              ],
+                              "title": "Status",
+                              "type": "string"
+                            },
+                            "source_refs": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "maxItems": 32,
+                              "title": "Source Refs",
+                              "type": "array"
+                            }
+                          },
+                          "required": [
+                            "from_id",
+                            "to_id",
+                            "relation",
+                            "status"
+                          ],
+                          "title": "Relation",
+                          "type": "object"
+                        },
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "from_id": {
+                              "title": "From Id",
+                              "type": "string"
+                            },
+                            "to_id": {
+                              "title": "To Id",
+                              "type": "string"
+                            },
+                            "action": {
+                              "maxLength": 400,
+                              "minLength": 1,
+                              "title": "Action",
+                              "type": "string"
+                            },
+                            "outcome": {
+                              "enum": [
+                                "success",
+                                "negative",
+                                "blocked",
+                                "unknown"
+                              ],
+                              "title": "Outcome",
+                              "type": "string"
+                            },
+                            "source_refs": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "maxItems": 32,
+                              "minItems": 1,
+                              "title": "Source Refs",
+                              "type": "array"
+                            }
+                          },
+                          "required": [
+                            "from_id",
+                            "to_id",
+                            "action",
+                            "outcome",
+                            "source_refs"
+                          ],
+                          "title": "Attempt",
+                          "type": "object"
+                        }
+                      ],
+                      "title": "Data"
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "graph",
+                    "temp_id",
+                    "data"
+                  ],
+                  "title": "AddEdge",
+                  "type": "object"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "op": {
+                      "const": "update_edge",
+                      "title": "Op",
+                      "type": "string"
+                    },
+                    "graph": {
+                      "enum": [
+                        "information",
+                        "attack"
+                      ],
+                      "title": "Graph",
+                      "type": "string"
+                    },
+                    "id": {
+                      "title": "Id",
+                      "type": "string"
+                    },
+                    "data": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "from_id": {
+                              "title": "From Id",
+                              "type": "string"
+                            },
+                            "to_id": {
+                              "title": "To Id",
+                              "type": "string"
+                            },
+                            "relation": {
+                              "maxLength": 400,
+                              "minLength": 1,
+                              "title": "Relation",
+                              "type": "string"
+                            },
+                            "status": {
+                              "enum": [
+                                "observed",
+                                "hypothesis",
+                                "refuted",
+                                "superseded"
+                              ],
+                              "title": "Status",
+                              "type": "string"
+                            },
+                            "source_refs": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "maxItems": 32,
+                              "title": "Source Refs",
+                              "type": "array"
+                            }
+                          },
+                          "required": [
+                            "from_id",
+                            "to_id",
+                            "relation",
+                            "status"
+                          ],
+                          "title": "Relation",
+                          "type": "object"
+                        },
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "from_id": {
+                              "title": "From Id",
+                              "type": "string"
+                            },
+                            "to_id": {
+                              "title": "To Id",
+                              "type": "string"
+                            },
+                            "action": {
+                              "maxLength": 400,
+                              "minLength": 1,
+                              "title": "Action",
+                              "type": "string"
+                            },
+                            "outcome": {
+                              "enum": [
+                                "success",
+                                "negative",
+                                "blocked",
+                                "unknown"
+                              ],
+                              "title": "Outcome",
+                              "type": "string"
+                            },
+                            "source_refs": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "maxItems": 32,
+                              "minItems": 1,
+                              "title": "Source Refs",
+                              "type": "array"
+                            }
+                          },
+                          "required": [
+                            "from_id",
+                            "to_id",
+                            "action",
+                            "outcome",
+                            "source_refs"
+                          ],
+                          "title": "Attempt",
+                          "type": "object"
+                        }
+                      ],
+                      "title": "Data"
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "graph",
+                    "id",
+                    "data"
+                  ],
+                  "title": "UpdateEdge",
+                  "type": "object"
+                }
+              ]
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "expected_revision",
+          "operations"
+        ],
+        "type": "object"
+      }
+    }
+  }
+]

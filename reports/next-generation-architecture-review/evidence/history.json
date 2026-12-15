@@ -1,0 +1,62 @@
+[
+ {
+  "case": "AB:artifacts_only",
+  "role": "source",
+  "n": 7,
+  "lifetime_s": 20.410237,
+  "model_s": 14.897,
+  "ratio": 0.7298788348219573,
+  "lead_s": 0.219255,
+  "tail_s": 0.4989819999999998
+ },
+ {
+  "case": "AB:artifacts_only",
+  "role": "target",
+  "n": 15,
+  "lifetime_s": 98.45064,
+  "model_s": 58.802,
+  "ratio": 0.5972739232573805,
+  "lead_s": 0.347304,
+  "tail_s": 0.45433599999999963
+ },
+ {
+  "case": "AB:traces",
+  "role": "source",
+  "n": 9,
+  "lifetime_s": 40.465484,
+  "model_s": 14.64,
+  "ratio": 0.3617898157353067,
+  "lead_s": 0.151187,
+  "tail_s": 19.868297
+ },
+ {
+  "case": "AB:traces",
+  "role": "target",
+  "n": 13,
+  "lifetime_s": 98.348036,
+  "model_s": 40.869,
+  "ratio": 0.4155548159599242,
+  "lead_s": 0.174145,
+  "tail_s": 0.523890999999999
+ },
+ {
+  "case": "AB:traces_and_message",
+  "role": "source",
+  "n": 11,
+  "lifetime_s": 26.476582,
+  "model_s": 21.686,
+  "ratio": 0.8190634274469416,
+  "lead_s": 0.138245,
+  "tail_s": 0.35733700000000024
+ },
+ {
+  "case": "AB:traces_and_message",
+  "role": "target",
+  "n": 20,
+  "lifetime_s": 101.699689,
+  "model_s": 61.925,
+  "ratio": 0.6089005837569473,
+  "lead_s": 0.192707,
+  "tail_s": 0.44798199999999966
+ }
+]

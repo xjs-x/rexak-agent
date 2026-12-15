@@ -1,0 +1,10 @@
+{
+  "capture_issue": "Windows console decoded some Chinese into replacement characters before redirection",
+  "readable_renderings": [
+    "encoding.log",
+    "openapi.log",
+    "regression.log"
+  ],
+  "original_captures_preserved": true,
+  "structured_test_authority": "JUnit XML; test outcomes and counts unchanged"
+}

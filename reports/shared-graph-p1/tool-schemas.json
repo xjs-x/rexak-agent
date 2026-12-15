@@ -1,0 +1,192 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "graph_overview",
+      "description": "确定性全局图索引：统计、分类样本、端点、来源与未展示数量；不是完整图，不确认历史页。",
+      "parameters": {
+        "properties": {
+          "token_budget": {
+            "default": 4096,
+            "maximum": 8192,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "category_limit": {
+            "default": 4,
+            "maximum": 20,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "graph_query",
+      "description": "只读查询全 Session 图：ID/关键词/状态/结果过滤、分页、方向/1至4跳展开与真实跨图引用。返回 revision、total、has_more、来源；旧游标明确拒绝。",
+      "parameters": {
+        "properties": {
+          "query": {
+            "additionalProperties": false,
+            "properties": {
+              "graph": {
+                "default": "both",
+                "enum": [
+                  "information",
+                  "attack",
+                  "both"
+                ],
+                "type": "string"
+              },
+              "kind": {
+                "default": "both",
+                "enum": [
+                  "nodes",
+                  "edges",
+                  "both"
+                ],
+                "type": "string"
+              },
+              "ids": {
+                "items": {
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 64,
+                "type": "array"
+              },
+              "keyword": {
+                "default": "",
+                "maxLength": 240,
+                "type": "string"
+              },
+              "status": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "observed",
+                      "hypothesis",
+                      "refuted",
+                      "superseded"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "outcome": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "success",
+                      "negative",
+                      "blocked",
+                      "unknown"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "expand": {
+                "default": false,
+                "description": "从 ids 沿真实边展开；返回种子、边和端点，不再按 kind 裁掉邻居。status/outcome 约束所遍历的同类边。",
+                "type": "boolean"
+              },
+              "direction": {
+                "default": "both",
+                "enum": [
+                  "in",
+                  "out",
+                  "both"
+                ],
+                "type": "string"
+              },
+              "hops": {
+                "default": 1,
+                "maximum": 4,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "cross_graph": {
+                "default": false,
+                "description": "沿 AttackState.entity_refs 双向展开；graph 约束种子所在图，关联结果可跨图。每次真实引用或图边各计一跳。",
+                "type": "boolean"
+              },
+              "limit": {
+                "default": 40,
+                "maximum": 200,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "token_budget": {
+                "default": 4096,
+                "maximum": 8192,
+                "minimum": 256,
+                "type": "integer"
+              },
+              "expected_revision": {
+                "anyOf": [
+                  {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "cursor": {
+                "anyOf": [
+                  {
+                    "maxLength": 1024,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "read_shared_graph",
+      "description": "按实际序列化估算与预算读取双图；返回 full / overview / omitted。无历史核对或写入副作用，大图可用 graph_query 分页完整读取。",
+      "parameters": {
+        "properties": {
+          "token_budget": {
+            "default": 4096,
+            "maximum": 8192,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    }
+  }
+]

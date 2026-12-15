@@ -1,0 +1,17 @@
+{
+  "dedicated_role": "rexak_ultra_2b99d4b44a86",
+  "worker_tables_readable": true,
+  "app_tables_denied": true,
+  "role_flags": [
+    false,
+    false,
+    false,
+    false,
+    false
+  ],
+  "authenticated_a2a_card_valid": true,
+  "health": {
+    "runtime": "mock_pi",
+    "protocol": "1.0"
+  }
+}

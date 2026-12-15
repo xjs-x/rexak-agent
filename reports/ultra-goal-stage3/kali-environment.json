@@ -1,0 +1,18 @@
+{
+  "captured_at": "2026-11-04T02:39:54.317784+00:00",
+  "passed": true,
+  "session_id": "856c89f9-d2a3-4331-8bba-cb0d3914f2fe",
+  "delegation_id": "4539a9e4-d19a-4da0-8dfb-4cd98eb19f6e",
+  "operation_count": 2,
+  "tools": {
+    "bash": {
+      "operation_id": "bf4fa134-ad2a-4b49-8d56-9492fca9ea0a",
+      "artifact_id": "7ed1039c-7a51-514d-863d-c447dd59e305"
+    }
+  },
+  "real_model_calls": 0,
+  "target_traffic": false,
+  "environment_only": true,
+  "a2a_identity_lookup": "synthetic-bound-smoke-only",
+  "boundary": "Real controller/Operation/fence/Executor; official Pi factories and A2A verified separately in isolated integration."
+}

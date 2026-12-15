@@ -1,0 +1,62 @@
+{
+  "oldRevision": 7,
+  "newRevision": 8,
+  "hiddenEntity": "unlisted entity",
+  "evidence": "Synthetic runtime graph evidence",
+  "graphToolCalls": 4,
+  "evidenceToolCalls": 1,
+  "extraModelCalls": 5,
+  "requests": [
+    {
+      "bytes": 26219,
+      "initialMode": "overview",
+      "toolResults": 0
+    },
+    {
+      "bytes": 18993,
+      "toolResults": 0
+    },
+    {
+      "bytes": 19895,
+      "toolResults": 1
+    },
+    {
+      "bytes": 20943,
+      "toolResults": 2
+    },
+    {
+      "bytes": 22646,
+      "toolResults": 3
+    },
+    {
+      "bytes": 23930,
+      "toolResults": 4
+    },
+    {
+      "bytes": 34922,
+      "toolResults": 5
+    }
+  ],
+  "graphReads": [
+    {
+      "durationMs": 71.441,
+      "status": 200
+    },
+    {
+      "durationMs": 73.428,
+      "status": 200
+    },
+    {
+      "durationMs": 81.489,
+      "status": 200
+    },
+    {
+      "durationMs": 69.397,
+      "status": 200
+    },
+    {
+      "durationMs": 80.446,
+      "status": 200
+    }
+  ]
+}

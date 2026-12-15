@@ -1,0 +1,13 @@
+{
+  "health": {
+    "runtime": "mock_pi",
+    "protocol": "1.0"
+  },
+  "authenticated_card": true,
+  "loaded_build": {
+    "executor.js": "4d884b45f51e73cf553207a51d1eb2f60051b6ef31914428778ef9bdb7ed610d",
+    "pi-runtime.js": "c43cc694278fd87578957d94e8412699e03e7772f357e544ba7a16e4fde97957",
+    "server.js": "632ced53d2ac50680bd7e88a4525ca0a62b0e64b893cda7f9faad25e0c6acd08",
+    "store.js": "adeb05ab635231e462b18b0af537469d71b518c06dba071422b6b3e96c30e366"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "table_counts": true,
+  "nonterminal_summary": true,
+  "env_sha256": true,
+  "executor_hashes_match": true,
+  "new_executor_boot": true
+}

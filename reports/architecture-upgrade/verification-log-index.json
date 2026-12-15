@@ -1,0 +1,39 @@
+{
+  "worker_tests": {
+    "expected_present": true,
+    "log": "worker-delivery-final.log",
+    "sha256": "240acd04c168f866fe1c34296d2da571ba0894ef4200e0881fd6ab769dea75da"
+  },
+  "web_tests": {
+    "expected_present": true,
+    "log": "web-delivery-final.log",
+    "sha256": "f58156bb60d7ad56820ea532bf693d5c413c391a23279b9fac53feea403335ea"
+  },
+  "pyright": {
+    "expected_present": true,
+    "log": "pyright-complete.log",
+    "sha256": "c584b21ee012de391dc2799d5455db619d3fefbb192ab07ea4ba83fb0d704c14"
+  },
+  "ruff": {
+    "expected_present": true,
+    "log": "ruff-complete.log",
+    "sha256": "b63645f950158fb74b4d0c07883c26e6cf3cdc77f29462322db290cae5d44b59"
+  },
+  "encoding": {
+    "expected_present": true,
+    "log": "encoding-complete.log",
+    "sha256": "d5512f8ca347bb4c48f325fc5b2060f398b7610715c33946914dc6f9ea315e53"
+  },
+  "long_mcp_sdk": {
+    "expected_present": true,
+    "log": "mcp-names-final.log",
+    "sha256": "16f6038984dc531e8bc6109daee6356b21b83d4fdc41ea69a62a0f9820a98930"
+  },
+  "python_complete": {
+    "expected_present": true,
+    "exit_code": 0,
+    "result": "1452 passed, 3 skipped, 6 deselected, 56 warnings in 687.23s",
+    "log": "python-complete-final.log",
+    "sha256": "8ce06ca2cbad25e699529a92a374705821af92b38bf2a80a65b67f6b95fd6d8a"
+  }
+}
