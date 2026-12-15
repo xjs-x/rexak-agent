@@ -14,8 +14,43 @@ secrets.json
 /backups/
 /logs/
 /artifacts/
+/work/
+.workbuddy/
 *.sqlite3
 *.db
+
+# ---------- 历史实验产物与报告原始日志 ----------
+/experiments/
+reports/**/*.log
+reports/**/*.jsonl
+reports/**/*.xml
+reports/**/*.tgz
+reports/**/*.tar.gz
+reports/**/*.zip
+reports/**/*.map
+reports/**/*.pstats
+reports/**/*.before
+reports/**/*.pid
+reports/**/*.patch
+reports/**/*.txt
+reports/**/artifacts/
+reports/**/runtime/
+reports/**/pytest-temp/
+reports/**/logs-before/
+reports/**/sdk-inspect/
+reports/**/evidence-debug/
+reports/**/baseline/
+reports/**/evidence/logs/
+reports/**/live-*/
+reports/**/desktop-runtime/
+reports/**/*.lock
+reports/**/*.console-original
+reports/**/*.original-bytes
+reports/**/*.bin
+reports/p1-real-model-evaluation/
+reports/p1-real-model-evaluation-round2/
+reports/repository-cleanup-audit-20261125/
+reports/history-action-reflection-production-mvp-evidence/
 
 # ---------- Python ----------
 __pycache__/
@@ -24,6 +59,9 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+.pytest-full/
+.pytest-full.log
+.pytest-tmp/
 .ruff_cache/
 .mypy_cache/
 .pyright/
