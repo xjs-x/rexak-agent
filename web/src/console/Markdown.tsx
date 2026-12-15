@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 
 /**
  * 极简 Markdown 渲染器：只处理段落、标题、列表、引用、代码块、分隔线、粗体与行内代码。
@@ -18,7 +18,9 @@ function inline(text: string, keyPrefix: string): ReactNode[] {
   });
 }
 
-export function MarkdownText({ text }: { text: string }) {
+export function MarkdownText({ text, outline = false }: { text: string; outline?: boolean }) {
+  const prefix = useId();
+  const chapters: Array<{ id: string; title: string }> = [];
   const lines = text.replace(/\r\n/g, "\n").split("\n");
   const at = (position: number): string => lines[position] ?? "";
   const blocks: ReactNode[] = [];
@@ -54,7 +56,10 @@ export function MarkdownText({ text }: { text: string }) {
     // 标题（统一渲染为小标题，避免模型文本破坏页面层级）
     const heading = /^(#{1,6})\s+(.*)$/.exec(line);
     if (heading) {
-      blocks.push(<h4 key={`h-${key++}`}>{inline(heading[2] ?? "", `h-${key}`)}</h4>);
+      const title = heading[2] ?? "";
+      const id = outline && heading[1]?.length === 2 ? `${prefix}-chapter-${index}` : undefined;
+      if (id) chapters.push({ id, title });
+      blocks.push(<h4 id={id} tabIndex={id ? -1 : undefined} key={`h-${key++}`}>{inline(title, `h-${key}`)}</h4>);
       index += 1;
       continue;
     }
@@ -164,5 +169,15 @@ export function MarkdownText({ text }: { text: string }) {
     }
   }
 
-  return <div className="md-body">{blocks}</div>;
+  return <div className="md-body">
+    {chapters.length > 0 && <label className="report-chapters">跳至章节
+      <select defaultValue="" onChange={event => {
+        const chapter = document.getElementById(event.target.value);
+        chapter?.focus({ preventScroll: true });
+        chapter?.scrollIntoView({ block: "start" });
+      }}><option value="" disabled>选择报告章节</option>
+        {chapters.map(chapter => <option key={chapter.id} value={chapter.id}>{chapter.title}</option>)}</select>
+    </label>}
+    {blocks}
+  </div>;
 }

@@ -12,9 +12,13 @@ import {
 } from "../api/client";
 import { ModelConfiguration } from "../ModelConfiguration";
 import { SkillLibrary } from "../SkillLibrary";
+import { FindingContent } from "./FindingContent";
+import { MarkdownText } from "./Markdown";
 import { Icon } from "./Icon";
+import { readable } from "../pages/taskPresentation";
 import {
   formatTime,
+  reportVersionLabel,
   responseOutcomeLabel,
   shortId,
   weaknessKindLabel,
@@ -175,6 +179,65 @@ export function RenameDialog({ title, initialName, onClose, onSave }: {
   </BaseModal>;
 }
 
+export function DeleteProjectDialog({
+  project,
+  onClose,
+  onConfirm,
+}: {
+  project: { id: string; name: string; sessionCount: number };
+  onClose: () => void;
+  onConfirm: (terminate: boolean) => Promise<DeleteResult>;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [blocked, setBlocked] = useState<DeleteResult | null>(null);
+  const [error, setError] = useState("");
+
+  const run = async (terminate: boolean) => {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const result = await onConfirm(terminate);
+      if (result.ok) onClose();
+      else if (result.blocked) setBlocked(result);
+      else setError(result.message || "删除失败");
+    } catch (cause) {
+      setError(String(cause instanceof Error ? cause.message : cause));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <BaseModal
+      title="删除项目？"
+      sub={project.name}
+      onClose={onClose}
+      actions={
+        blocked ? (
+          <>
+            <button className="mini-btn" onClick={onClose} disabled={busy}>保留</button>
+            <button className="mini-btn strong" onClick={() => void run(!!blocked.resources?.length)} disabled={busy}>
+              {busy ? "核对中…" : blocked.resources?.length ? "终止资源并删除" : "重新检查并删除"}
+            </button>
+          </>
+        ) : (
+          <>
+            <button className="mini-btn" onClick={onClose} disabled={busy}>保留</button>
+            <button className="mini-btn strong" onClick={() => void run(false)} disabled={busy}>
+              {busy ? "删除中…" : "彻底删除项目"}
+            </button>
+          </>
+        )
+      }
+    >
+      <p className="meta">此操作不可撤销。将删除项目「{project.name}」及其下 {project.sessionCount} 个对话，包括消息、运行记录、任务结果、附件记录、会话记忆与 checkpoint，数据库中的记录会一并删除，不是仅隐藏。其他项目不受影响；任一对话仍有活动运行或未关闭资源时会阻止删除。</p>
+      {blocked && <div className="warn" style={{ marginTop: 10 }}>{blocked.message}</div>}
+      {error && <p className="chat-error" style={{ marginTop: 10 }}>{error}</p>}
+    </BaseModal>
+  );
+}
+
 export function DeleteSessionDialog({
   target,
   onClose,
@@ -290,7 +353,7 @@ export function RecoveryDialog({
   );
 }
 
-export function ArtifactDialog({ artifactId, onClose }: { artifactId: string; onClose: () => void }) {
+export function ArtifactDialog({ artifactId, onClose, technical = true, onBack }: { artifactId: string; onClose: () => void; technical?: boolean; onBack?: () => void }) {
   const [preview, setPreview] = useState<ArtifactPreview | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -304,15 +367,15 @@ export function ArtifactDialog({ artifactId, onClose }: { artifactId: string; on
     };
   }, [artifactId]);
   return (
-    <BaseModal title="证据工件" sub={`artifact ${shortId(artifactId, 12)}`} onClose={onClose} wide
-      actions={<button className="mini-btn" onClick={onClose}>关闭</button>}>
-      {error && <div className="drawer-error">{error}</div>}
+    <BaseModal title={technical ? "证据工件" : "文件预览"} sub={technical ? `artifact ${shortId(artifactId, 12)}` : "已脱敏的文件内容"} onClose={onClose} wide trapFocus className="results-modal"
+      actions={<>{onBack && <button className="mini-btn" onClick={onBack}>返回发现</button>}<button className="mini-btn" onClick={onClose}>关闭</button></>}>
+      {error && <div className="drawer-error">{technical ? error : "这个文件暂时无法读取。"}</div>}
       {!preview && !error && <div className="drawer-loading">读取工件…</div>}
       {preview && (
         <>
-          <p className="meta">{preview.media_type} · {preview.byte_size.toLocaleString()} 字节 · sha256 {preview.sha256.slice(0, 16)}…</p>
+          <p className="meta">{preview.media_type} · {preview.byte_size.toLocaleString()} 字节{technical ? ` · sha256 ${preview.sha256.slice(0, 16)}…` : ""}</p>
           <pre className="artifact-pre">{preview.preview}</pre>
-          <p className="meta">{preview.note}</p>
+          {technical && <p className="meta">{preview.note}</p>}
         </>
       )}
     </BaseModal>
@@ -332,9 +395,13 @@ export function ReportDialog({
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [epoch, setEpoch] = useState(0);
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setError("");
+    setReport(null);
+    setText("");
     void api
       .report(sessionId, version)
       .then(async (value) => {
@@ -350,26 +417,26 @@ export function ReportDialog({
     return () => {
       active = false;
     };
-  }, [sessionId, version]);
+  }, [sessionId, version, epoch]);
   return (
     <BaseModal
       title={`报告 v${version}`}
-      sub={report ? `${report.status}${report.is_historical ? " · 历史版本" : ""} · ${formatTime(report.created_at)}` : "读取中…"}
+      sub={report ? `${reportVersionLabel(report)} · ${formatTime(report.created_at)}` : undefined}
       onClose={onClose}
-      wide
+      wide trapFocus className="results-modal"
       actions={
         <>
-          <a className="mini-btn" href={api.reportExportUrl(sessionId, version, "markdown")} download>导出 Markdown</a>
-          <a className="mini-btn" href={api.reportExportUrl(sessionId, version, "html")} download>导出 HTML</a>
+          {report?.status === "completed" && report.markdown_artifact_id && <a className="mini-btn" href={api.reportExportUrl(sessionId, version, "markdown")} download>导出 Markdown</a>}
+          {report?.status === "completed" && report.html_artifact_id && <a className="mini-btn" href={api.reportExportUrl(sessionId, version, "html")} download>导出 HTML</a>}
           <button className="mini-btn" onClick={onClose}>关闭</button>
         </>
       }
     >
-      {error && <div className="drawer-error">{error}</div>}
+      {error && <div role="alert">无法读取报告预览。 <button className="mini-btn" onClick={() => setEpoch(value => value + 1)}>重新读取</button>
+        <details><summary>查看诊断信息</summary>{error}</details></div>}
       {loading && <div className="drawer-loading">读取报告…</div>}
       {!loading && !error && !text && <div className="drawer-empty">报告正文工件不存在或不可读取。</div>}
-      {text && <pre className="report-pre">{text}</pre>}
-      <p className="meta">导出由后端直接返回附件；界面不渲染 HTML，避免把报告内容当成可执行页面。</p>
+      {text && <><p className="meta">此处显示脱敏预览，完整版本可从下方导出。</p><article className="report-reader"><MarkdownText text={text} outline /></article></>}
     </BaseModal>
   );
 }
@@ -379,11 +446,13 @@ export function WeaknessDialog({
   weaknessId,
   onClose,
   onOpenArtifact,
+  technical = true,
 }: {
   sessionId: string;
   weaknessId: string;
   onClose: () => void;
   onOpenArtifact: (id: string) => void;
+  technical?: boolean;
 }) {
   const [detail, setDetail] = useState<WeaknessDetail | null>(null);
   const [error, setError] = useState("");
@@ -397,6 +466,18 @@ export function WeaknessDialog({
       active = false;
     };
   }, [sessionId, weaknessId]);
+  if (!technical) return (
+    <BaseModal title={readable(detail?.weakness.title) || "发现详情"} onClose={onClose} wide trapFocus className="results-modal"
+      actions={<button className="mini-btn" onClick={onClose}>关闭</button>}>
+      {error && <div className="drawer-error">这条发现暂时无法读取。</div>}
+      {!detail && !error && <div className="drawer-loading">正在读取发现…</div>}
+      {detail && <>
+        <p className="result-state">{detail.weakness.status === "confirmed" ? (detail.weakness.verification_id ? "已验证" : "需复核验证记录") : weaknessStatusLabel(detail.weakness.status)}</p>
+        <p>{readable(detail.weakness.description) || readable(detail.weakness.impact) || "暂无说明。"}</p>
+        <FindingContent detail={detail} onOpenArtifact={onOpenArtifact} />
+      </>}
+    </BaseModal>
+  );
   return (
     <BaseModal title="弱点详情" sub={`weakness ${shortId(weaknessId, 12)}`} onClose={onClose} wide
       actions={<button className="mini-btn" onClick={onClose}>关闭</button>}>
@@ -410,6 +491,7 @@ export function WeaknessDialog({
             {detail.weakness.verification_id ? " · 有验证记录" : " · 无验证记录"}
           </p>
           <p style={{ fontSize: 13, lineHeight: 1.7 }}>{detail.weakness.description || "暂无说明"}</p>
+          <FindingContent detail={detail} onOpenArtifact={onOpenArtifact} />
           <h4>提供的条件</h4>
           {detail.weakness.provided_conditions?.length ? (
             <ul style={{ fontSize: 12.5, lineHeight: 1.7 }}>

@@ -180,6 +180,13 @@ export function weaknessStatusLabel(status: string): string {
   return WEAKNESS_STATUS_LABELS[status] ?? status.replaceAll("_", " ");
 }
 
+export function reportVersionLabel(report: { status: string; is_historical: boolean }): string {
+  if (report.status === "completed") return report.is_historical ? "历史版本" : "当前版本";
+  if (report.status === "pending") return "生成中";
+  if (report.status === "failed") return "生成失败";
+  return "状态待核对";
+}
+
 export function weaknessKindLabel(kind: string | null | undefined): string {
   if (kind === "vulnerability") return "独立缺陷";
   if (kind === "enabling_condition") return "使能条件";
@@ -274,6 +281,30 @@ export function durationLabel(start: string | null | undefined, end: string | nu
 
 export function shortId(id: string | null | undefined, length = 8): string {
   return id ? id.slice(0, length) : "—";
+}
+
+/**
+ * 结束理由是后端枚举，直接展示会把内部词表泄漏到界面上。
+ * 未知取值原样保留并显式标注，不猜含义。
+ */
+const COMPLETION_REASON_LABELS: Record<string, string> = {
+  model_finished: "模型判定完成",
+  model_stopped: "模型主动停止",
+  completed: "模型判定完成",
+  max_steps: "达到步数上限",
+  step_limit: "达到步数上限",
+  iteration_limit: "达到迭代上限",
+  budget_exhausted: "预算耗尽",
+  user_cancelled: "用户取消",
+  cancelled: "已取消",
+  failed: "执行失败",
+  error: "执行异常",
+  timeout: "执行超时",
+};
+
+export function completionReasonLabel(reason: string | null | undefined): string {
+  if (!reason) return "未记录结束理由";
+  return COMPLETION_REASON_LABELS[reason] ?? `未识别的结束理由（${reason}）`;
 }
 
 export function responseOutcomeLabel(outcome: string | null | undefined): string | null {

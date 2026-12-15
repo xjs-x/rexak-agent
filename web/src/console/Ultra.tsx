@@ -3,6 +3,7 @@ import { api, type DelegationList } from '../api/client';
 import type { components } from '../api/generated/schema';
 import { Icon } from './Icon';
 import { assistantDisplayText, isInternalAssistantContent } from './assistantDisplay';
+import { durationLabel } from './labels';
 import { MarkdownText } from './Markdown';
 
 export function ExecutionModeLabel() {
@@ -15,34 +16,120 @@ const labels: Record<string, string> = {
   cancelled: '已取消', rejected: '已拒绝',
 };
 
-export function DelegationPanel({ sessionId, mainStatus, onOpen }: { sessionId: string; mainStatus: string; onOpen?: (id: string) => void }) {
+/** 状态分组：进行中 / 待确认 / 已终结。unknown 不属于任何确定性结论。 */
+function stateTone(state: string): string {
+  if (['intent', 'submitting', 'accepted', 'working'].includes(state)) return 'live';
+  if (state === 'completed') return 'done';
+  if (['failed', 'rejected'].includes(state)) return 'fail';
+  if (['unknown', 'cancel_requested'].includes(state)) return 'warn';
+  return 'idle';
+}
+
+const mergeDelegations = (old: DelegationList['tasks'], incoming: DelegationList['tasks']) => {
+  const rows = new Map(old.map(task => [task.id, task]));
+  for (const task of incoming) rows.set(task.id, task);
+  return [...rows.values()];
+};
+
+export function DelegationPanel({ sessionId, onOpen }: { sessionId: string; onOpen?: (id: string) => void }) {
   const [page, setPage] = useState<DelegationList | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState('');
   useEffect(() => {
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
     setPage(null); setError('');
     async function refresh() {
-      try { const value = await api.delegations(sessionId); if (active) { setPage(value); setError(''); } }
+      try {
+        const value = await api.delegations(sessionId, null, 100);
+        if (active) {
+          setPage(previous => {
+            if (!previous) return value;
+            const tasks = mergeDelegations(previous.tasks, value.tasks);
+            // 刷新只更新第一页；已加载的更早记录和游标必须保留。
+            const keepOlder = previous.has_more || previous.tasks.length > value.tasks.length;
+            return { ...value, tasks, loaded: tasks.length,
+              has_more: keepOlder ? previous.has_more : value.has_more,
+              next_before: keepOlder ? previous.next_before : value.next_before };
+          });
+          setError('');
+        }
+      }
       catch (cause) { if (active) setError(cause instanceof Error ? cause.message : String(cause)); }
       finally { if (active) timer = setTimeout(() => void refresh(), 3000); }
     }
     void refresh();
     return () => { active = false; clearTimeout(timer); };
   }, [sessionId]);
-  return <details className="ultra-panel" open>
-    <summary>Ultra · 主 Agent：{mainStatus} · 子任务 {page?.tasks.length ?? '…'}</summary>
-    <p className="fine">{page?.note ?? '新子任务可使用独立 Kali 工作区及本会话历史证据；历史任务保留原授权。暂停会取消子任务，不支持 Pi 断点续跑。'}</p>
-    {error && <p role="alert">子任务状态读取失败：{error}</p>}
-    {!error && page?.tasks.length === 0 && <p className="fine">尚未委派。主 Agent 可按需直接完成任务。</p>}
-    {page?.tasks.map(task => <article key={task.id} className="delegation-item">
-      <div><strong>{task.objective}</strong> <span className="tag">{labels[task.state] ?? task.state}</span></div>
-      <small>委派 {task.id.slice(0, 8)} · Worker {task.worker_id?.slice(0, 8) ?? '待分配'} · A2A {task.a2a_task_id?.slice(0, 8) ?? '待核对'}</small>
-      {task.summary && <p>{task.summary}</p>}
-      {task.diagnostic && <p className="fine">{task.diagnostic}</p>}
-      {task.result_artifact_id && <small>结果工件：{task.result_artifact_id}（低信任观察，非漏洞确认）</small>}
-      {onOpen && <button type="button" onClick={() => onOpen(task.id)}>查看 Worker 轨迹</button>}
-    </article>)}
+  const tasks = page?.tasks ?? [];
+  const activeCount = tasks.filter(task => !['completed', 'failed', 'cancelled', 'rejected'].includes(task.state)).length;
+  async function loadMore() {
+    if (!page?.next_before || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const value = await api.delegations(sessionId, page.next_before, 100);
+      setPage(previous => previous ? {
+        ...previous,
+        tasks: mergeDelegations(previous.tasks, value.tasks),
+        loaded: mergeDelegations(previous.tasks, value.tasks).length,
+        total: value.total,
+        has_more: value.has_more,
+        next_before: value.next_before,
+      } : value);
+      setError('');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+    } finally {
+      setLoadingMore(false);
+    }
+  }
+  // 没有委派时不占对话版面；读取失败仍保留提示，避免静默漏掉状态。
+  if (!error && tasks.length === 0) return null;
+  return <details className="delegation" title={page?.note}>
+    <summary>
+      <span className="dg-label">子任务</span>
+      <span className="dg-count">{page ? `${tasks.length}${page.total > tasks.length ? ` / ${page.total}` : ''}` : '…'}</span>
+      {activeCount > 0 && <span className="dg-live">{activeCount} 个进行中</span>}
+      {error && <span className="dg-error">状态读取失败</span>}
+    </summary>
+    {error && <p className="dg-note" role="alert">子任务状态读取失败：{error}</p>}
+    {!error && tasks.length === 0 && <p className="dg-note">本会话还没有委派；主 Agent 可以直接完成任务。</p>}
+    {tasks.length > 0 && <div className="delegation-scroll">
+      <table className="delegation-table">
+      <thead>
+        <tr>
+          <th scope="col">#</th>
+          <th scope="col">目标</th>
+          <th scope="col">状态</th>
+          <th scope="col">用时</th>
+          <th scope="col" aria-label="操作" />
+        </tr>
+      </thead>
+      <tbody>
+        {tasks.map((task, index) => {
+          const terminal = ['completed', 'failed', 'cancelled', 'rejected'].includes(task.state);
+          const elapsed = durationLabel(task.created_at, terminal ? task.updated_at : new Date().toISOString());
+          return <tr key={task.id}>
+            <td className="dg-num">{String(index + 1).padStart(2, '0')}</td>
+            <td className="dg-obj">
+              <span className="dg-objective">{task.objective}</span>
+              <span className="dg-summary">
+                协作助手
+                {task.summary ? ` · ${task.summary}` : task.diagnostic ? ` · ${task.diagnostic}` : ""}
+              </span>
+              {task.result_artifact_id && <span className="dg-artifact">成果已保存</span>}
+            </td>
+            <td><span className={`dstate ${stateTone(task.state)}`}>{labels[task.state] ?? task.state}</span></td>
+            <td className="dg-mono">{elapsed || "—"}</td>
+            <td className="dg-act">{onOpen && <button type="button" onClick={() => onOpen(task.id)}>轨迹</button>}</td>
+          </tr>;
+        })}
+      </tbody>
+      </table>
+    </div>}
+    {page?.has_more && <button type="button" className="dg-more" disabled={loadingMore} onClick={() => void loadMore()}>
+      {loadingMore ? '正在加载…' : '加载更多任务'}
+    </button>}
   </details>;
 }
 
@@ -214,20 +301,20 @@ function WorkerTrajectory({ sessionId, delegationId, onSelect, onClose, history,
   const readOutput = (artifactId: string, offset = 0) => void api.workerOutput(sessionId, delegationId, artifactId, offset)
     .then(value => setOutputs(previous => ({ ...previous, [artifactId]: {
       content: (offset ? previous[artifactId]?.content ?? '' : '') + value.content, next: value.next_offset,
-    } }))).catch(cause => setError(`Worker 输出读取失败：${String(cause)}`));
-  return <aside className="worker-panel" aria-label="Worker 运行轨迹">
+    } }))).catch(cause => setError(`协作助手输出读取失败：${String(cause)}`));
+  return <aside className="worker-panel" aria-label="协作助手运行轨迹">
     <header className="worker-head">
-      <div><span className="worker-identity"><Icon name="layers" /> <strong>Worker {task?.worker_id?.slice(0, 8) ?? delegationId.slice(0, 8)}</strong></span>
+      <div><span className="worker-identity"><Icon name="layers" /> <strong>协作助手</strong></span>
         <span className="tag">{labels[task?.state ?? ''] ?? task?.state ?? '读取中'}</span>
-        <button type="button" className="icon-btn" aria-label="关闭 Worker 面板" onClick={onClose}><Icon name="close" /></button>
+        <button type="button" className="icon-btn" aria-label="关闭协作助手面板" onClick={onClose}><Icon name="close" /></button>
       </div>
       <details className="worker-objective"><summary>任务目标 · {objective}</summary><p>{objective}</p></details>
       <small>{streamState} · {task?.created_at ? `${terminal ? '运行用时' : '已运行'} ${Math.max(0, Math.floor((elapsedEnd - Date.parse(task.created_at)) / 1000))} 秒` : ''}</small>
       {activityAt > 0 && <small>最近活动 · {new Date(activityAt).toLocaleTimeString()}</small>}
-      <select aria-label="切换 Worker" value={delegationId} onChange={e => onSelect(e.target.value)}>
-        {tasks.map(item => <option key={item.id} value={item.id}>{item.worker_id?.slice(0, 8) ?? item.id.slice(0, 8)} · {labels[item.state] ?? item.state}</option>)}
+      <select aria-label="切换协作助手" value={delegationId} onChange={e => onSelect(e.target.value)}>
+        {tasks.map((item, index) => <option key={item.id} value={item.id}>协作助手 {index + 1} · {labels[item.state] ?? item.state}</option>)}
       </select>
-      {resumeFrom && <button type="button" onClick={() => onSelect(resumeFrom)}>续接自 Worker {resumeFrom.slice(0, 8)}</button>}
+      {resumeFrom && <button type="button" onClick={() => onSelect(resumeFrom)}>续接自之前的协作助手</button>}
       <details className="worker-findings"><summary>重要发现 · {findings.length}</summary>
         {findings.map(item => <div key={item.id} className="worker-finding-body">
           <p>{item.summary}</p>
@@ -247,7 +334,7 @@ function WorkerTrajectory({ sessionId, delegationId, onSelect, onClose, history,
       {error && <p role="alert">{error}</p>}
       {incomplete && <p className="fine">旧委派没有完整可见历史；以下只展示已保存记录。</p>}
       {!error && !incomplete && !timeline.length && !task?.summary && <p className="fine">
-        {terminal ? '此委派没有已保存的运行记录。' : '等待 Worker 的可见运行记录…'}
+        {terminal ? '此委派没有已保存的运行记录。' : '等待协作助手的可见运行记录…'}
       </p>}
       {hasMore && <button disabled={loadingHistory} onClick={() => void loadOlder()}>{loadingHistory ? '正在读取…' : '加载更早记录'}</button>}
       {timeline.map(item => item.finding ? <article className="worker-event finding" key={item.key}>
@@ -273,7 +360,7 @@ function WorkerTrajectory({ sessionId, delegationId, onSelect, onClose, history,
               const artifactId = (ref as { artifact_id: string }).artifact_id;
               const output = outputs[artifactId];
               return <div key={`${artifactId}-${index}`}>
-                <button type="button" onClick={() => readOutput(artifactId)}>查看完整工具输出 {artifactId.slice(0, 8)}</button>
+                <button type="button" onClick={() => readOutput(artifactId)}>查看完整工具输出</button>
                 {output && <><pre>{output.content}</pre>
                   {output.next !== null && <button type="button" onClick={() => readOutput(artifactId, output.next!)}>读取后续输出</button>}</>}
               </div>;

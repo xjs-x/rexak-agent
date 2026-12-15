@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { SessionGraph } from "./SessionGraph";
 import { SMALL_GRAPH } from "./graph/graphTestFixtures";
@@ -50,10 +50,10 @@ test("两张画布都接收完整对象，切图共用一次 HTTP 读取", async
   vi.stubGlobal("fetch", fetcher);
   const view = render(<SessionGraph sessionId="sample" />);
   await screen.findByText("13 节点 · 12 边 · 3 分量");
-  expect(positions(view.container)).toHaveLength(13);
+  await waitFor(() => expect(positions(view.container)).toHaveLength(13));
   fireEvent.click(screen.getByRole("tab", { name: "攻击状态图" }));
   await screen.findByText("3 节点 · 3 边 · 2 分量");
-  expect(positions(view.container)).toHaveLength(3);
+  await waitFor(() => expect(positions(view.container)).toHaveLength(3));
   expect(fetcher).toHaveBeenCalledTimes(1);
 });
 
@@ -61,6 +61,7 @@ test("按 ID 或名称选择全图中的节点，打开详情且无需重新布�
   vi.stubGlobal("fetch", vi.fn(async () => response()));
   const view = render(<SessionGraph sessionId="sample" />);
   await screen.findByText("13 节点 · 12 边 · 3 分量");
+  await waitFor(() => expect(positions(view.container)).toHaveLength(13));
   const initial = positions(view.container);
   vi.mocked(buildGraphFlow).mockClear();
   search("isolated");

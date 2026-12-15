@@ -666,6 +666,7 @@ export function useWorkbench(): WorkbenchApi {
         .snapshot(session)
         .then((value) => {
           if (closed || generation !== genRef.current) return;
+          setConnection("online");
           if (!source || source.readyState === EventSource.CLOSED || (value.event_cursor > lastSeq && Date.now() - lastEventAt > 3000)) {
             recover();
           } else {
@@ -879,14 +880,7 @@ export function useWorkbench(): WorkbenchApi {
       setNoticeState("");
       try {
         await api.control(current.id, action, acknowledge);
-        setNoticeState(
-          action === "pause"
-            ? "暂停指令已提交；仍需等待执行端确认。"
-            : action === "resume"
-              ? "恢复指令已提交；接下来以真实事件为准。"
-              : "取消指令已提交；仍需等待执行状态确认。",
-        );
-        window.setTimeout(() => void refreshRef.current?.(), 400);
+        void refreshRef.current?.();
         return true;
       } catch (cause) {
         if (

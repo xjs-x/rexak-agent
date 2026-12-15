@@ -19,6 +19,8 @@ test.each([
   ["```xml\n<think>example</think>\n```", "```xml\n<think>example</think>\n```"],
   ["【host_context_update：完整当前状态】\n## 当前任务上下文", ""],
   ["已找到比赛。\n【host_context_update：完整当前状态】", "已找到比赛。"],
+  ["完成初次核对。\n【host_history_reference】\n{}", "完成初次核对。"],
+  ["【host_history_ref", ""],
 ])("projects assistant text without changing quoted examples: %s", (raw, visible) => {
   expect(assistantDisplayText(raw)).toBe(visible);
 });

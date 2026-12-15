@@ -27,7 +27,7 @@ test('Worker panel replays saved history, merges live revisions and switches wit
     remote_state: null, result_artifact_id: null, diagnostic: null, cancel_requested: false,
     created_at: stamp, updated_at: stamp,
   };
-  vi.spyOn(api, 'delegations').mockResolvedValue({ tasks: [task, {...task, id: 'worker-2', state: 'completed'}], runtime: 'pi', note: '' });
+  vi.spyOn(api, 'delegations').mockResolvedValue({ tasks: [task, {...task, id: 'worker-2', state: 'completed'}], runtime: 'pi', note: '', total: 2, loaded: 2, has_more: false, next_before: null });
   vi.spyOn(api, 'workerTrajectory').mockImplementation(async (_sessionId, id) => ({
     delegation: {...task, id},
     events: [{sequence: 1, revision: 1, phase: 'streaming', role: 'assistant',
@@ -39,6 +39,7 @@ test('Worker panel replays saved history, merges live revisions and switches wit
   const view = render(<WorkerPanel sessionId="session-1" delegationId="worker-1" onSelect={select} onClose={close} />);
   expect(await screen.findByText('Partial text')).toBeTruthy();
   expect(view.container.textContent).not.toContain('PRIVATE');
+  expect(view.container.textContent).not.toContain('12345678-worker');
   const emit = (event: object) => act(() => instances[0]?.onmessage?.(
     new MessageEvent('message', {data: JSON.stringify(event)})));
   const tool = {sequence: 2, revision: 1, phase: 'streaming', role: 'tool_execution',
@@ -72,7 +73,7 @@ test('Worker panel replays saved history, merges live revisions and switches wit
   expect((await screen.findByText('Let me think.')).tagName).toBe('STRONG');
   expect(view.container.textContent).not.toMatch(/PRIVATE|Stale draft/);
   expect(screen.queryByText('Partial text')).toBeNull();
-  fireEvent.change(screen.getByLabelText('切换 Worker'), {target: {value: 'worker-2'}});
+  fireEvent.change(screen.getByLabelText('切换协作助手'), {target: {value: 'worker-2'}});
   expect(select).toHaveBeenCalledWith('worker-2');
   view.rerender(<WorkerPanel sessionId="session-1" delegationId="worker-2" onSelect={select} onClose={close} />);
   expect(await screen.findByText('Other task')).toBeTruthy();

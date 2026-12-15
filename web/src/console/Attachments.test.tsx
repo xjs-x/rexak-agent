@@ -67,6 +67,30 @@ function composer(onSend = vi.fn().mockResolvedValue(true), attachmentsEnabled =
     onSend={onSend} />) };
 }
 
+test("长提示词时模型菜单挂在页面根部且受视口约束，四个模型含默认项只显示一次", () => {
+  const rect = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+    top: 500, bottom: 530, left: 600, right: 850, width: 250, height: 30, x: 600, y: 500, toJSON() {},
+  });
+  try {
+    const view = render(<Composer placeholder="任务" scopeMode={null} attachmentsEnabled={false}
+      models={["百炼", "bailian", "兼容模型服务", "1"].map((name, index) => ({ key: `${index}/model`, provider: String(index),
+        providerLabel: name, model: "deepseek-v4.1-flash-1017", configured: true, isDefault: index === 2 }))}
+      modelKey="3/model" modelLocked={false} onModelChange={() => {}} onConfigureModel={() => {}}
+      onScope={() => {}} onToast={() => {}} onSend={vi.fn()} />);
+    fireEvent.change(view.getByLabelText("输入指令"), { target: { value: "已有进度的长比赛提示词\n".repeat(80) } });
+    fireEvent.click(view.getByTitle("切换模型"));
+    const menu = view.getByRole("dialog", { name: "选择模型" });
+    expect(menu.parentElement).toBe(document.body);
+    expect(menu.querySelectorAll(".mm-item")).toHaveLength(4);
+    expect(view.getAllByText("兼容模型服务 · 默认")).toHaveLength(1);
+    expect(parseFloat(menu.style.maxHeight)).toBeLessThanOrEqual(484);
+    expect(window.innerHeight - parseFloat(menu.style.bottom) - parseFloat(menu.style.maxHeight)).toBeGreaterThanOrEqual(8);
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(view.queryByRole("dialog", { name: "选择模型" })).toBeNull();
+  } finally { rect.mockRestore(); }
+});
+
+
 test("旧版后端明确禁用附件入口，原文字消息仍然可发送", async () => {
   const view = composer(undefined, false);
   fireEvent.click(view.getByLabelText("添加文件"));

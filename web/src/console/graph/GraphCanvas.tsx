@@ -168,7 +168,7 @@ export function GraphCanvas({
         <MiniMap
           position="bottom-right"
           ariaLabel="全图缩略导航"
-          nodeColor={node => node.selected ? "#f4512c" : "#a1a1aa"}
+          nodeColor={node => node.selected ? "#0d0d0f" : "#a1a1aa"}
           nodeStrokeWidth={0}
           nodeBorderRadius={8}
           maskColor="rgba(82,82,91,.10)"

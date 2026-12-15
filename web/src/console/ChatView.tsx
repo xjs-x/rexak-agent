@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   api,
   type AgentEvent,
@@ -8,10 +9,9 @@ import {
   type ToolActivityDetail,
   type ToolActivityItem,
   type UsageSummary,
-  type WeaknessItem,
 } from "../api/client";
 import { Icon } from "./Icon";
-import { DelegationPanel, ExecutionModeLabel } from "./Ultra";
+import { ExecutionModeLabel } from "./Ultra";
 import { AttachmentCards, PendingAttachments, useAttachments, formatSize, type AttachmentSend } from "./Attachments";
 import { MarkdownText } from "./Markdown";
 import { isArchivedDraft, visibleAssistantDraft, type AssistantDraft } from "./assistantStream";
@@ -31,8 +31,6 @@ import {
   toolStateLabel,
   toolStateTone,
   toolTitle,
-  weaknessKindLabel,
-  weaknessStatusLabel,
 } from "./labels";
 
 type TimelineItem =
@@ -43,7 +41,7 @@ type TimelineItem =
 function isInvisibleEntry(entry: ConversationEntry): boolean {
   if (entry.role === "user") return false;
   if (isInternalAssistantContent(entry)) return true;
-  if (entry.role === "assistant" && entry.preview.includes("【host_context_update")) {
+  if (entry.role === "assistant" && /【host_(context_update|history_reference)/.test(entry.preview)) {
     return !assistantDisplayText(entry.preview).trim();
   }
   return !entry.has_more && !(entry.role === "assistant" ? assistantDisplayText(entry.preview) : entry.preview).trim();
@@ -116,7 +114,7 @@ export function Composer({
   const [value, setValue] = useState("");
   const [menu, setMenu] = useState(false);
   const [modelMenu, setModelMenu] = useState(false);
-  const [modelMenuRight, setModelMenuRight] = useState(0);
+  const [modelMenuPosition, setModelMenuPosition] = useState({ right: 8, bottom: 8, width: 280, maxHeight: 400 });
   const [skillChoices, setSkillChoices] = useState<Awaited<ReturnType<typeof api.skills>>['skills']>([]);
   const [skillIndex, setSkillIndex] = useState(0);
   const [pendingSkill, setPendingSkill] = useState<string | null>(null);
@@ -128,6 +126,19 @@ export function Composer({
   const queue = useAttachments(sessionId, onPrepareAttachments, attachmentsEnabled, executionMode);
   const submitting = useRef(false);
   const pendingMessage = useRef<{ signature: string; key: string } | null>(null);
+  useEffect(() => {
+    if (!modelMenu) return;
+    const close = () => setModelMenu(false);
+    const escape = (event: KeyboardEvent) => { if (event.key === "Escape") close(); };
+    window.addEventListener("resize", close);
+    window.addEventListener("scroll", close);
+    window.addEventListener("keydown", escape);
+    return () => {
+      window.removeEventListener("resize", close);
+      window.removeEventListener("scroll", close);
+      window.removeEventListener("keydown", escape);
+    };
+  }, [modelMenu]);
   const current = models.find((model) => model.key === modelKey) ?? (modelLocked ? undefined : models[0]);
   const separator = modelKey.indexOf("/");
   const pinnedModel = modelLocked && separator >= 0 ? modelKey.slice(separator + 1) : undefined;
@@ -211,8 +222,9 @@ export function Composer({
       const signature = JSON.stringify([text, payload.ids, payload.session, pendingSkill]);
       if (pendingMessage.current?.signature !== signature)
         pendingMessage.current = { signature, key: crypto.randomUUID() };
-      const ok = await onSend(text, payload.ids, payload.session, pendingMessage.current.key,
-        pendingSkill ? [pendingSkill] : undefined);
+      const params = [text, payload.ids, payload.session, pendingMessage.current.key,
+        pendingSkill ? [pendingSkill] : undefined] as const;
+      const ok = await onSend(...params);
       if (ok) {
         if (pendingSkill) { setSkillStatus('装配中'); setPendingSkill(null); }
         setValue(""); queue.clear(); pendingMessage.current = null;
@@ -252,16 +264,15 @@ export function Composer({
       return;
     }
     const button = modelButton.current;
-    const composer = button?.closest(".composer");
-    if (button && composer instanceof HTMLElement) {
-      const composerRect = composer.getBoundingClientRect();
+    if (button) {
       const buttonRect = button.getBoundingClientRect();
-      const width = Math.min(280, composerRect.width - 16);
-      const center = buttonRect.left + buttonRect.width / 2 - composerRect.left;
-      const desired = composerRect.width - (center + width / 2);
-      // 允许越过输入框右缘，但不能超出视口；否则退回输入框内。
-      const maxOverflow = Math.max(0, window.innerWidth - 8 - composerRect.right);
-      setModelMenuRight(Math.max(-maxOverflow, desired));
+      const width = Math.min(420, window.innerWidth - 16);
+      setModelMenuPosition({
+        right: Math.max(8, Math.min(window.innerWidth - width - 8, window.innerWidth - buttonRect.right)),
+        bottom: Math.max(8, window.innerHeight - buttonRect.top + 8),
+        width,
+        maxHeight: Math.max(0, Math.min(560, buttonRect.top - 16)),
+      });
     }
     setModelMenu(true);
   };
@@ -280,14 +291,15 @@ export function Composer({
         void submit();
       }}
     >
-      {modelMenu && (
+      {modelMenu && createPortal(
         <div
           className="model-menu"
-          style={{ right: modelMenuRight }}
+          role="dialog"
+          aria-label="选择模型"
+          style={modelMenuPosition}
           onMouseLeave={() => setModelMenu(false)}
         >
           <div className="mm-head">选择模型</div>
-          <div className="mm-group">默认</div>
           {modelLocked ? (
             <div className="mm-lock">
               <Icon name="lock" size="sm" />
@@ -296,9 +308,8 @@ export function Composer({
           ) : (
             <div className="mm-hint">模型用于新阶段；暂停后继续沿用原模型。</div>
           )}
-          {models.filter((model) => model.isDefault).map(renderModel)}
           <div className="mm-group">全部模型</div>
-          {models.filter((model) => !model.isDefault).map(renderModel)}
+          {models.map(renderModel)}
           <button
             type="button"
             className="mm-config"
@@ -309,7 +320,7 @@ export function Composer({
           >
             配置模型与 Key
           </button>
-        </div>
+        </div>, document.body
       )}
       {menu && (
         <div className="attach-menu" role="menu" onMouseLeave={() => setMenu(false)}>
@@ -653,70 +664,6 @@ function OutBlock({ text, file, onOpen }: { text: string; file: boolean; onOpen:
   );
 }
 
-/* ---------------- 本轮弱点 ---------------- */
-function WeaknessDigest({
-  weaknesses,
-  onOpen,
-  onEvidence,
-}: {
-  weaknesses: WeaknessItem[];
-  onOpen: (id: string) => void;
-  onEvidence: (id: string) => void;
-}) {
-  const ordered = useMemo(
-    () =>
-      [...weaknesses]
-        .sort((left, right) => {
-          if (left.status === "confirmed" && right.status !== "confirmed") return -1;
-          if (right.status === "confirmed" && left.status !== "confirmed") return 1;
-          return (right.revision ?? 0) - (left.revision ?? 0);
-        })
-        .slice(0, 3),
-    [weaknesses],
-  );
-  if (!ordered.length) return null;
-  return (
-    <div className="digest">
-      <div className="digest-head">任务弱点记录</div>
-      <p className="digest-note">来自弱点表，不是模型文本；候选不会自动计入已确认。</p>
-      {ordered.map((item) => {
-        const confirmed = item.status === "confirmed";
-        const evidenceRef = item.evidence_refs?.[0];
-        return (
-          <article className={`weak-card ${confirmed ? "confirmed" : "candidate"}`} key={item.id}>
-            <div className="weak-top">
-              <span className="weak-title">{item.title}</span>
-              <span className={`kind ${confirmed ? "conf" : "cand"}`}>
-                <Icon name={confirmed ? "check" : "clock"} size="sm" />
-                {confirmed ? "已确认" : weaknessStatusLabel(item.status)}
-              </span>
-            </div>
-            <p className="weak-desc">{item.impact || "暂无说明"}</p>
-            <div className="weak-meta">
-              <span>{weaknessKindLabel(item.weakness_kind)}</span>
-              <span>{item.category}</span>
-              <span>第 {item.revision ?? 1} 版</span>
-              <span>{item.condition_keys?.length ?? 0} 条条件</span>
-              <span>{item.verification_id ? "有验证记录" : "无验证记录"}</span>
-            </div>
-            <div className="weak-foot">
-              <span className="weak-note">
-                {confirmed ? "确认由验证记录支撑。" : "候选不计入已确认；需要新的验证记录。"}
-              </span>
-              <button className="mini-btn" onClick={() => onOpen(item.id)}>查看详情</button>
-              {evidenceRef && (
-                <button className="mini-btn" onClick={() => onEvidence(evidenceRef)}>
-                  查看证据
-                </button>
-              )}
-            </div>
-          </article>
-        );
-      })}
-    </div>
-  );
-}
-
 /* ---------------- 真实状态卡 ---------------- */
 function StateCard({
   run,
@@ -724,39 +671,16 @@ function StateCard({
   onControl,
   onAck,
   onOpenDrawer,
-  onCreateReport,
-  onCreateReportBusy,
+  onOpenRuns,
 }: {
   run: RunItem;
   inputRequired: AgentEvent | null;
   onControl: (action: "pause" | "resume" | "cancel") => void;
   onAck: () => void;
   onOpenDrawer: (tab: string) => void;
-  onCreateReport: () => void;
-  onCreateReportBusy: boolean;
+  onOpenRuns: () => void;
 }) {
   const payload = (inputRequired?.payload ?? {}) as Record<string, unknown>;
-
-  if (run.status === "waiting_tool" && run.model_response_saved) {
-    return (
-      <div className="state-card recover">
-        <div className="sc-head">
-          <span className="sc-ic"><Icon name="db" size="sm" /></span>
-          <div>
-            <h4>模型回复已保存，执行状态待核对</h4>
-            <p>
-              本轮模型文本已经落库。后端仍在等待作业结果或执行条件，具体状态可查看执行资源。
-            </p>
-          </div>
-        </div>
-        <div className="sc-actions">
-          <button className="mini-btn" onClick={() => onOpenDrawer("activity")}>查看实时活动</button>
-          <button className="mini-btn" onClick={() => onOpenDrawer("resources")}>查看执行资源</button>
-        </div>
-        <p className="sc-fine">等待工具结果期间不会派发新的模型请求。</p>
-      </div>
-    );
-  }
 
   if (run.status === "waiting_user") {
     const scopeIssue = payload.reason === "scope_change_requires_explicit_apply";
@@ -767,9 +691,7 @@ function StateCard({
           <div>
             <h4>等待你的输入</h4>
             <p>
-              {String(payload.message ?? "") ||
-                run.stop_reason ||
-                "运行停在等待输入的检查点，尚未派发新的操作。"}
+              {typeof payload.message === "string" && payload.message ? payload.message : "请补充主智能体继续工作所需的信息。"}
             </p>
           </div>
         </div>
@@ -794,13 +716,12 @@ function StateCard({
           <span className="sc-ic"><Icon name="refresh" size="sm" /></span>
           <div>
             <h4>运行已中断，恢复前需要核对远端</h4>
-            <p>{run.stop_reason || "上一次工具调用的结果未能确认。恢复不会自动重做未知操作。"}</p>
+            <p>有操作结果尚未确认。请先核对已有进展。</p>
           </div>
         </div>
         <div className="sc-actions">
           <button className="mini-btn strong" onClick={onAck}>核对后继续</button>
-          <button className="mini-btn" onClick={() => onOpenDrawer("resources")}>查看执行资源</button>
-          <button className="mini-btn" onClick={() => onOpenDrawer("activity")}>查看活动</button>
+          <button className="mini-btn" onClick={onOpenRuns}>查看高级运行记录</button>
         </div>
         <p className="sc-fine">“没查到”不等于“没有副作用”；确认继续会显式确认未知操作。</p>
       </div>
@@ -814,38 +735,14 @@ function StateCard({
           <span className="sc-ic"><Icon name="alert" size="sm" /></span>
           <div>
             <h4>运行失败</h4>
-            <p>{run.stop_reason || "运行中断，原因未记录。请查看实时活动与执行资源。"}</p>
+            <p>主智能体遇到问题。详细原因可在运行记录中查看。</p>
           </div>
         </div>
         <div className="sc-actions">
           <button className="mini-btn strong" onClick={() => onControl("resume")}>从断点继续</button>
-          <button className="mini-btn" onClick={() => onOpenDrawer("activity")}>查看活动</button>
+          <button className="mini-btn" onClick={onOpenRuns}>查看高级运行记录</button>
         </div>
-        <p className="sc-fine">恢复沿用已保存的检查点，不会重做已确认的操作。</p>
-      </div>
-    );
-  }
-
-  if (run.status === "completed") {
-    return (
-      <div className="state-card done">
-        <div className="sc-head">
-          <span className="sc-ic"><Icon name="check" size="sm" /></span>
-          <div>
-            <h4>本阶段已结束</h4>
-            <p>
-              {run.stop_reason ||
-                `结束理由：${run.completion_reason || "未记录"}。已确认的弱点与未决项以真实记录为准。`}
-            </p>
-          </div>
-        </div>
-        <div className="sc-actions">
-          <button className="mini-btn strong" disabled={onCreateReportBusy} onClick={onCreateReport}>
-            {onCreateReportBusy ? "生成中…" : "生成报告版本"}
-          </button>
-          <button className="mini-btn" onClick={() => onOpenDrawer("reports")}>查看报告</button>
-        </div>
-        <p className="sc-fine">报告版本只在后端生成成功后出现；未决项会单独保留。</p>
+        <p className="sc-fine">继续时会使用已保存的进展。</p>
       </div>
     );
   }
@@ -857,13 +754,12 @@ function StateCard({
           <span className="sc-ic"><Icon name="pause" size="sm" /></span>
           <div>
             <h4>已暂停</h4>
-            <p>{run.stop_reason || "运行已暂停；发送新指令或点击继续后才会推进。"}</p>
+            <p>补充要求后可以继续工作。</p>
           </div>
         </div>
         <div className="sc-actions">
           <button className="mini-btn" onClick={() => onControl("cancel")}>取消本轮</button>
         </div>
-        <p className="sc-fine">直接在下方发送一条新指令就会继续同一个 run；运行台也保留“继续”。</p>
       </div>
     );
   }
@@ -877,6 +773,7 @@ export function ChatView({
   onPrepareAttachments,
   sessionId,
   scopeMode,
+  hasOpenTask,
   run,
   conversation,
   tools,
@@ -885,7 +782,6 @@ export function ChatView({
   lastActivityAt,
   modelPhase,
   inputRequired,
-  weaknesses,
   usage,
   hasMoreMessages,
   hasMoreTools,
@@ -900,20 +796,17 @@ export function ChatView({
   onControl,
   onAck,
   onOpenDrawer,
-  onOpenWeakness,
-  onOpenEvidence,
   onOpenTool,
   onLoadOlderMessages,
   onLoadMoreTools,
   onToast,
-  onCreateReport,
-  onCreateReportBusy,
-  onOpenWorker,
+  workspace,
 }: {
   attachmentsEnabled: boolean;
   onPrepareAttachments: () => Promise<string>;
   sessionId: string;
   scopeMode: string | null;
+  hasOpenTask: boolean;
   run: RunItem | null;
   conversation: ConversationEntry[];
   tools: ToolActivityItem[];
@@ -922,7 +815,6 @@ export function ChatView({
   lastActivityAt?: string;
   modelPhase: string | null;
   inputRequired: AgentEvent | null;
-  weaknesses: WeaknessItem[];
   usage: UsageSummary | null;
   hasMoreMessages: boolean;
   hasMoreTools: boolean;
@@ -937,19 +829,16 @@ export function ChatView({
   onControl: (action: "pause" | "resume" | "cancel") => void;
   onAck: () => void;
   onOpenDrawer: (tab: string) => void;
-  onOpenWeakness: (id: string) => void;
-  onOpenEvidence: (id: string) => void;
   onOpenTool: (detail: ToolActivityDetail, item: ToolActivityItem) => void;
   onLoadOlderMessages: () => void;
   onLoadMoreTools: () => void;
   onToast: (message: string) => void;
-  onCreateReport: () => void;
-  onCreateReportBusy: boolean;
-  onOpenWorker: (id: string) => void;
+  workspace: { collaborationCount: number; onTeam: () => void; onRuns: () => void };
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const stickRef = useRef(true);
   const [showLatest, setShowLatest] = useState(false);
+  const [showProcess, setShowProcess] = useState(false);
 
   const visibleTools = useMemo(() => {
     const runIds = new Set(conversation.map((entry) => entry.run_id).filter((id): id is string => !!id));
@@ -1045,7 +934,8 @@ export function ChatView({
       case "recovering":
         return { tone: "warn", text: "运行已中断 · 恢复前需核对远端" };
       case "completed":
-        return { tone: "done", text: "本阶段已结束" };
+        // 状态本身由顶栏胶囊唯一表达，这里只提示下一步动作。
+        return { tone: "done", text: hasOpenTask ? "本轮已结束 · 可继续补充要求" : "可发送新指令开始下一阶段" };
       case "failed":
         return { tone: "fail", text: "运行失败 · 查看任务详情" };
       case "cancelled":
@@ -1060,7 +950,7 @@ export function ChatView({
   })();
 
   return (
-    <section className="view chat-view" aria-label="对话"
+    <section className="view chat-view task-conversation" aria-label="对话"
       onDragOver={(event) => event.preventDefault()}
       onDrop={(event) => {
         if (event.defaultPrevented) return;
@@ -1082,12 +972,16 @@ export function ChatView({
         }}
       >
         <div className="chat-inner">
+          {(timeline.some(item => item.kind === "tools") || hasMoreTools) && <div className="task-process-toggle">
+            <button className="task-link" aria-expanded={showProcess} onClick={() => setShowProcess(value => !value)}>{showProcess ? "隐藏辅助过程" : "查看辅助过程"}</button>
+            {showProcess && <button className="task-link" onClick={workspace.onRuns}>高级运行记录</button>}
+          </div>}
           {hasMoreMessages && (
             <button className="load-more" disabled={loadingMore} onClick={onLoadOlderMessages}>
               {loadingMore ? "读取中…" : "查看更早的消息"}
             </button>
           )}
-          {hasMoreTools && (
+          {showProcess && hasMoreTools && (
             <button className="load-more" disabled={loadingMore} onClick={onLoadMoreTools}>
               {loadingMore ? "读取中…" : "查看更早的工具操作"}
             </button>
@@ -1097,7 +991,7 @@ export function ChatView({
             if (item.kind === "message") {
               return (
                 <div key={`${item.entry.source}:${item.entry.id}`}>
-                  {item.entry.role === "assistant" && turnMeta.get(index) && (
+                  {showProcess && item.entry.role === "assistant" && turnMeta.get(index) && (
                     <div className="turn-meta">
                       用时 {turnMeta.get(index)}
                       <Icon name="chev-r" size="sm" />
@@ -1107,17 +1001,15 @@ export function ChatView({
                 </div>
               );
             }
-            return (
+            return showProcess ? (
               <ActivityGroup
                 key={`${item.items[0]?.run_id}:${item.items[0]?.tool_call_id}`}
                 sessionId={sessionId}
                 items={item.items}
                 onOpenTool={onOpenTool}
               />
-            );
+            ) : null;
           })}
-
-          <DelegationPanel sessionId={sessionId} mainStatus={run?.status ?? '未启动'} onOpen={onOpenWorker} />
 
           {liveAssistant && (
             <div className="msg">
@@ -1128,6 +1020,11 @@ export function ChatView({
             </div>
           )}
 
+          {workspace.collaborationCount > 0 && <div className="task-chat-handoff">
+            <span>这项任务已有协作记录。</span>
+            <button className="task-link" onClick={workspace.onTeam}>查看协作进展 <span aria-hidden="true">→</span></button>
+          </div>}
+
           {run && (
             <StateCard
               run={run}
@@ -1135,16 +1032,13 @@ export function ChatView({
               onControl={onControl}
               onAck={onAck}
               onOpenDrawer={onOpenDrawer}
-              onCreateReport={onCreateReport}
-              onCreateReportBusy={onCreateReportBusy}
+              onOpenRuns={workspace.onRuns}
             />
           )}
 
-          <WeaknessDigest weaknesses={weaknesses} onOpen={onOpenWeakness} onEvidence={onOpenEvidence} />
-
-          {!timeline.length && !liveAssistant && (
+          {!timeline.some(item => item.kind === "message") && !liveAssistant && (
             <div className="drawer-empty">
-              这个任务还没有可读的对话记录。运行器接手后，消息、工具操作与状态会实时出现在这里。
+              这个任务还没有对话记录。你可以在下方补充要求。
             </div>
           )}
         </div>
@@ -1157,7 +1051,7 @@ export function ChatView({
 
       <div className="chat-foot">
         <div className="chat-foot-inner">
-          <div className={`run-line ${runLine.tone}`}>
+          {showProcess && <div className={`run-line ${runLine.tone}`}>
             <span className="pulse" />
             <span>{runLine.text}{lastActivityAt && ` · 最近活动 ${formatMessageTime(lastActivityAt)}`}</span>
             {usage && (
@@ -1166,7 +1060,7 @@ export function ChatView({
                 {usage.unpriced_calls > 0 ? ` · ${usage.unpriced_calls} 次未定价` : ""}
               </span>
             )}
-          </div>
+          </div>}
           <Composer
             attachmentsEnabled={attachmentsEnabled}
             sessionId={sessionId}
@@ -1183,7 +1077,9 @@ export function ChatView({
                   ? "补充指令，或点击右侧暂停本轮"
                   : run?.status === "paused"
                     ? "发送新指令，继续本轮"
-                    : run && ["completed", "cancelled", "failed"].includes(run.status)
+                    : hasOpenTask && run?.status === "completed"
+                      ? "给主智能体补充要求"
+                      : run && ["completed", "cancelled", "failed"].includes(run.status)
                       ? "发送新指令，开始下一阶段"
                       : run
                         ? "补充指令，或等待当前运行结束"

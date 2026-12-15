@@ -306,6 +306,7 @@ export function SkillLibrary({ sessionId, sessionOnly = false, onPendingChanges 
         <button type="button" className="sl-button" disabled={busy || dirty || previousDraft != null}
           onClick={() => { setDetail(null); setConflict(false); }}>返回列表</button>
         <h4>{detail.version.name}</h4>
+        {(detail.version.tool_dependencies ?? []).length > 0 && <p className="sl-description">可选工具依赖：{detail.version.tool_dependencies!.join("、")}。仅当前 Agent 已授权工具可被加载；缺失项会在运行上下文中列出。</p>}
         <label className="sl-version-picker"><span>版本</span>
           <select aria-label="查看技能版本" disabled={busy || dirty} value={detail.version.version_id} onChange={event => {
             const version = detail.versions.find(item => item.version_id === event.target.value);

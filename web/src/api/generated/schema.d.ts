@@ -38,6 +38,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sessions/{session_id}/worker-findings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recent Worker Findings
+         * @description 用户成果页的最近 50 条上报；历史委派使用空 Mission 归属。
+         */
+        get: operations["recent_worker_findings_api_sessions__session_id__worker_findings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sessions/{session_id}/delegations/{delegation_id}/trajectory": {
         parameters: {
             query?: never;
@@ -177,7 +197,11 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete Project
+         * @description 删除项目及其全部对话；对话记录、附件、工件与 checkpoint 一并物理删除。
+         */
+        delete: operations["delete_project_api_projects__project_id__delete"];
         options?: never;
         head?: never;
         /** Rename Project */
@@ -328,6 +352,49 @@ export interface paths {
          *     未核实的工具任务时才要求显式确认，不能把模型超时误报成未知副作用。
          */
         post: operations["resume_run_api_runs__run_id__resume_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/missions/{mission_id}/work-items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Mission Work Items
+         * @description Work Item 可见性：谁提出、由谁承接、是否在执行、结果在哪里。
+         *
+         *     `before` 是 `(created_at, id)` 复合游标；按最新优先分页，避免刷新覆盖已加载页。
+         *     `active_work_items` 独立于历史页返回，保证当前活跃任务不会因分页被隐藏。
+         */
+        get: operations["list_mission_work_items_api_missions__mission_id__work_items_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/missions/{mission_id}/control": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Control Mission
+         * @description 控制长期目标，不改写已经结束的历史 Main Run。
+         */
+        post: operations["control_mission_api_missions__mission_id__control_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1255,6 +1322,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sessions/{session_id}/runs/{run_id}/mission-changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Mission Changes */
+        get: operations["read_mission_changes_api_sessions__session_id__runs__run_id__mission_changes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{session_id}/runs/{run_id}/worker-traces": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Worker Traces */
+        post: operations["worker_traces_api_sessions__session_id__runs__run_id__worker_traces_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mcp/configuration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Mcp Configuration */
+        get: operations["read_mcp_configuration_api_mcp_configuration_get"];
+        /** Update Mcp Configuration */
+        put: operations["update_mcp_configuration_api_mcp_configuration_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mcp/servers/{server_id}/discover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Discover Mcp Server */
+        post: operations["discover_mcp_server_api_mcp_servers__server_id__discover_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tools/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Tool Catalog */
+        get: operations["read_tool_catalog_api_tools_catalog_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/skills": {
         parameters: {
             query?: never;
@@ -1863,6 +2016,8 @@ export interface components {
         DelegationList: {
             /** Tasks */
             tasks: components["schemas"]["DelegationRead"][];
+            /** Active Tasks */
+            active_tasks?: components["schemas"]["DelegationRead"][];
             /**
              * Runtime
              * @default pi
@@ -1874,6 +2029,23 @@ export interface components {
              * @default 新子任务可使用独立 Kali 工作区的六个基础工具及历史证据读取；不支持 Pi 断点续跑。
              */
             note: string;
+            /**
+             * Total
+             * @default 0
+             */
+            total: number;
+            /**
+             * Loaded
+             * @default 0
+             */
+            loaded: number;
+            /**
+             * Has More
+             * @default false
+             */
+            has_more: boolean;
+            /** Next Before */
+            next_before?: string | null;
         };
         /** DelegationRead */
         DelegationRead: {
@@ -1900,6 +2072,10 @@ export interface components {
             a2a_task_id: string | null;
             /** Context Id */
             context_id?: string | null;
+            /** Work Item Id */
+            work_item_id?: string | null;
+            /** Mission Id */
+            mission_id?: string | null;
             /** Objective */
             objective: string;
             state: components["schemas"]["DelegationState"];
@@ -2283,6 +2459,98 @@ export interface components {
          * @enum {string}
          */
         InteractionState: "available" | "lost" | "not_applicable";
+        /** MCPConfiguration */
+        MCPConfiguration: {
+            /** Servers */
+            servers?: components["schemas"]["MCPServerConfig"][];
+            /**
+             * Expose Server
+             * @default false
+             */
+            expose_server: boolean;
+        };
+        /** MCPConfigurationRead */
+        MCPConfigurationRead: {
+            configuration: components["schemas"]["MCPConfiguration"];
+            /** Revision */
+            revision: string;
+        };
+        /** MCPConfigurationUpdate */
+        MCPConfigurationUpdate: {
+            configuration: components["schemas"]["MCPConfiguration"];
+            /** Expected Revision */
+            expected_revision: string;
+        };
+        /** MCPServerConfig */
+        MCPServerConfig: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Transport
+             * @enum {string}
+             */
+            transport: "stdio" | "http";
+            /** Command */
+            command?: string | null;
+            /** Args */
+            args?: string[];
+            /** Url */
+            url?: string | null;
+            /** Env Refs */
+            env_refs?: {
+                [key: string]: string;
+            };
+            /** Header Refs */
+            header_refs?: {
+                [key: string]: string;
+            };
+            /**
+             * Enabled
+             * @default true
+             */
+            enabled: boolean;
+            /** Roles */
+            roles?: ("main" | "worker")[];
+        };
+        /** MissionChanges */
+        MissionChanges: {
+            /** Mission Id */
+            mission_id: string;
+            /** Status */
+            status: string;
+            /** Main State */
+            main_state: string;
+            /** Previous Decision */
+            previous_decision: {
+                [key: string]: unknown;
+            };
+            /** Workers By State */
+            workers_by_state: {
+                [key: string]: number;
+            };
+            /** Work By State */
+            work_by_state: {
+                [key: string]: number;
+            };
+            /** Pending Important Events */
+            pending_important_events: number;
+            /** Recent Shared Observations */
+            recent_shared_observations?: {
+                [key: string]: unknown;
+            }[];
+            /** Note */
+            note: string;
+        };
+        /** MissionControlInput */
+        MissionControlInput: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "pause" | "cancel" | "resume";
+        };
         /** ModelCallPage */
         ModelCallPage: {
             /** Model Calls */
@@ -2782,6 +3050,47 @@ export interface components {
             /** Default Model */
             default_model?: string | null;
         };
+        /** ReportedFindingRead */
+        ReportedFindingRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Summary */
+            summary: string;
+            /** Evidence Refs */
+            evidence_refs: string[];
+            /** Delivery Status */
+            delivery_status: string;
+            /** Observation Kind */
+            observation_kind?: ("observation" | "hypothesis" | "refutation" | "inference") | null;
+            /**
+             * Notify Main
+             * @default true
+             */
+            notify_main: boolean;
+            /** Formal Finding Ids */
+            formal_finding_ids?: string[];
+            /**
+             * Delegation Id
+             * Format: uuid
+             */
+            delegation_id: string;
+            /** Work Item Id */
+            work_item_id?: string | null;
+            /** Execution Delegation Id */
+            execution_delegation_id?: string | null;
+            /** Objective */
+            objective: string;
+            /** Delivered At */
+            delivered_at: string | null;
+        };
         /**
          * ResourceKind
          * @enum {string}
@@ -2964,6 +3273,8 @@ export interface components {
             execution_mode: components["schemas"]["ExecutionMode"];
             /** Id */
             id: string;
+            /** Mission Id */
+            mission_id?: string | null;
             /** Provider Id */
             provider_id: string;
             /** Model Name */
@@ -3123,6 +3434,10 @@ export interface components {
             session: {
                 [key: string]: unknown;
             };
+            /** Mission */
+            mission?: {
+                [key: string]: unknown;
+            } | null;
             /** Runs */
             runs: components["schemas"]["RunSummaryRead"][];
             /** Leads */
@@ -3231,6 +3546,8 @@ export interface components {
             label: string;
             /** Diagnostics */
             diagnostics?: string[];
+            /** Tool Dependencies */
+            tool_dependencies?: string[];
             /** Project Ids */
             project_ids?: string[];
             /** Default For Projects */
@@ -3379,6 +3696,63 @@ export interface components {
             /** Sync Status */
             sync_status: string | null;
         };
+        /** TracePage */
+        TracePage: {
+            /** Items */
+            items?: {
+                [key: string]: unknown;
+            }[];
+            /** Next Cursor */
+            next_cursor?: string | null;
+            /**
+             * Has More
+             * @default false
+             */
+            has_more: boolean;
+            /** Search Scope */
+            search_scope: string;
+            /** Coverage */
+            coverage?: {
+                [key: string]: unknown;
+            };
+        };
+        /** TraceQuery */
+        TraceQuery: {
+            /**
+             * Action
+             * @default list
+             * @enum {string}
+             */
+            action: "list" | "search" | "get";
+            /**
+             * Query
+             * @default
+             */
+            query: string;
+            /** Delegation Id */
+            delegation_id?: string | null;
+            /** Work Item Id */
+            work_item_id?: string | null;
+            /** Cursor */
+            cursor?: string | null;
+            /**
+             * Limit
+             * @default 10
+             */
+            limit: number;
+            /** Step Refs */
+            step_refs?: string[];
+            /**
+             * Include Detail
+             * @default false
+             */
+            include_detail: boolean;
+            /**
+             * Search Artifacts
+             * @default true
+             */
+            search_artifacts: boolean;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -3410,6 +3784,13 @@ export interface components {
             evidence_refs: string[];
             /** Delivery Status */
             delivery_status: string;
+            /** Observation Kind */
+            observation_kind?: ("observation" | "hypothesis" | "refutation" | "inference") | null;
+            /**
+             * Notify Main
+             * @default true
+             */
+            notify_main: boolean;
         };
         /** WorkerTrajectoryRead */
         WorkerTrajectoryRead: {
@@ -3517,6 +3898,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ToolActivityDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recent_worker_findings_api_sessions__session_id__worker_findings_get: {
+        parameters: {
+            query?: {
+                mission_id?: string | null;
+            };
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportedFindingRead"][];
                 };
             };
             /** @description Validation Error */
@@ -3672,7 +4086,10 @@ export interface operations {
     };
     list_delegations_api_sessions__session_id__delegations_get: {
         parameters: {
-            query?: never;
+            query?: {
+                limit?: number;
+                before?: string | null;
+            };
             header?: never;
             path: {
                 session_id: string;
@@ -3760,6 +4177,41 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_project_api_projects__project_id__delete: {
+        parameters: {
+            query?: {
+                terminate_resources?: boolean;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4153,6 +4605,82 @@ export interface operations {
         requestBody?: {
             content: {
                 "application/json": components["schemas"]["Body_resume_run_api_runs__run_id__resume_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_mission_work_items_api_missions__mission_id__work_items_get: {
+        parameters: {
+            query?: {
+                state?: string | null;
+                limit?: number;
+                before?: string | null;
+            };
+            header?: never;
+            path: {
+                mission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    control_mission_api_missions__mission_id__control_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                mission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MissionControlInput"];
             };
         };
         responses: {
@@ -6057,6 +6585,182 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_mission_changes_api_sessions__session_id__runs__run_id__mission_changes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MissionChanges"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    worker_traces_api_sessions__session_id__runs__run_id__worker_traces_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TraceQuery"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TracePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_mcp_configuration_api_mcp_configuration_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MCPConfigurationRead"];
+                };
+            };
+        };
+    };
+    update_mcp_configuration_api_mcp_configuration_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MCPConfigurationUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MCPConfigurationRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    discover_mcp_server_api_mcp_servers__server_id__discover_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                server_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_tool_catalog_api_tools_catalog_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };

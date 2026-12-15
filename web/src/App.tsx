@@ -2,6 +2,7 @@ import { DelegationPanel, WorkerPanel } from "./console/Ultra";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   api,
+  ApiRequestError,
   type ModelSettings,
   type SessionItem,
   type ToolActivityDetail,
@@ -10,6 +11,7 @@ import {
 import { ChatView, Composer } from "./console/ChatView";
 import {
   ArtifactDialog,
+  DeleteProjectDialog,
   DeleteSessionDialog,
   ModelDialog,
   NewProjectDialog,
@@ -22,18 +24,31 @@ import {
 } from "./console/Dialogs";
 import { Icon, IconSprite } from "./console/Icon";
 import { SessionGraph } from "./console/SessionGraph";
-import { Sidebar } from "./console/Sidebar";
 import { TaskDrawer, type DrawerTab } from "./console/TaskDrawer";
 import { Workbench } from "./console/Workbench";
-import { isFixtureProject, runLabel, runTone } from "./console/labels";
+import { isFixtureProject } from "./console/labels";
 import { useWorkbench } from "./console/useWorkbench";
+import { AppShell, PAGE_LABEL, type PageId } from "./shell/AppShell";
+import { ShellIcon } from "./shell/icons";
+import { SessionList } from "./shell/SessionList";
+import { Dashboard } from "./pages/Dashboard";
+import { ExecutorPage } from "./pages/Executor";
+import { ModelsPage } from "./pages/Models";
+import { SettingsPage } from "./pages/Settings";
+import { SkillsPage } from "./pages/Skills";
+import { TaskHeader, TaskOverview, TaskTeam, type TaskTab } from "./pages/TaskWorkspace";
+import { TaskResults } from "./pages/TaskResults";
+import { ResultsIndex } from "./pages/ResultsIndex";
+import { taskStatus, workCards } from "./pages/taskPresentation";
+import { useTaskTeam } from "./pages/taskReads";
 
 type Modal =
   | { kind: "project" }
   | { kind: "rename"; entity: "sessions" | "projects"; id: string; name: string }
   | { kind: "delete"; session: SessionItem }
+  | { kind: "delete-project"; project: { id: string; name: string; sessionCount: number } }
   | { kind: "recovery" }
-  | { kind: "artifact"; id: string }
+  | { kind: "artifact"; id: string; fromFinding?: string }
   | { kind: "report"; version: number }
   | { kind: "weakness"; id: string }
   | { kind: "tool"; detail: ToolActivityDetail; item: ToolActivityItem }
@@ -45,8 +60,15 @@ const TEMPLATE = "目标：\n范围：仅限我提供的地址\n要求：先给�
 
 export default function App() {
   const wb = useWorkbench();
-  const [view, setView] = useState<"chat" | "work" | "graph">("chat");
-  const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth > 760);
+  const [view, setView] = useState<PageId>(() => {
+    const saved = sessionStorage.getItem("rexak-page");
+    if (new URLSearchParams(window.location.search).has("session")) return "chat";
+    return saved && saved in PAGE_LABEL && saved !== "evidence" ? (saved as PageId) : "dashboard";
+  });
+  const [taskTab, setTaskTab] = useState<TaskTab>("overview");
+  const [focusId, setFocusId] = useState<string>();
+  const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth > 640);
+  const [sessionListOpen, setSessionListOpen] = useState(() => !new URLSearchParams(window.location.search).has("session"));
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerTab, setDrawerTab] = useState<DrawerTab>("activity");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -54,13 +76,39 @@ export default function App() {
   const [modal, setModal] = useState<Modal>(null);
   const [toast, setToast] = useState("");
   const [seed, setSeed] = useState({ text: "", nonce: 0 });
-  const [reportBusy, setReportBusy] = useState(false);
   const [selectedWorker, setSelectedWorker] = useState<string | null>(null);
-  const [workerWidth, setWorkerWidth] = useState(() => Number(localStorage.getItem('rexak-worker-width')) || 380);
-  const stageRef = useRef<HTMLDivElement>(null);
+  const [workerWidth, setWorkerWidth] = useState(() => Number(localStorage.getItem("rexak-worker-width")) || 380);
+  const runsRef = useRef<HTMLDivElement>(null);
   const toastTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => { setSelectedWorker(null); }, [wb.sessionId]);
+  useEffect(() => { sessionStorage.setItem("rexak-page", view); }, [view]);
+
+  const snapshot = wb.snapshot?.session.id === wb.sessionId ? wb.snapshot : null;
+  const missionId = snapshot?.mission?.id;
+  const team = useTaskTeam(wb.sessionId, missionId, !!snapshot);
+  const cards = useMemo(() => {
+    if (!team.data || !snapshot) return [];
+    const runIds = new Set(snapshot.runs.filter(run => (run.mission_id ?? undefined) === missionId).map(run => run.id));
+    return workCards(team.data.items, team.data.delegations.filter(task => task.mission_id ? task.mission_id === missionId : runIds.has(task.parent_run_id)), missionId);
+  }, [team.data, snapshot, missionId]);
+  const status = snapshot ? taskStatus(snapshot, wb.run, cards.some(card => card.started)) : undefined;
+  const progress = snapshot ? { snapshot, run: wb.run, plan: wb.plan, cards,
+    teamLoading: team.loading, teamStale: team.stale,
+    limited: team.hasMore,
+    total: team.hasMore ? undefined : cards.length, onLoadMore: team.loadMore } : null;
+
+  const openTaskTab = (tab: TaskTab, id?: string) => {
+    setView("chat");
+    setTaskTab(tab);
+    setFocusId(id);
+  };
+  const openRuns = (id?: string) => { setSelectedWorker(id ?? null); setView("runs"); };
+  const navigate = (page: PageId) => {
+    if (window.innerWidth <= 640) setSidebarOpen(false);
+    if (page === "evidence") openTaskTab("results");
+    else setView(page);
+  };
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -91,6 +139,7 @@ export default function App() {
       if (event.key === "Escape") {
         if (modal?.kind === "skills") return;
         setSearchOpen(false);
+        setSessionListOpen(false);
         setDrawerOpen(false);
         setModal(null);
         wb.clearAck();
@@ -114,13 +163,17 @@ export default function App() {
     };
   }, [showToast]);
 
-  const currentProject = wb.projects.find((project) => project.id === (wb.session ? wb.session.project_id : wb.pendingProjectId));
+  const currentProject = wb.projects.find((project) => project.id === (wb.sessionId ? snapshot?.session.project_id : wb.pendingProjectId));
   const projectName = currentProject?.name ?? "独立聊天";
   const pendingProject = wb.projects.find((project) => project.id === wb.pendingProjectId);
   const recentSession = wb.recent.find((session) => {
     const project = wb.projects.find((item) => item.id === session.project_id);
     return project ? !isFixtureProject(project.name) : true;
   });
+  const sessionCount = useMemo(
+    () => wb.projects.reduce((total, project) => total + project.sessions.length, 0) + wb.standalone.length,
+    [wb.projects, wb.standalone],
+  );
 
   const handleSend = async (text: string, attachments?: string[], attachmentSession?: string, messageKey?: string, skillRefs?: string[]) => {
     if (!wb.modelLocked) {
@@ -142,23 +195,39 @@ export default function App() {
     }
     const ok = await wb.send(text, attachments, attachmentSession, messageKey, skillRefs);
     if (ok) {
-      setView("chat");
+      openTaskTab("conversation");
+      setSessionListOpen(false);
       setSeed({ text: "", nonce: 0 });
     }
     return ok;
   };
 
-  const createReport = async () => {
-    if (!wb.sessionId || reportBusy) return;
-    setReportBusy(true);
+  const openSession = useCallback((id: string) => {
+    wb.selectSession(id);
+    setView("chat");
+    setTaskTab("overview");
+    setFocusId(undefined);
+    setSessionListOpen(false);
+  }, [wb]);
+
+  const handleDeleteProject = async (
+    project: { id: string; name: string; sessionCount: number },
+    terminate: boolean,
+  ) => {
     try {
-      const report = await api.createReport(wb.sessionId);
-      showToast(`报告 v${report.version} 已生成`);
-      openDrawer("reports");
+      const result = await api.deleteProject(project.id, terminate);
+      wb.newChat();
+      await wb.refreshProjects();
+      showToast(`项目「${project.name}」及其下 ${result.sessions_deleted} 个对话已彻底删除`);
+      return { ok: true as const };
     } catch (cause) {
-      showToast(String(cause instanceof Error ? cause.message : cause));
-    } finally {
-      setReportBusy(false);
+      if (cause instanceof ApiRequestError && cause.status === 409) {
+        const resources = Array.isArray(cause.details?.active_resources)
+          ? (cause.details.active_resources as string[])
+          : [];
+        return { ok: false as const, blocked: true, message: cause.message, resources };
+      }
+      return { ok: false as const, message: String(cause instanceof Error ? cause.message : cause) };
     }
   };
 
@@ -198,244 +267,284 @@ export default function App() {
           ? { tone: "", text: "正在连接本机服务…", close: false, retry: false }
           : null;
 
-  return (
-    <div className="rk">
-      <IconSprite />
-      <div className={`app${sidebarOpen ? "" : " rail"}`}>
-        <Sidebar
-          projects={wb.projects}
-          standalone={wb.standalone}
-          sessionId={wb.sessionId}
-          skillCount={wb.skillCount}
-          executorState={wb.executorState}
-          executorId={wb.executorId}
-          onSelectSession={(id) => {
-            wb.selectSession(id);
-            setView("chat");
-          }}
-          onNewChat={(projectId) => {
-            wb.newChat(projectId);
-            setView("chat");
-          }}
-          onNewProject={() => setModal({ kind: "project" })}
-          onSearch={() => setSearchOpen(true)}
-          onCollapse={() => setSidebarOpen(false)}
-          onOpenSkills={() => setModal({ kind: "skills" })}
-          onOpenSettings={() => setModal({ kind: "model" })}
-          onRenameSession={(session) => setModal({ kind: "rename", entity: "sessions", id: session.id, name: session.title })}
-          onRenameProject={(project) => setModal({ kind: "rename", entity: "projects", id: project.id, name: project.name })}
-          onDeleteSession={(session) => setModal({ kind: "delete", session })}
-          onRefreshProject={(projectId) => {
-            void wb
-              .refreshProject(projectId)
-              .then(() => showToast("会话列表已刷新"))
-              .catch((cause) => showToast(String(cause)));
-          }}
-          isProjectLoaded={wb.isProjectLoaded}
-          onLoadProject={(projectId) => void wb.ensureProjectSessions(projectId)}
-        />
-
-        <main className="main">
-          <header className="topbar">
-            <div className="topbar-left">
-              {!sidebarOpen && (
-                <button className="icon-btn" title="展开侧栏" onClick={() => setSidebarOpen(true)}>
-                  <Icon name="panel" />
-                </button>
-              )}
-              {wb.session && <span className="top-title">{wb.session.title}</span>}
-            </div>
-            <div className="seg" role="tablist" aria-label="视图">
-              <button className={view === "chat" ? "active" : ""} onClick={() => setView("chat")}>对话</button>
-              <button className={view === "work" ? "active" : ""} onClick={() => setView("work")}>运行台</button>
-              <button className={view === "graph" ? "active" : ""} onClick={() => setView("graph")}>图谱</button>
-            </div>
-            <div className="topbar-right">
-              {wb.run && (
-                <span className={`status-pill ${runTone(wb.run.status)}`}>{runLabel(wb.run.status)}</span>
-              )}
-              {wb.sessionId && (
-                <button className="ghost" onClick={() => openDrawer("activity")}>任务详情</button>
-              )}
-              {wb.sessionId && (
-                <button className="icon-btn" title="任务设置" onClick={() => openDrawer("settings")}>
-                  <Icon name="more" />
-                </button>
-              )}
-            </div>
-          </header>
-
-          {notice && (
-            <div className={`notice-bar ${notice.tone}`} role="status">
-              <Icon name="alert" size="sm" />
-              <span>{notice.text}</span>
-              {notice.retry && (
-                <button
-                  className="mini-btn"
-                  style={{ marginLeft: "auto" }}
-                  onClick={() => {
-                    void wb
-                      .reconnect()
-                      .then(() => showToast("连接已恢复"))
-                      .catch((cause) => showToast(String(cause)));
-                  }}
-                >
-                  重试
-                </button>
-              )}
-              {notice.close && (
-                <button className="close" title="关闭" onClick={() => wb.setNotice("")}>×</button>
-              )}
-            </div>
+  const emptyComposer = (
+    <section className="view empty-view">
+      <div className="empty-wrap">
+        <div className="rx-empty-icon"><ShellIcon name="robot" size={20} /></div>
+        {pendingProject && (
+          <div className="empty-project">
+            <Icon name="folder" size="sm" />
+            <span>{pendingProject.name}</span>
+          </div>
+        )}
+        <h2 className="empty-title">今天想聊点什么？</h2>
+        <p className="empty-sub">描述目标或指令，我先给计划，再按你授权的范围执行。</p>
+        <div className="composer-wrap">
+          <Composer
+            executionMode={wb.executionMode}
+            attachmentsEnabled={wb.attachmentsEnabled}
+            sessionId={wb.sessionId}
+            onPrepareAttachments={wb.prepareAttachmentSession}
+            placeholder="和 Rexak 一起工作"
+            disabled={!wb.ready}
+            busy={wb.busy}
+            scopeMode={null}
+            models={wb.modelOptions}
+            modelKey={wb.currentModelKey}
+            modelLocked={wb.modelLocked}
+            onModelChange={wb.setSelectedModelKey}
+            onConfigureModel={() => setModal({ kind: "model" })}
+            onScope={() => showToast("新任务默认按指令运行；目标从首条指令解析，创建后可在任务详情查看范围。")}
+            onSend={handleSend}
+            onStop={() => undefined}
+            stopper={false}
+            onToast={showToast}
+            seed={seed}
+          />
+        </div>
+        <div className="starters">
+          {recentSession && (
+            <button className="starter" onClick={() => openSession(recentSession.id)}>
+              <Icon name="link" />
+              打开「{recentSession.title}」
+            </button>
           )}
+          <button className="starter" onClick={() => setSeed({ text: TEMPLATE, nonce: Date.now() })}>
+            <Icon name="shield" />
+            描述目标与约束，先要一版计划
+          </button>
+          {recentSession && (
+            <button
+              className="starter"
+              onClick={() => {
+                wb.selectSession(recentSession.id);
+                setView("runs");
+              }}
+            >
+              <Icon name="activity" />
+              查看最近任务的运行记录
+            </button>
+          )}
+        </div>
+      </div>
+    </section>
+  );
 
-          <div className="stage" ref={stageRef}>
-            {view !== 'chat' && wb.session?.execution_mode === "ultra" && <DelegationPanel sessionId={wb.sessionId} mainStatus={wb.run?.status ?? "未启动"} onOpen={id => { setSelectedWorker(id); setView('chat'); }} />}
-            {!wb.sessionId && view === "chat" ? (
-              <section className="view empty-view">
-                <div className="empty-wrap">
-                  {pendingProject && (
-                    <div className="empty-project">
-                      <Icon name="folder" size="sm" />
-                      <span>{pendingProject.name}</span>
-                    </div>
-                  )}
-                  <h2 className="empty-title">今天想聊点什么？</h2>
-                  <p className="empty-sub">描述目标或指令，我先给计划，再按你授权的范围执行。</p>
-                  <div className="composer-wrap">
-                    <Composer
-                      executionMode={wb.executionMode}
+  return (
+    <div className="rk rx-root">
+      <IconSprite />
+      <AppShell
+        page={view}
+        collapsed={!sidebarOpen}
+        sessionCount={sessionCount}
+        onNavigate={navigate}
+        onToggle={() => setSidebarOpen((open) => !open)}
+        onSearch={() => setSearchOpen(true)}
+        onOpenSettings={() => setView("settings")}
+        topRight={<button className="rx-btn task-history-button" aria-expanded={view === "chat" && sessionListOpen} onClick={() => {
+          setSessionListOpen(view !== "chat" || !sessionListOpen);
+          setView("chat");
+        }}>任务列表</button>}
+      >
+        {notice && (
+          <div className={`notice-bar ${notice.tone}`} role="status">
+            <Icon name="alert" size="sm" />
+            <span>{notice.text}</span>
+            {notice.retry && (
+              <button
+                className="mini-btn"
+                style={{ marginLeft: "auto" }}
+                onClick={() => {
+                  void wb
+                    .reconnect()
+                    .then(() => showToast("连接已恢复"))
+                    .catch((cause) => showToast(String(cause)));
+                }}
+              >
+                重试
+              </button>
+            )}
+            {notice.close && (
+              <button className="close" title="关闭" onClick={() => wb.setNotice("")}>×</button>
+            )}
+          </div>
+        )}
+
+        <div className="stage">
+          {view === "reports" ? (
+            <ResultsIndex projects={wb.projects} ready={wb.ready} onSelect={id => {
+              wb.selectSession(id);
+              openTaskTab("results");
+              setSessionListOpen(false);
+            }} />
+          ) : view === "dashboard" ? (
+            <Dashboard
+              ready={wb.ready && !wb.bootError}
+              projects={wb.projects}
+              standalone={wb.standalone}
+              recent={wb.recent}
+              sessionId={wb.sessionId}
+              sessionTitle={wb.session?.title ?? ""}
+              usage={wb.usage}
+              modelSettings={wb.modelSettings}
+              executorState={wb.executorState}
+              executorId={wb.executorId}
+              events={wb.events}
+              onOpenSession={openSession}
+              onNavigate={navigate}
+            />
+          ) : view === "models" ? (
+            <ModelsPage
+              settings={wb.modelSettings}
+              onSaved={(settings) => {
+                wb.onModelsSaved(settings);
+                showToast("模型配置已保存");
+              }}
+              usage={wb.usage}
+              sessionTitle={wb.session?.title ?? ""}
+            />
+          ) : view === "skills" ? (
+            <SkillsPage sessionId={wb.sessionId} sessionTitle={wb.session?.title ?? ""} />
+          ) : view === "executor" ? (
+            <ExecutorPage sessionId={wb.sessionId} sessionTitle={wb.session?.title ?? ""} />
+          ) : view === "settings" ? (
+            <SettingsPage
+              session={wb.session}
+              attachmentsEnabled={wb.attachmentsEnabled}
+              skillCount={wb.skillCount}
+              onNavigate={navigate}
+              onOpenModels={() => setModal({ kind: "model" })}
+            />
+          ) : view === "graph" ? (
+            <SessionGraph sessionId={wb.sessionId} />
+          ) : view === "runs" ? (
+            <div className={`chat-split${selectedWorker ? " with-worker" : ""}`} ref={runsRef}>
+              <div className="chat-main-pane"><Workbench
+              projectName={projectName}
+              snapshot={wb.snapshot}
+              run={wb.run}
+              plan={wb.plan}
+              tools={wb.tools}
+              weaknesses={wb.weaknesses}
+              leads={wb.leads}
+              usage={wb.usage}
+              models={wb.modelSettings}
+              inputRequired={wb.inputRequired}
+              delegations={wb.session?.execution_mode === "ultra" ? (
+                <DelegationPanel
+                  sessionId={wb.sessionId}
+                  onOpen={setSelectedWorker}
+                />
+              ) : null}
+              onControl={(action) => void wb.control(action)}
+              onOpenDrawer={(tab) => openDrawer(tab as DrawerTab)}
+              onOpenWeakness={(id) => setModal({ kind: "weakness", id })}
+              /></div>
+              {selectedWorker && wb.sessionId && <>
+                <div className="worker-divider" role="separator" aria-label="调整助手运行记录宽度" aria-orientation="vertical"
+                  onPointerDown={event => event.currentTarget.setPointerCapture(event.pointerId)}
+                  onPointerMove={event => {
+                    if (!event.currentTarget.hasPointerCapture(event.pointerId) || !runsRef.current) return;
+                    const rect = runsRef.current.getBoundingClientRect();
+                    const width = Math.max(320, Math.min(rect.width - 420, rect.right - event.clientX));
+                    setWorkerWidth(width);
+                    localStorage.setItem("rexak-worker-width", String(width));
+                  }} />
+                <div className="worker-pane" style={{ width: workerWidth }}><WorkerPanel sessionId={wb.sessionId}
+                  delegationId={selectedWorker} onSelect={setSelectedWorker} onClose={() => setSelectedWorker(null)} /></div>
+              </>}
+            </div>
+          ) : (
+            <div className="rx-chat-layout task-layout">
+              {sessionListOpen && wb.sessionId && <button className="task-history-dismiss" aria-label="收起任务列表" onClick={() => setSessionListOpen(false)} />}
+              {sessionListOpen && (
+              <div className={wb.sessionId ? "task-history-overlay" : "task-history-panel"}>
+              <SessionList
+                projects={wb.projects}
+                standalone={wb.standalone}
+                sessionId={wb.sessionId}
+                selectedStatus={status?.label}
+                onSelectSession={openSession}
+                onNewChat={(projectId) => { wb.newChat(projectId); setSessionListOpen(false); }}
+                onNewProject={() => setModal({ kind: "project" })}
+                onRenameSession={(session) => setModal({ kind: "rename", entity: "sessions", id: session.id, name: session.title })}
+                onRenameProject={(project) => setModal({ kind: "rename", entity: "projects", id: project.id, name: project.name })}
+                onDeleteSession={(session) => setModal({ kind: "delete", session })}
+                onDeleteProject={(project) => setModal({
+                  kind: "delete-project",
+                  project: { id: project.id, name: project.name, sessionCount: project.sessions.length },
+                })}
+                onCollapse={() => setSessionListOpen(false)}
+                onRefreshProject={(projectId) => {
+                  void wb
+                    .refreshProject(projectId)
+                    .then(() => showToast("会话列表已刷新"))
+                    .catch((cause) => showToast(String(cause)));
+                }}
+                isProjectLoaded={wb.isProjectLoaded}
+                onLoadProject={(projectId) => void wb.ensureProjectSessions(projectId)}
+              />
+              </div>
+              )}
+              <div className="rx-chat-center">
+                {!wb.sessionId ? emptyComposer : (
+                  <>
+                    <TaskHeader title={snapshot?.session.title ?? wb.recent.find(item => item.id === wb.sessionId)?.title ?? ""}
+                      project={currentProject?.name} status={status} tab={taskTab} onTab={openTaskTab} />
+                    {!progress ? <div className="task-frame task-content task-muted" role="status">{wb.connection === "offline" ? "任务暂时无法读取。" : "正在读取任务…"}</div>
+                    : taskTab === "overview" ? <TaskOverview {...progress} conversation={wb.conversation} findings={snapshot?.findings ?? []}
+                      onTeam={id => openTaskTab("team", id)} onResults={id => openTaskTab("results", id)} onRuns={() => openRuns()} />
+                    : taskTab === "team" ? <TaskTeam {...progress} key={wb.sessionId} focusId={focusId} onSource={id => openTaskTab("team", id)}
+                      onResult={id => openTaskTab("results", id)} onEvidence={id => setModal({ kind: "artifact", id })} onRuns={openRuns} />
+                    : taskTab === "results" ? <TaskResults key={`${wb.sessionId}:${missionId ?? ""}`} sessionId={wb.sessionId} missionId={missionId}
+                      finalReply={snapshot?.mission?.status === "completed" && snapshot.mission.decision_run_id ? wb.conversation.find(entry =>
+                        entry.source === "result" && entry.available && entry.run_id === snapshot.mission?.decision_run_id) : undefined}
+                      findings={snapshot?.findings ?? []} cards={cards} focusId={focusId}
+                      onReport={version => setModal({ kind: "report", version })} onEvidence={id => setModal({ kind: "artifact", id })}
+                      onFinding={id => setModal({ kind: "weakness", id })} onWork={id => openTaskTab("team", id)} />
+                    : <ChatView
                       attachmentsEnabled={wb.attachmentsEnabled}
                       sessionId={wb.sessionId}
-                      onPrepareAttachments={wb.prepareAttachmentSession}
-                      placeholder="和 Rexak 一起工作"
-                      disabled={!wb.ready}
+                      scopeMode={wb.session?.scope?.mode ?? null}
+                      hasOpenTask={snapshot?.mission?.status === "active"}
+                      run={wb.run}
+                      conversation={wb.conversation}
+                      tools={wb.tools}
+                      assistantDraft={wb.assistantDraft}
+                      assistantModelCallId={wb.assistantModelCallId}
+                      lastActivityAt={wb.lastActivityAt}
+                      modelPhase={wb.modelPhase}
+                      inputRequired={wb.inputRequired}
+                      usage={wb.usage}
+                      hasMoreMessages={wb.hasMoreMessages}
+                      hasMoreTools={wb.hasMoreTools}
+                      loadingMore={wb.loadingMore}
                       busy={wb.busy}
-                      scopeMode={null}
                       models={wb.modelOptions}
                       modelKey={wb.currentModelKey}
                       modelLocked={wb.modelLocked}
                       onModelChange={wb.setSelectedModelKey}
                       onConfigureModel={() => setModal({ kind: "model" })}
-                      onScope={() => showToast("新任务默认按指令运行；目标从首条指令解析，创建后可在任务详情查看范围。")}
                       onSend={handleSend}
-                      onStop={() => undefined}
-                      stopper={false}
+                      onPrepareAttachments={wb.prepareAttachmentSession}
+                      onControl={(action) => void wb.control(action)}
+                      onAck={() => setModal({ kind: "recovery" })}
+                      onOpenDrawer={(tab) => openDrawer(tab as DrawerTab)}
+                      onOpenTool={(detail, item) => setModal({ kind: "tool", detail, item })}
+                      onLoadOlderMessages={() => void wb.loadOlderMessages()}
+                      onLoadMoreTools={() => void wb.loadMoreTools()}
                       onToast={showToast}
-                      seed={seed}
-                    />
-                  </div>
-                  <div className="starters">
-                    {recentSession && (
-                      <button
-                        className="starter"
-                        onClick={() => {
-                          wb.selectSession(recentSession.id);
-                          setView("chat");
-                        }}
-                      >
-                        <Icon name="link" />
-                        打开「{recentSession.title}」
-                        {recentSession.latest_run_status && (
-                          <span className="tag">{runLabel(recentSession.latest_run_status)}</span>
-                        )}
-                      </button>
-                    )}
-                    <button className="starter" onClick={() => setSeed({ text: TEMPLATE, nonce: Date.now() })}>
-                      <Icon name="shield" />
-                      描述目标与约束，先要一版计划
-                    </button>
-                    {recentSession && (
-                      <button
-                        className="starter"
-                        onClick={() => {
-                          wb.selectSession(recentSession.id);
-                          setView("work");
-                        }}
-                      >
-                        <Icon name="activity" />
-                        查看最近任务的运行台
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </section>
-            ) : view === "graph" ? (
-              <SessionGraph sessionId={wb.sessionId} />
-            ) : view === "work" ? (
-              <Workbench
-                projectName={projectName}
-                snapshot={wb.snapshot}
-                run={wb.run}
-                plan={wb.plan}
-                tools={wb.tools}
-                weaknesses={wb.weaknesses}
-                leads={wb.leads}
-                usage={wb.usage}
-                models={wb.modelSettings}
-                inputRequired={wb.inputRequired}
-                onControl={(action) => void wb.control(action)}
-                onOpenDrawer={(tab) => openDrawer(tab as DrawerTab)}
-                onOpenWeakness={(id) => setModal({ kind: "weakness", id })}
-              />
-            ) : wb.sessionId ? (
-              <div className={`chat-split${selectedWorker ? ' with-worker' : ''}`}>
-              <div className="chat-main-pane"><ChatView
-                attachmentsEnabled={wb.attachmentsEnabled}
-                sessionId={wb.sessionId}
-                scopeMode={wb.session?.scope?.mode ?? null}
-                run={wb.run}
-                conversation={wb.conversation}
-                tools={wb.tools}
-                assistantDraft={wb.assistantDraft}
-                assistantModelCallId={wb.assistantModelCallId}
-                lastActivityAt={wb.lastActivityAt}
-                modelPhase={wb.modelPhase}
-                inputRequired={wb.inputRequired}
-                weaknesses={wb.weaknesses}
-                usage={wb.usage}
-                hasMoreMessages={wb.hasMoreMessages}
-                hasMoreTools={wb.hasMoreTools}
-                loadingMore={wb.loadingMore}
-                busy={wb.busy}
-                models={wb.modelOptions}
-                modelKey={wb.currentModelKey}
-                modelLocked={wb.modelLocked}
-                onModelChange={wb.setSelectedModelKey}
-                onConfigureModel={() => setModal({ kind: "model" })}
-                onSend={handleSend}
-                onPrepareAttachments={wb.prepareAttachmentSession}
-                onControl={(action) => void wb.control(action)}
-                onAck={() => setModal({ kind: "recovery" })}
-                onOpenDrawer={(tab) => openDrawer(tab as DrawerTab)}
-                onOpenWeakness={(id) => setModal({ kind: "weakness", id })}
-                onOpenEvidence={(id) => setModal({ kind: "artifact", id })}
-                onOpenTool={(detail, item) => setModal({ kind: "tool", detail, item })}
-                onLoadOlderMessages={() => void wb.loadOlderMessages()}
-                onLoadMoreTools={() => void wb.loadMoreTools()}
-                onToast={showToast}
-                onCreateReport={() => void createReport()}
-                onCreateReportBusy={reportBusy}
-                onOpenWorker={setSelectedWorker}
-              /></div>
-              {selectedWorker && <><div className="worker-divider" role="separator" aria-label="调整 Main 与 Worker 宽度" aria-orientation="vertical"
-                onPointerDown={event => { event.currentTarget.setPointerCapture(event.pointerId); }}
-                onPointerMove={event => {
-                  if (!event.currentTarget.hasPointerCapture(event.pointerId) || !stageRef.current) return;
-                  const width = Math.max(320, Math.min(stageRef.current.clientWidth - 420,
-                    stageRef.current.getBoundingClientRect().right - event.clientX));
-                  setWorkerWidth(width);
-                  localStorage.setItem('rexak-worker-width', String(width));
-                }} />
-                <div className="worker-pane" style={{ width: workerWidth }}><WorkerPanel sessionId={wb.sessionId}
-                  delegationId={selectedWorker} onSelect={setSelectedWorker} onClose={() => setSelectedWorker(null)} /></div></>}
+                      workspace={{ collaborationCount: cards.length, onTeam: () => openTaskTab("team"), onRuns: () => openRuns() }}
+                    />}
+                  </>
+                )}
               </div>
-            ) : null}
-          </div>
-        </main>
-      </div>
+            </div>
+          )}
+        </div>
+      </AppShell>
 
-      {!wb.sessionId && view === "chat" && (
+      {!wb.sessionId && view === "chat" && !wb.attachmentsEnabled && (
         <button
           className="upload-hint"
           title="附件上传暂不可用：后端尚未提供上传接口"
@@ -461,9 +570,8 @@ export default function App() {
                 onChange={(event) => setQuery(event.target.value)}
                 onKeyDown={(event) => {
                   if (event.key === "Enter" && searchResults[0]) {
-                    wb.selectSession(searchResults[0].session.id);
+                    openSession(searchResults[0].session.id);
                     setSearchOpen(false);
-                    setView("chat");
                   }
                 }}
               />
@@ -475,9 +583,8 @@ export default function App() {
                   className="search-item"
                   key={item.session.id}
                   onClick={() => {
-                    wb.selectSession(item.session.id);
+                    openSession(item.session.id);
                     setSearchOpen(false);
-                    setView("chat");
                   }}
                 >
                   <Icon name="file" size="sm" />
@@ -562,6 +669,13 @@ export default function App() {
           }}
         />
       )}
+      {modal?.kind === "delete-project" && (
+        <DeleteProjectDialog
+          project={modal.project}
+          onClose={() => setModal(null)}
+          onConfirm={async (terminate) => handleDeleteProject(modal.project, terminate)}
+        />
+      )}
       {modal?.kind === "recovery" && (wb.ackRun ?? wb.run) && (
         <RecoveryDialog
           run={(wb.ackRun ?? wb.run)!}
@@ -570,17 +684,19 @@ export default function App() {
         />
       )}
       {modal?.kind === "artifact" && (
-        <ArtifactDialog artifactId={modal.id} onClose={() => setModal(null)} />
+        <ArtifactDialog key={modal.id} artifactId={modal.id} onClose={() => setModal(null)} technical={view !== "chat"}
+          onBack={modal.fromFinding ? () => setModal({ kind: "weakness", id: modal.fromFinding! }) : undefined} />
       )}
       {modal?.kind === "report" && wb.sessionId && (
         <ReportDialog sessionId={wb.sessionId} version={modal.version} onClose={() => setModal(null)} />
       )}
       {modal?.kind === "weakness" && wb.sessionId && (
-        <WeaknessDialog
+        <WeaknessDialog key={modal.id}
           sessionId={wb.sessionId}
           weaknessId={modal.id}
+          technical={view !== "chat"}
           onClose={() => setModal(null)}
-          onOpenArtifact={(id) => setModal({ kind: "artifact", id })}
+          onOpenArtifact={(id) => setModal({ kind: "artifact", id, fromFinding: modal.id })}
         />
       )}
       {modal?.kind === "tool" && (

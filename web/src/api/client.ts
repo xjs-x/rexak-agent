@@ -3,6 +3,44 @@ import type { components } from "./generated/schema";
 export type ExecutionMode = components["schemas"]["ExecutionMode"];
 export type DelegationList = components["schemas"]["DelegationList"];
 
+// The existing read endpoint returns an untyped object in OpenAPI.
+// Keep the fields used by the presentation layer, with states as wire strings.
+export interface TaskWorkItem {
+  id: string;
+  objective: string;
+  background: string | null;
+  origin_kind: string;
+  origin_delegation_id: string | null;
+  source_work_item_id: string | null;
+  evidence_refs: string[];
+  state: string;
+  claimed_by_delegation_id: string | null;
+  result_usable: boolean;
+  result_artifact_id: string | null;
+  result_summary: string | null;
+  updated_at: string;
+  attempts: Array<{
+    delegation_id: string;
+    inline_attempt?: boolean;
+    inline_active?: boolean;
+    host_delegation_id?: string | null;
+    context_id: string | null;
+    state: string;
+    summary: string;
+    diagnostic: string | null;
+    created_at: string | null;
+  }>;
+}
+
+export interface TaskWorkItemsPage {
+  work_items: TaskWorkItem[];
+  active_work_items: TaskWorkItem[];
+  total: number;
+  loaded: number;
+  has_more: boolean;
+  next_before: string | null;
+}
+
 export type Attachment = components["schemas"]["AttachmentRead"];
 export type AttachmentSlice = components["schemas"]["AttachmentSlice"];
 
@@ -35,6 +73,15 @@ export interface Snapshot {
     policy?: unknown;
   };
   runs: RunItem[];
+  mission?: {
+    id: string;
+    objective: string;
+    status: string;
+    main_state: string;
+    decision_run_id: string | null;
+    decision_reason: string | null;
+    next_review_at: string | null;
+  } | null;
   leads: LeadItem[];
   findings: FindingItem[];
   coverage: {
@@ -47,6 +94,7 @@ export interface Snapshot {
 
 export interface FindingItem {
   id: string;
+  revision?: number;
   title: string;
   category: string;
   status: string;
@@ -73,7 +121,7 @@ export interface WeaknessItem {
   weakness_kind: string;
   impact?: string | null;
   condition_keys?: string[];
-  /** 是否已做过"后续用途判断"。未判断的弱点仍会被结束复查拦住。 */
+  /** 是否已做过历史"后续用途判断"；不作为任务结束门槛。 */
   connection_reviewed?: boolean;
   /** 判断依据已过期，需要重新评估。 */
   connection_review_stale?: boolean;
@@ -117,6 +165,7 @@ export interface WeaknessDetail {
     conclusion: string;
     method_version: string;
     performed_by: string;
+    tested_conditions?: Record<string, unknown>;
     limitations?: string | null;
     created_at: string;
   }>;
@@ -224,8 +273,40 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export class ApiClient {
-  delegations(sessionId: string): Promise<DelegationList> {
-    return this.withSessionRetry(() => request(`/sessions/${sessionId}/delegations`));
+  missionChanges(sessionId: string, runId: string): Promise<components["schemas"]["MissionChanges"]> {
+    return this.withSessionRetry(() => request(`/sessions/${sessionId}/runs/${runId}/mission-changes`));
+  }
+  mcpConfiguration(): Promise<components["schemas"]["MCPConfigurationRead"]> {
+    return this.withSessionRetry(() => request("/mcp/configuration"));
+  }
+  saveMcpConfiguration(configuration: components["schemas"]["MCPConfiguration"], expected_revision: string): Promise<components["schemas"]["MCPConfigurationRead"]> {
+    return this.withSessionRetry(() => request("/mcp/configuration", {
+      method: "PUT", headers: { "Content-Type": "application/json", "X-Workbench-CSRF": this.csrf },
+      body: JSON.stringify({ configuration, expected_revision }),
+    }));
+  }
+  discoverMcpServer(id: string): Promise<Record<string, unknown>> {
+    return this.write(`/mcp/servers/${encodeURIComponent(id)}/discover`, {});
+  }
+  toolCatalog(): Promise<{ tools: Array<Record<string, unknown>>; note: string }> {
+    return this.withSessionRetry(() => request("/tools/catalog"));
+  }
+  workerTraces(sessionId: string, runId: string, query: components["schemas"]["TraceQuery"]): Promise<components["schemas"]["TracePage"]> {
+    return this.withSessionRetry(() => request(`/sessions/${sessionId}/runs/${runId}/worker-traces`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(query),
+    }));
+  }
+  workerFindings(sessionId: string, missionId?: string): Promise<components["schemas"]["ReportedFindingRead"][]> {
+    const query = missionId ? `?mission_id=${encodeURIComponent(missionId)}` : "";
+    return this.withSessionRetry(() => request(`/sessions/${sessionId}/worker-findings${query}`));
+  }
+  taskWorkItems(missionId: string, limit: number, before?: string | null): Promise<TaskWorkItemsPage> {
+    const cursor = before ? `&before=${encodeURIComponent(before)}` : "";
+    return this.withSessionRetry(() => request(`/missions/${missionId}/work-items?limit=${limit}${cursor}`));
+  }
+  delegations(sessionId: string, before?: string | null, limit = 100): Promise<DelegationList> {
+    const cursor = before ? `&before=${encodeURIComponent(before)}` : "";
+    return this.withSessionRetry(() => request(`/sessions/${sessionId}/delegations?limit=${limit}${cursor}`));
   }
   workerTrajectory(sessionId: string, delegationId: string, cursor: { after?: number; before?: number } = {}): Promise<components["schemas"]["WorkerTrajectoryRead"]> {
     const query = cursor.before !== undefined ? `before=${cursor.before}` : `after=${cursor.after ?? 0}`;
@@ -419,6 +500,19 @@ export class ApiClient {
     );
   }
 
+  /** 删除项目及其全部对话：复用会话的物理删除，数据库与 checkpoint 一并清理。 */
+  deleteProject(
+    projectId: string,
+    terminateResources = false,
+  ): Promise<{ id: string; deleted: boolean; sessions_deleted: number; cancellation_pending: boolean }> {
+    const suffix = terminateResources ? "?terminate_resources=true" : "";
+    return this.withSessionRetry(() =>
+      request(`/projects/${projectId}${suffix}`, {
+        method: "DELETE", headers: { "X-Workbench-CSRF": this.csrf },
+      }),
+    );
+  }
+
   snapshot(sessionId: string): Promise<Snapshot> {
     return request(`/sessions/${sessionId}/snapshot`);
   }
@@ -455,8 +549,8 @@ export class ApiClient {
     return event;
   }
 
-  findings(sessionId: string): Promise<{ findings: FindingItem[] }> {
-    return request(`/sessions/${sessionId}/findings?limit=100`);
+  findings(sessionId: string, offset = 0): Promise<{ findings: FindingItem[]; next_offset?: number | null }> {
+    return request(`/sessions/${sessionId}/findings?limit=100&offset=${offset}`);
   }
 
   /** 弱点列表（与 findings 同一实体，附带弱点角色与用途判断状态）。 */

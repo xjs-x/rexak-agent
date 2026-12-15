@@ -1,0 +1,7 @@
+
+/* 2026-11-23 统一为黑白主调，去掉暖色高亮 */
+.gnode:hover { background: #fafafa; }
+.gnode.is-related { border-color: #cfcfd4; }
+.gnode.is-selected .gnode-icon { color: #0d0d0f; border-color: #0d0d0f; }
+.gnode.is-selected { border-color: #0d0d0f; }
+.gedge.is-related { color: #52525b; }

@@ -13,6 +13,7 @@ vi.mock("../api/client", () => ({
     modelSettings: vi.fn(async () => null), skills: vi.fn(async () => ({ total: 0 })),
     executionEnvironment: vi.fn(async () => ({ executor_id: "fixture" })),
     snapshot: vi.fn(), eventPage: vi.fn(),
+    createSession: vi.fn(), message: vi.fn(),
     plan: vi.fn(async () => null), usage: vi.fn(async () => null),
     toolActivities: vi.fn(async () => ({ activities: [], next_offset: null })),
     leads: vi.fn(async () => ({ leads: [] })), weaknesses: vi.fn(async () => ({ weaknesses: [] })),
@@ -24,6 +25,25 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   window.history.replaceState(null, "", "/");
+});
+
+test("普通任务和附件草稿使用相同的新阶段发送链", async () => {
+  vi.mocked(api.modelSettings).mockResolvedValue({ profiles: [{ provider_id: "fixture", model_name: "mock", secret_configured: true }],
+    default_provider: "fixture", default_model: "mock" } as unknown as Awaited<ReturnType<typeof api.modelSettings>>);
+  vi.mocked(api.createSession).mockResolvedValue({ session: { id: "created" }, run: null } as Awaited<ReturnType<typeof api.createSession>>);
+  vi.mocked(api.snapshot).mockRejectedValue(new Error("fixture: no background snapshot"));
+  vi.mocked(api.message).mockResolvedValue({ run_id: "new-run" });
+  const { result } = renderHook(useWorkbench);
+  await waitFor(() => expect(result.current.modelSettings).not.toBeNull());
+  await act(async () => {
+    expect(await result.current.send("整场任务", undefined, undefined, "first")).toBe(true);
+  });
+  expect(api.createSession).toHaveBeenLastCalledWith(null, expect.objectContaining({ initial_objective: "整场任务", execution_mode: "ultra" }));
+  await act(async () => {
+    expect(await result.current.send("附件任务", ["file"], "draft", "second")).toBe(true);
+  });
+  expect(api.message).toHaveBeenLastCalledWith("draft", "附件任务", { provider_id: "fixture", model_name: "mock" }, undefined,
+    ["file"], "second");
 });
 
 test("Main recovers a split private prefix, streams text and resyncs sequence gaps", async () => {
@@ -97,10 +117,12 @@ test("Main recovers a split private prefix, streams text and resyncs sequence ga
 
 test("a fresh snapshot clears the waiting state without a new stream event", async () => {
   let streamCount = 0;
+  let activeStream: Stream | undefined;
   class Stream {
     static CLOSED = 2;
     readonly readyState = 1;
-    constructor() { streamCount += 1; }
+    onerror?: () => void;
+    constructor() { streamCount += 1; activeStream = this; }
     addEventListener = vi.fn();
     close = vi.fn();
   }
@@ -122,8 +144,11 @@ test("a fresh snapshot clears the waiting state without a new stream event", asy
   await waitFor(() => expect(api.toolActivities).toHaveBeenCalledWith("fixture"));
   expect(result.current.run?.status).toBe("waiting_tool");
 
+  act(() => activeStream?.onerror?.());
+  expect(result.current.connection).toBe("offline");
   status = "completed";
   await waitFor(() => expect(result.current.run?.status).toBe("completed"), { timeout: 5000 });
   expect(streamCount).toBe(1);
+  expect(result.current.connection).toBe("online");
   expect(result.current.snapshot?.event_cursor).toBe(0);
 });

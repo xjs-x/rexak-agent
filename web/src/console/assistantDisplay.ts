@@ -27,10 +27,11 @@ export function assistantDisplayText(text: string): string {
   const partial = remaining.trimStart().toLowerCase();
   if (partial && ["<think>", "</think>"].some(tag => tag.startsWith(partial))) return "";
   // 模型偶尔会把宿主只读上下文快照复述为回答；该快照只供模型使用。
-  const marker = "【host_context_update";
-  const hostSnapshot = remaining.indexOf(marker);
+  const markers = ["【host_context_update", "【host_history_reference"];
+  const matches = markers.map(marker => remaining.indexOf(marker)).filter(index => index >= 0);
+  const hostSnapshot = matches.length ? Math.min(...matches) : -1;
   const partialMarker = remaining.lastIndexOf("【");
-  if (hostSnapshot < 0 && partialMarker >= 0 && marker.startsWith(remaining.slice(partialMarker))) {
+  if (hostSnapshot < 0 && partialMarker >= 0 && markers.some(marker => marker.startsWith(remaining.slice(partialMarker)))) {
     return remaining.slice(0, partialMarker).trimEnd();
   }
   return hostSnapshot < 0 ? remaining : remaining.slice(0, hostSnapshot).trimEnd();

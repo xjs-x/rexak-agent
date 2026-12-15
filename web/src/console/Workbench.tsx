@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type {
   AgentEvent,
   LeadItem,
@@ -44,6 +45,7 @@ export function Workbench({
   usage,
   models,
   inputRequired,
+  delegations,
   onControl,
   onOpenDrawer,
   onOpenWeakness,
@@ -58,6 +60,7 @@ export function Workbench({
   usage: UsageSummary | null;
   models: ModelSettings | null;
   inputRequired: AgentEvent | null;
+  delegations?: ReactNode;
   onControl: (action: "pause" | "resume" | "cancel") => void;
   onOpenDrawer: (tab: string) => void;
   onOpenWeakness: (id: string) => void;
@@ -114,7 +117,7 @@ export function Workbench({
             </div>
             <div className={`big-status ${runTone(run.status)}`}>
               <span className="led" />
-              <span>{runLabel(run.status)}</span>
+              <span>{run.status === "completed" ? "已结束" : runLabel(run.status)}</span>
             </div>
             <p className="big-sub">
               开始于 {formatShortTime(run.created_at)}
@@ -266,14 +269,14 @@ export function Workbench({
             <div className="stat"><span>候选待验证</span><strong>{candidate}<small>条</small></strong></div>
             <div className="stat"><span>证据不足 / 未支持</span><strong>{inconclusive + disproved}<small>条</small></strong></div>
             <div className="stack">
-              <i style={{ width: `${(confirmed / weaknessTotal) * 100}%`, background: "#2f9e73" }} />
-              <i style={{ width: `${(candidate / weaknessTotal) * 100}%`, background: "#d9c39a" }} />
-              <i style={{ width: `${((inconclusive + disproved) / weaknessTotal) * 100}%`, background: "#dcdce1" }} />
+              <i style={{ width: `${(confirmed / weaknessTotal) * 100}%`, background: "#1f6b4a" }} />
+              <i style={{ width: `${(candidate / weaknessTotal) * 100}%`, background: "#9a9a9e" }} />
+              <i style={{ width: `${((inconclusive + disproved) / weaknessTotal) * 100}%`, background: "#dedede" }} />
             </div>
             <div className="legend-mini">
-              <span><b style={{ background: "#2f9e73" }} />已确认</span>
-              <span><b style={{ background: "#d9c39a" }} />候选</span>
-              <span><b style={{ background: "#dcdce1" }} />其他</span>
+              <span><b style={{ background: "#1f6b4a" }} />已确认</span>
+              <span><b style={{ background: "#9a9a9e" }} />候选</span>
+              <span><b style={{ background: "#dedede" }} />其他</span>
             </div>
             {weaknesses.slice(0, 2).map((item) => (
               <button className="d-row" key={item.id} style={{ width: "100%", textAlign: "left" }} onClick={() => onOpenWeakness(item.id)}>
@@ -327,6 +330,8 @@ export function Workbench({
           </section>
         </div>
       </div>
+
+      {delegations && <div className="work-wide">{delegations}</div>}
     </section>
   );
 }
