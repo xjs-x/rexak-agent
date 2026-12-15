@@ -110,14 +110,19 @@ export class WorkerStore implements TaskStore {
   async byTask(taskId: string): Promise<Reservation | undefined> {
     return (await this.pool.query('SELECT * FROM ultra_worker.requests WHERE task_id=$1', [taskId])).rows[0];
   }
+  /**
+   * 读取某个已经结束的 Session 任务保存的、经过校验的对话前缀。
+   * 原任务成功、失败或被取消都不影响：只要 complete() 已提交历史快照，
+   * 新 Agent 就可以从最后一个完整回合继续。原进程是否仍存活不是这里的条件。
+   */
   async history(sourceId: string, sessionId: unknown): Promise<AgentMessage[]> {
     this.assertOwner();
-    const row = (await this.pool.query(`SELECT h.transcript,h.sha256,r.payload,r.phase,r.cancel_requested,t.task
+    const row = (await this.pool.query(`SELECT h.transcript,h.sha256,r.payload,r.phase,t.task
       FROM ultra_worker.requests r JOIN ultra_worker.tasks t ON t.id=r.task_id
       JOIN ultra_worker.histories h ON h.request_id=r.request_id WHERE r.request_id=$1`, [sourceId])).rows[0];
     if (!row || !sessionId || row.payload.session_id !== sessionId || row.phase !== 'finished'
-      || row.cancel_requested || Task.fromJSON(row.task).status?.state !== TaskState.TASK_STATE_COMPLETED)
-      throw new Error('Pi history unavailable for this completed Session task');
+      || !terminalStates.has(Task.fromJSON(row.task).status?.state ?? 0))
+      throw new Error('Worker history unavailable: no resumable Pi history for this finished Session task');
     return restore(row.transcript, row.sha256);
   }
   async appendVisibleEvent(requestId: string, sequence: number, message: AgentMessage): Promise<void> {
@@ -180,14 +185,19 @@ export class WorkerStore implements TaskStore {
         if (data?.$case === 'data' && state === TaskState.TASK_STATE_CANCELED) {
           data.value.status = 'cancelled'; data.value.summary = 'Pi loop stopped after cancellation';
         }
-        if (state === TaskState.TASK_STATE_COMPLETED && messages) {
+        if (messages) {
           let history: ReturnType<typeof snapshot> | undefined;
           try { history = snapshot(messages); }
           catch (error) {
             if (!(error instanceof HistoryUnavailable)) throw error;
             task.metadata = { ...task.metadata, history_available: false, history_error: 'message_history_unavailable' };
           }
-          if (history) await conn.query('INSERT INTO ultra_worker.histories(request_id,transcript,sha256) VALUES($1,$2,$3)', [request.request_id, { version: history.version, messages: history.messages }, history.sha256]);
+          if (history) {
+            await conn.query('INSERT INTO ultra_worker.histories(request_id,transcript,sha256) VALUES($1,$2,$3)', [request.request_id, { version: history.version, messages: history.messages }, history.sha256]);
+            task.metadata = { ...task.metadata, history_available: true, history_prefix: 'last_complete_turn' };
+          }
+        } else {
+          task.metadata = { ...task.metadata, history_available: false, history_error: 'no_committed_messages' };
         }
         task.status = { state, message: undefined, timestamp: new Date().toISOString() };
         task.artifacts = [artifact];

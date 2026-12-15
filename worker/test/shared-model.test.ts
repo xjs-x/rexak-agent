@@ -23,6 +23,8 @@ test('controller or configuration errors never leak credentials or fall back', a
       new Response(JSON.stringify({api_key:'fixture-secret'}))]) {
     const resolve = sharedModelResolver('http://127.0.0.1:8770', 'fixture-token', async () => response);
     await assert.rejects(resolve(), error => error instanceof Error && !error.message.includes('fixture-secret')
-      && error.message.includes('Shared model configuration unavailable'));
+      && error.message.includes('Shared model configuration unavailable')
+      && (response.status === 403 ? error.message.includes('HTTP 403')
+        : error.message.includes('invalid controller response')));
   }
 });

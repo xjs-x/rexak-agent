@@ -6,7 +6,7 @@ import type { TaskPackage } from './task-package.js';
 import { WorkerStore, terminalStates } from './store.js';
 import type { EvidenceReadRef } from './evidence.js';
 import { remoteTools } from './remote-tools.js';
-import { visibleEvent } from './history.js';
+import { resumableHistory, visibleEvent } from './history.js';
 import { archiveVisibleBody, previewVisibleBody } from './visible-body.js';
 import { skillChannel } from './skills.js';
 import { collaborationChannel, steeringInbox, type ContextMessage } from './collaboration.js';
@@ -178,7 +178,8 @@ export class PiExecutor implements AgentExecutor {
           this.status(bus, ctx, TaskState.TASK_STATE_UNSPECIFIED);
           return;
         }
-        historyMessages = state === TaskState.TASK_STATE_COMPLETED ? worker.agent.state.messages : undefined;
+        // 失败的长期任务也应留下可续用的完整前缀；不确定的执行不保存，避免误导恢复。
+        historyMessages = resumableHistory(worker.agent.state.messages);
         usage = worker.usage();
         evidenceReads = Array.from(worker.evidenceReads.values());
         outputRefs = Array.from(worker.outputRefs.values());

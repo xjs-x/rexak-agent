@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto';
 import type { AgentTool } from '@earendil-works/pi-agent-core';
 import type { TaskPackage } from './task-package.js';
+import { TRACE_QUERY_SCHEMA } from './trace-contract.js';
 
 export interface EvidenceReadRef {
   receipt_id: string; artifact_id: string; sha256: string; view_sha256: string;
@@ -58,6 +59,11 @@ export function evidenceTools(channel: EvidenceChannel, task: TaskPackage) {
       offset: { type: 'integer', minimum: 0 }, limit: { type: 'integer', minimum: 4, maximum: 16384 } }, required: ['artifact_id'], additionalProperties: false },
     execute: (id, params, signal) => call(id, { ...(params as object), action: 'read',
       expected_sha256: known.get(String((params as { artifact_id: string }).artifact_id)) ?? null }, signal),
-  }];
+  }, ...(task.trace_access === 'mission_trace_v1' ? [{
+    name: 'query_worker_traces', label: 'Query peer Worker process',
+    description: 'Discover peer work (action=list), search useful observations/failures in bounded original text (search), or inspect one delegation (get). Follow next_cursor even for empty pages. Original Artifact content must be read with read_evidence before citing it. No private thinking or authority changes.',
+    parameters: { type: 'object', properties: { action: { type: 'string', enum: ['list', 'search', 'get'] }, ...TRACE_QUERY_SCHEMA.properties }, additionalProperties: false },
+    execute: (id: string, params: unknown, signal?: AbortSignal) => call(id, { action: 'traces', trace: params }, signal),
+  }] : [])];
   return { tools, reads };
 }

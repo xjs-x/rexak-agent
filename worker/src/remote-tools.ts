@@ -8,20 +8,31 @@ import { validateControlUrl, type EvidenceChannel } from './evidence.js';
 const factories = { read: createReadToolDefinition, bash: createBashToolDefinition, edit: createEditToolDefinition,
   write: createWriteToolDefinition, grep: createGrepToolDefinition, find: createFindToolDefinition };
 type Name = keyof typeof factories;
-export function remoteTools(channel: EvidenceChannel, abortAgent: () => void) {
+export function remoteTools(channel: EvidenceChannel, abortAgent: () => void, workItemId?: () => string | undefined) {
   let uncertain = false;
   const current = new Map<string, { digest: string; pending: Promise<any> }>();
-  const outputRefs = new Map<string, any>();
-  let outputRefsTruncated = false;
+  // 输出引用按真实执行绑定分组：T1 与内联 T2 共享进程，但不能共享结果所有权。
+  // host 映射必须预先创建并保持同一对象：上游会在进程启动时取得该 Map 的引用，
+  // 若 getter 每次返回新 Map，T1 的真实输出将永远不会进入最终结果。
+  const host = 'host';
+  const refsByOwner = new Map<string, Map<string, any>>([[host, new Map()]]);
+  const truncatedByOwner = new Map<string, boolean>();
+  const ownerOf = () => workItemId?.() ?? host;
+  const refsFor = (owner: string) => {
+    let refs = refsByOwner.get(owner);
+    if (!refs) { refs = new Map(); refsByOwner.set(owner, refs); }
+    return refs;
+  };
   const base = validateControlUrl(channel.controlUrl);
   const signature = createHmac('sha256', channel.token).update(`tools:v1:${channel.requestId}:${channel.taskId}:${channel.workerId}:${channel.contextId}`).digest('hex');
-  async function rpc(tool: Name | 'skill_script', id: string, phase: string, args: object = {}, extra: object = {}, signal?: AbortSignal): Promise<any> {
+  async function rpc(tool: Name | 'skill_script', id: string, phase: string, args: object = {}, extra: object = {}, signal?: AbortSignal, bind = true): Promise<any> {
     let response: Response;
     try { response = await fetch(`${base}/api/internal/delegations/${channel.requestId}/tools`, {
       method: 'POST', redirect: 'error', headers: { Authorization: `Bearer ${signature}`, 'Content-Type': 'application/json' },
       signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(20000)]) : AbortSignal.timeout(20000),
       body: JSON.stringify({ ...extra, tool, tool_call_id: id, phase, arguments: args,
-        task_id: channel.taskId, worker_id: channel.workerId, context_id: channel.contextId }),
+        task_id: channel.taskId, worker_id: channel.workerId, context_id: channel.contextId,
+        ...(bind && workItemId?.() ? { work_item_id: workItemId!() } : {}) }),
     }); } catch (error) { if (!signal?.aborted) { uncertain = true; abortAgent(); } throw error; }
     if (!response.ok) {
       if (response.status >= 500) { uncertain = true; abortAgent(); }
@@ -38,7 +49,8 @@ export function remoteTools(channel: EvidenceChannel, abortAgent: () => void) {
     } catch (error) { uncertain = true; abortAgent(); throw error; }
   }
   async function settle(cancel: boolean, reason: 'failure' | 'user_cancel' = 'user_cancel') {
-    try { const value = await rpc('bash', '__settle__', 'settle', { cancel, reason }); return value.settled === true; }
+    // 清理属于宿主任务本身：不要带可能已失效的 Work Item 绑定。
+    try { const value = await rpc('bash', '__settle__', 'settle', { cancel, reason }, {}, undefined, false); return value.settled === true; }
     catch { return false; }
   }
   const tools = (Object.keys(factories) as Name[]).map(name => {
@@ -54,6 +66,9 @@ export function remoteTools(channel: EvidenceChannel, abortAgent: () => void) {
       }
       const pending = (async () => {
         if (uncertain) throw new Error('Worker has unresolved Executor operations; no new effects permitted');
+        // 一次工具调用只属于一个执行绑定；中途切换 Work Item 不会改变本次归属。
+        const owner = ownerOf();
+        const outputRefs = refsFor(owner);
         await channel.ensureActive();
         let step = 0;
         const versions = new Map<string, string>();
@@ -68,7 +83,10 @@ export function remoteTools(channel: EvidenceChannel, abortAgent: () => void) {
           if (value.artifact_id) artifacts.push(value.artifact_id);
           for (const ref of value.output_refs ?? []) {
             outputRefs.set(ref.artifact_id, ref);
-            if (outputRefs.size > 32) { outputRefs.delete(outputRefs.keys().next().value!); outputRefsTruncated = true; }
+            if (outputRefs.size > 32) {
+              outputRefs.delete(outputRefs.keys().next().value!);
+              truncatedByOwner.set(owner, true);
+            }
           }
           if (value.error || value.ok === false) throw new Error(String(value.error));
           return value.data;
@@ -145,7 +163,16 @@ export function remoteTools(channel: EvidenceChannel, abortAgent: () => void) {
     await rpc('skill_script', id, 'finish', {}, { result }, signal);
     return result;
   }
-  return { tools, settle, runSkillScript, outputRefs, get outputRefsTruncated() { return outputRefsTruncated; }, get uncertain() { return uncertain; } };
+  return {
+    tools,
+    settle,
+    runSkillScript,
+    // 只把宿主任务的原始输出交给最终结果；内联 Work Item 的结果由控制端按其 Operation 结算。
+    get activeOutputRefs() { return refsFor(ownerOf()); },
+    get outputRefs() { return refsByOwner.get(host) ?? new Map<string, any>(); },
+    get outputRefsTruncated() { return truncatedByOwner.get(host) ?? false; },
+    get uncertain() { return uncertain; },
+  };
 }
 
 function canonical(value: any): any {

@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { remoteTools } from '../src/remote-tools.js';
 import { createPiWorker } from '../src/pi-runtime.js';
 import { createReadToolDefinition, createWriteToolDefinition, createEditToolDefinition, createFindToolDefinition } from '../vendor/pi-tools/index.js';
@@ -107,3 +109,77 @@ test('provider failure requests failure cleanup without user-cancel provenance',
     assert.equal(worker.executionUncertain, false);
   } finally { globalThis.fetch = previous; }
 });
+
+/**
+ * 真实 HTTP 包装器测试：remoteTools 自己读取当前执行绑定并回传 output_refs。
+ * 这里不经过 Python 测试进程伪造 work_item_id，覆盖真实收集与归属路径。
+ */
+test('host T1 and inline T2 output refs stay separated through the real wrapper', async () => {
+  const calls: any[] = [];
+  let sequence = 0;
+  const sha = (text: string) => createHash('sha256').update(text).digest('hex');
+  const readBody = (request: IncomingMessage): Promise<any> => new Promise((resolve, reject) => {
+    const chunks: Buffer[] = [];
+    request.on('data', chunk => chunks.push(Buffer.from(chunk)));
+    request.on('end', () => {
+      try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8'))); }
+      catch (error) { reject(error); }
+    });
+    request.on('error', reject);
+  });
+  const server = createServer(async (request: IncomingMessage, response: ServerResponse) => {
+    const value = await readBody(request);
+    calls.push(value);
+    response.setHeader('content-type', 'application/json');
+    if (value.phase === 'begin') {
+      response.end(JSON.stringify({ workspace: '/tmp/fixture-workspace', operation_id: `op-${sequence}` }));
+      return;
+    }
+    if (value.phase === 'finish') { response.end(JSON.stringify({ saved: true })); return; }
+    if (value.phase === 'settle') { response.end(JSON.stringify({ settled: true })); return; }
+    sequence += 1;
+    const owner = value.work_item_id ?? 'host';
+    const output = `${owner}-output-${sequence}`;
+    const ref = { operation_id: `op-${sequence}`, resource_id: `res-${sequence}`,
+      artifact_id: `artifact-${sequence}`, stream: 'stdout', sha256: sha(output),
+      stored_offset: 0, next_offset: output.length, observed_size: output.length,
+      source_bytes: output.length, missing_ranges: [], missing_ranges_truncated: false,
+      truncated: false, decode_status: 'utf8' };
+    response.end(JSON.stringify({ operation_id: ref.operation_id, artifact_id: ref.artifact_id,
+      output_refs: [ref], data: { output: `${output}\n`, exit_code: 0, truncated: false } }));
+  });
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address();
+  if (!address || typeof address === 'string') throw new Error('no fixture address');
+  let active: string | undefined;
+  const remote = remoteTools({ ...channel, controlUrl: `http://127.0.0.1:${address.port}` },
+    () => {}, () => active);
+  const bash = remote.tools.find(tool => tool.name === 'bash')!;
+  const run = async (owner: string | undefined, id: string, command: string) => {
+    active = owner;
+    return bash.execute(id, { command });
+  };
+  try {
+    const t1Before = await run(undefined, 't1-before', 'printf t1-before');
+    const t2 = await run('work-item-t2', 't2-call', 'printf t2-only');
+    const t1After = await run(undefined, 't1-after', 'printf t1-after');
+    const refsOf = (result: any) => result.details.output_refs.map((ref: any) => ref.artifact_id);
+    assert.deepEqual(refsOf(t1Before), ['artifact-1']);
+    assert.deepEqual(refsOf(t2), ['artifact-2']);
+    assert.deepEqual(refsOf(t1After), ['artifact-3']);
+    // 最终结果读取宿主引用集合：T2 的输出不得渗入 T1 的 output_refs。
+    assert.deepEqual([...remote.outputRefs.keys()], ['artifact-1', 'artifact-3']);
+    assert.equal(remote.outputRefs.has('artifact-2'), false);
+    const toolCalls = calls.filter(call => call.phase === 'begin');
+    assert.equal(toolCalls[0].work_item_id, undefined);
+    assert.equal(toolCalls[1].work_item_id, 'work-item-t2');
+    assert.equal(toolCalls[2].work_item_id, undefined);
+    active = 'work-item-t2';
+    assert.equal(await remote.settle(true, 'failure'), true);
+    const settleCall = calls.find(call => call.phase === 'settle');
+    assert.equal(settleCall.work_item_id, undefined);
+  } finally {
+    await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+  }
+});
+

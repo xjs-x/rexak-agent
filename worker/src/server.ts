@@ -31,7 +31,7 @@ export function card(baseUrl: string): AgentCard {
   });
 }
 
-export async function createWorkerServer(options: { databaseUrl: string; token: string; baseUrl: string; delayMs?: number; fail?: boolean; modelConfig?: WorkerModelConfig; controlUrl?: string; sharedModel?: boolean }) {
+export async function createWorkerServer(options: { databaseUrl: string; token: string; baseUrl: string; delayMs?: number; fail?: boolean; modelConfig?: WorkerModelConfig; controlUrl?: string; sharedModel?: boolean; workerFactory?: typeof import('./pi-runtime.js').createPiWorker }) {
   if (options.token.length < 24) throw new Error('Worker token must have at least 24 characters');
   const modelConfig = options.modelConfig === undefined ? undefined : validateModelConfig(options.modelConfig);
   const controlUrl = validateControlUrl(options.controlUrl ?? 'http://127.0.0.1:8770');
@@ -42,7 +42,7 @@ export async function createWorkerServer(options: { databaseUrl: string; token: 
   const acquired = (await lock.query('SELECT pg_try_advisory_lock(8795, 1) AS acquired')).rows[0].acquired;
   if (!acquired) { lock.release(); await pool.end(); throw new Error('Worker database already owned by another runtime'); }
   const store = new WorkerStore(pool);
-  const executor = new PiExecutor(store, { delayMs: options.delayMs, fail: options.fail, modelConfig }, undefined, { controlUrl, token: options.token }, resolveModel);
+  const executor = new PiExecutor(store, { delayMs: options.delayMs, fail: options.fail, modelConfig }, options.workerFactory, { controlUrl, token: options.token }, resolveModel);
   const loseOwnership = () => { store.fence(); executor.abortAll(); };
   lock.on('error', loseOwnership);
   lock.on('end', loseOwnership);
@@ -99,7 +99,8 @@ export async function createWorkerServer(options: { databaseUrl: string; token: 
   app.post('/requests/:id/messages/:message', async (req, res) => {
     const value = req.body as ContextMessage;
     if (!uuid.test(req.params.id) || !uuid.test(req.params.message) || !value || value.id !== req.params.message
-      || Object.keys(value).sort().join(',') !== 'context_id,context_sources,id,message,sequence,task_id,trust,worker_id'
+      || Object.keys(value).filter(key => key !== 'source_delegation_id').sort().join(',') !== 'context_id,context_sources,id,message,sequence,task_id,trust,worker_id'
+      || (value.source_delegation_id !== undefined && !uuid.test(value.source_delegation_id))
       || !uuid.test(value.task_id) || !uuid.test(value.worker_id) || !uuid.test(value.context_id)
       || typeof value.message !== 'string' || Array.from(value.message).length > 3000 || !value.message.trim()
       || !Number.isSafeInteger(value.sequence) || value.sequence < 1 || value.trust !== 'untrusted_task_context_no_authority_change'

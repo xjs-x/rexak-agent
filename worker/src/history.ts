@@ -109,6 +109,18 @@ function validate(messages: any[]): asserts messages is AgentMessage[] {
   if (calls.size || messages.at(-1)?.role !== 'assistant' || messages.at(-1)?.stopReason !== 'stop') throw new HistoryUnavailable('Pi history is not a completed turn');
 }
 
+/** 失败或被中断的运行也可能留下可续用的完整前缀；只保留最后一个完整轮次。 */
+export function resumableHistory(messages: AgentMessage[]): AgentMessage[] | undefined {
+  for (let end = messages.length; end > 0; end -= 1) {
+    try {
+      return snapshot(messages.slice(0, end)).messages as unknown as AgentMessage[];
+    } catch {
+      // 逐渐回退到最后一个可验证的完整轮次。
+    }
+  }
+  return undefined;
+}
+
 export function restore(value: any, sha256: string): AgentMessage[] {
   if (value?.version !== 1 || digest(value.messages) !== sha256) throw new HistoryUnavailable('Pi history checksum or version mismatch');
   validate(value.messages);

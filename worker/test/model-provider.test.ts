@@ -5,6 +5,9 @@ import { createPiWorker } from '../src/pi-runtime.js';
 import { validateModelConfig, type WorkerModelConfig } from '../src/model-provider.js';
 import { validTaskPackage } from '../src/task-package.js';
 import { visibleEvent } from '../src/history.js';
+import { randomUUID } from 'node:crypto';
+import pg from 'pg';
+import { WorkerStore } from '../src/store.js';
 
 const config: WorkerModelConfig = { kind: 'openai-compatible', provider: 'bailian', model: 'deepseek-v4.1-flash',
   base_url: 'https://fixture.example/compatible-mode/v1', api_key: 'fixture-secret-never-echo', temperature: 1,
@@ -154,4 +157,56 @@ test('truncated model output records incomplete work instead of completion', asy
   await assert.rejects(worker.run(), /incomplete/);
   assert.equal(worker.metrics[0].status, 'failed');
   assert.equal(worker.metrics[0].failure_reason, 'provider_output_incomplete');
+});
+
+for (const contextLimit of [false, true]) test(`diagnostic preserves HTTP metadata without credentials (context=${contextLimit})`, async t => {
+  t.mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify({
+    error: { type: 'upstream_error', code: contextLimit ? 'context_length_exceeded' : 'gateway_read_failed',
+      message: 'echoed sensitive request ' + config.api_key, retry_after: 120,
+      authorization: config.api_key, messages: [{ content: 'PRIVATE_REQUEST_BODY' }] },
+  }), { status: contextLimit ? 400 : 524,
+    headers: { 'content-type': 'application/json', 'x-request-id': 'req-fixture-38', 'retry-after': '120', 'authorization': config.api_key } }));
+  const saved: any[] = [];
+  const worker = createPiWorker('diagnostic fixture', { modelConfig: config,
+    callHooks: { finish: async metric => { saved.push(structuredClone(metric)); } } });
+  await assert.rejects(worker.run(), /provider_request_failed/);
+  assert.equal(saved.length, 1);
+  assert.equal(saved[0].failure_reason, 'provider_request_failed');
+  assert.deepEqual(saved[0].diagnostic, { category: contextLimit ? 'context_limit' : 'provider',
+    http_status: contextLimit ? 400 : 524, request_id: 'req-fixture-38', retry_after: 120,
+    exception_type: 'upstream_error', error_code: contextLimit ? 'context_length_exceeded' : 'gateway_read_failed' });
+  assert.ok(!JSON.stringify(saved).includes(config.api_key));
+  assert.ok(!JSON.stringify(saved).includes('PRIVATE_REQUEST_BODY'));
+  assert.equal(worker.agent.state.errorMessage, 'provider_request_failed');
+});
+
+test('diagnostic distinguishes a fetch exception from an unknown provider failure', async t => {
+  t.mock.method(globalThis, 'fetch', async () => { throw new TypeError('network secret ' + config.api_key); });
+  const worker = createPiWorker('fixture', { modelConfig: config });
+  await assert.rejects(worker.run());
+  assert.equal(worker.metrics[0].diagnostic?.category, 'network');
+  assert.equal(worker.metrics[0].diagnostic?.exception_type, 'TypeError');
+  assert.equal(worker.metrics[0].diagnostic?.http_status, undefined);
+  assert.ok(!JSON.stringify(worker.metrics).includes(config.api_key));
+});
+
+test('diagnostic survives the existing Worker model_calls JSON record', { skip: !process.env.REXAK_TEST_DATABASE_URL }, async t => {
+  t.mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify({ error: { code: 'upstream_failure', type: 'gateway_error' } }),
+    { status: 502, headers: { 'content-type': 'application/json', 'x-request-id': 'fixture-persisted' } }));
+  const pool = new pg.Pool({ connectionString: process.env.REXAK_TEST_DATABASE_URL });
+  try {
+    const store = new WorkerStore(pool);
+    const reserved = await store.reserve(randomUUID(), 'diagnostic-test', { objective: 'fixture', context_refs: [], context_id: randomUUID() });
+    const record = reserved.record;
+    assert.ok(await store.claim(record.task_id));
+    const worker = createPiWorker('fixture', { modelConfig: config,
+      callHooks: { start: (seq, at) => store.beginModelCall(record, String(record.payload.context_id), seq, at, config),
+        finish: metric => store.finishModelCall(record.request_id, metric) } });
+    await assert.rejects(worker.run(), /provider_request_failed/);
+    const restarted = new WorkerStore(pool);
+    const row = (await restarted.pool.query('SELECT metric FROM ultra_worker.model_calls WHERE request_id=$1', [record.request_id])).rows[0];
+    assert.equal(row.metric.diagnostic.http_status, 502);
+    assert.equal(row.metric.diagnostic.request_id, 'fixture-persisted');
+    assert.equal(row.metric.failure_reason, 'provider_request_failed');
+  } finally { await pool.end(); }
 });

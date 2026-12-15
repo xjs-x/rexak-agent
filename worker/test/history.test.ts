@@ -28,12 +28,14 @@ test('native Pi history retains tool pairing, drops private reasoning and uses f
   credentials.find(m => m.role === 'toolResult').content = [{ type: 'text', text: 'password=fixture-sensitive Bearer fixture-sensitive' }];
   assert.ok(!JSON.stringify(snapshot(credentials)).includes('fixture-sensitive'));
   const overContext = createPiWorker('continue', { history: [
-    { role: 'user', content: 'x'.repeat(9000), timestamp: 1 }, ...saved.messages.slice(1),
+    { role: 'user', content: 'x'.repeat(40000), timestamp: 1 }, ...saved.messages.slice(1),
   ] as any });
-  await assert.rejects(overContext.run(), /context capacity/);
+  // 旧的超长上下文应被收缩，而不是把整个任务判为容量失败；当前目标仍在锚点中。
+  await overContext.run();
+  assert.ok(overContext.events.includes('context_compacted'), overContext.events.join(','));
 });
 
-test('completed history survives store restart; cancelled and cross-session sources fail', { skip: !process.env.REXAK_TEST_DATABASE_URL }, async () => {
+test('resumable history survives terminal failure/cancel when a validated prefix exists', { skip: !process.env.REXAK_TEST_DATABASE_URL }, async () => {
   const pool = new pg.Pool({ connectionString: process.env.REXAK_TEST_DATABASE_URL });
   try {
     const store = new WorkerStore(pool);
@@ -45,8 +47,32 @@ test('completed history survives store restart; cancelled and cross-session sour
     await store.complete(r.record.task_id, TaskState.TASK_STATE_COMPLETED, Artifact.fromJSON({ artifactId: randomUUID(), parts: [] }), worker.agent.state.messages);
     const restarted = new WorkerStore(pool); await restarted.recoverInterrupted();
     assert.ok((await restarted.history(id, session)).some(m => m.role === 'toolResult'));
-    await assert.rejects(restarted.history(id, randomUUID()), /unavailable/);
+    await assert.rejects(restarted.history(id, randomUUID()), /resumable/);
+    // 完成后迟到的 cancelRequest 不改变"已有经校验前缀"这一事实。
     await store.cancelRequest(id);
-    await assert.rejects(restarted.history(id, session), /unavailable/);
+    assert.ok((await restarted.history(id, session)).length > 0);
+
+    // 原执行失败，但已提交可续用前缀：新 Agent 仍可读取。
+    const failedId = randomUUID();
+    const failed = await store.reserve(failedId, 'history-failed', { ...payload, session_id: session });
+    assert.ok(await store.claim(failed.record.task_id));
+    await store.complete(failed.record.task_id, TaskState.TASK_STATE_FAILED, Artifact.fromJSON({ artifactId: randomUUID(), parts: [] }), worker.agent.state.messages);
+    assert.ok((await restarted.history(failedId, session)).length > 0);
+
+    // 原执行取消，但已提交可续用前缀：同样可读取。
+    const cancelledId = randomUUID();
+    const cancelled = await store.reserve(cancelledId, 'history-cancelled', { ...payload, session_id: session });
+    assert.ok(await store.claim(cancelled.record.task_id));
+    await store.cancelRequest(cancelledId);
+    await store.complete(cancelled.record.task_id, TaskState.TASK_STATE_CANCELED, Artifact.fromJSON({ artifactId: randomUUID(), parts: [] }), worker.agent.state.messages);
+    assert.ok((await restarted.history(cancelledId, session)).length > 0);
+
+    // 从未产生消息（例如 Pi 尚未启动）的取消任务没有可续用前缀。
+    const emptyId = randomUUID();
+    const empty = await store.reserve(emptyId, 'history-empty', { ...payload, session_id: session });
+    assert.ok(await store.claim(empty.record.task_id));
+    await store.cancelRequest(emptyId);
+    await store.complete(empty.record.task_id, TaskState.TASK_STATE_CANCELED, Artifact.fromJSON({ artifactId: randomUUID(), parts: [] }));
+    await assert.rejects(restarted.history(emptyId, session), /resumable/);
   } finally { await pool.end(); }
 });

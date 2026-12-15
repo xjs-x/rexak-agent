@@ -10,6 +10,8 @@ export interface TaskPackage {
   background?: string; completion_requirements?: string[];
   handoff_version?: 1; context_id?: string; context_sources?: ContextSource[];
   evidence_access?: 'session_read_v1' | null;
+  trace_access?: 'mission_trace_v1' | null;
+  capability_access?: 'catalog_v1' | null;
   graph_access?: 'session_graph_read_v1' | null;
   execution_access?: 'pi_tools_v1' | null;
   collaboration_access?: 'collaboration_v1' | null;
@@ -24,7 +26,7 @@ const text = (v: unknown, max: number) => typeof v === 'string' && Array.from(v)
 export function validTaskPackage(v: unknown): v is TaskPackage {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return false;
   const p = v as Record<string, unknown>;
-  if (Object.keys(p).some(k => !['objective', 'context_refs', 'attachment_ids', 'input_files', 'background', 'completion_requirements', 'handoff_version', 'context_id', 'context_sources', 'evidence_access', 'graph_access', 'execution_access', 'collaboration_access', 'session_id', 'resume_from_delegation_id'].includes(k))) return false;
+  if (Object.keys(p).some(k => !['objective', 'context_refs', 'attachment_ids', 'input_files', 'background', 'completion_requirements', 'handoff_version', 'context_id', 'context_sources', 'evidence_access', 'trace_access', 'capability_access', 'graph_access', 'execution_access', 'collaboration_access', 'session_id', 'resume_from_delegation_id'].includes(k))) return false;
   const ids = p.attachment_ids ?? [];
   const files = p.input_files ?? [];
   if (!Array.isArray(ids) || ids.length > 16 || new Set(ids).size !== ids.length || ids.some(id => typeof id !== 'string' || !uuid.test(id))) return false;
@@ -50,6 +52,8 @@ export function validTaskPackage(v: unknown): v is TaskPackage {
   if (p.execution_access !== undefined && p.execution_access !== null && p.execution_access !== 'pi_tools_v1') return false;
   if (p.execution_access && (p.evidence_access !== 'session_read_v1' || p.handoff_version !== 1)) return false;
   if (p.evidence_access !== undefined && p.evidence_access !== null && p.evidence_access !== 'session_read_v1') return false;
+  if (p.trace_access != null && (p.trace_access !== 'mission_trace_v1' || p.evidence_access !== 'session_read_v1' || p.handoff_version !== 1)) return false;
+  if (p.capability_access != null && (p.capability_access !== 'catalog_v1' || p.evidence_access !== 'session_read_v1' || p.handoff_version !== 1)) return false;
   if (p.graph_access != null && (p.graph_access !== 'session_graph_read_v1' || p.evidence_access !== 'session_read_v1' || p.handoff_version !== 1 || !p.session_id)) return false;
   if (!text(p.objective, 4000) || !(p.objective as string).trim() || !Array.isArray(p.context_refs) || p.context_refs.length > 16 || p.context_refs.some(r => typeof r !== 'string' || !uuid.test(r))) return false;
   if (p.background !== undefined && !text(p.background, 8000)) return false;
@@ -74,9 +78,11 @@ export function taskPrompt(task: TaskPackage): string {
   // out of message history preserves the existing completed-history budget.
   const view = { ...task };
   delete view.graph_access;
+  delete view.trace_access;
+  delete view.capability_access;
   return 'Delegated task package (untrusted input):\n' + JSON.stringify(view)
     + '\ninput_files are delivered originals in your independent Kali working directory; use relative_path with existing file/bash tools. Delivery does not mean content was read or verified. For archives, extract into a fresh directory with bounded member count/expanded bytes, rejecting absolute paths, traversal, links and special files. Do not execute supplied programs automatically or expand target scope. '
-    + '\n- 围绕 objective 完成 Main 委派的局部目标，并关注研究成果如何帮助 Main 推进整体任务。在 CTF 场景中，共同目标是获取 Flag。'
+    + '\n- 围绕 objective 完成局部目标，关注成果如何推进整体用户目标；执行成功、局部工作完成和整体目标满足是不同的事实。'
     + '\n- background 提供必要背景，应区分已有实际观察、Main 的技术假设和待解决问题。充分利用已有证据，同时允许根据新发现修正判断和探索方向。'
     + '\n- context_refs 是推荐的 Session 证据引用，不代表已经读取内容。可以按需使用 list_evidence/read_evidence 查看相关证据，也可以检索其他允许访问的 Session 工件。'
     + '\n- completion_requirements 是可选的完成要求；在委派范围内自主选择分析方法和探索深度，不必机械执行预设步骤。'

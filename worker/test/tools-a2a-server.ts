@@ -35,7 +35,7 @@ globalThis.fetch = async (url, init) => {
 };
 const config: WorkerModelConfig = { kind: 'openai-compatible', provider: 'bailian', model: 'fixture-tools-model',
   base_url: 'https://fixture.example/compatible-mode/v1', api_key: 'fixture-only-key', temperature: 1,
-  max_tokens: 2000, context_window: 16000, timeout_ms: 10000 };
+  max_tokens: 2000, context_window: 24000, timeout_ms: 10000 };
 const port = Number(process.env.FIXTURE_PORT);
 const runtime = await createWorkerServer({ databaseUrl: process.env.REXAK_WORKER_DATABASE_URL!, token: process.env.REXAK_WORKER_TOKEN!,
   baseUrl: `http://127.0.0.1:${port}`, modelConfig: config, controlUrl: process.env.REXAK_WORKER_CONTROL_URL });

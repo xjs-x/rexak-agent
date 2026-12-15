@@ -3,6 +3,7 @@ import { createWorkerServer } from '../src/server.js';
 import type { WorkerModelConfig } from '../src/model-provider.js';
 const originalFetch = globalThis.fetch;
 let checkpoint = false;
+let toolSequence = 0;
 let release: () => void = () => {};
 const barrier = new Promise<void>(resolve => { release = resolve; });
 const requests: { bytes: number; initialMode?: string; toolResults: number }[] = [];
@@ -15,12 +16,15 @@ globalThis.fetch = async (url, init) => {
     return result;
   }
   const body = JSON.parse(String(init?.body));
-  const results = body.messages.filter((m: any) => m.role === 'tool').map((m: any) => JSON.parse(m.content));
+  const rawResults = body.messages.filter((m: any) => m.role === 'tool').map((m: any) => JSON.parse(m.content));
+  const results = rawResults.filter((r: any) => !r.schemas_apply && !Array.isArray(r.loaded));
   const initial = body.messages.find((m: any) => m.role === 'user' && String(m.content).startsWith('当前 Session 共享双图'));
   requests.push({ bytes: Buffer.byteLength(JSON.stringify(body)), initialMode: initial ? JSON.parse(initial.content.split('\n')[1]).mode : undefined, toolResults: results.length });
   if (results.some((r: any) => r.error)) throw new Error('Synthetic graph tool failed');
   let name = 'graph_query', args: Record<string, unknown> = { query: { keyword: 'unlisted entity' } }, final: string | undefined;
-  if (results.length === 1) args = { query: { ids: [results[0].records[0].data.id], cross_graph: true } };
+  if (!(body.tools ?? []).some((t: any) => t.function?.name === 'graph_query')) {
+    name = 'search_tools'; args = { load_names: ['graph_query', 'graph_overview'] };
+  } else if (results.length === 1) args = { query: { ids: [results[0].records[0].data.id], cross_graph: true } };
   else if (results.length === 2) args = { query: { graph: 'attack', ids: [results[1].records.find((r: any) => r.graph === 'attack').data.id], expand: true } };
   else if (results.length === 3) {
     name = 'read_evidence';
@@ -35,7 +39,7 @@ globalThis.fetch = async (url, init) => {
       graphToolCalls: 4, evidenceToolCalls: 1, extraModelCalls: results.length, requests, graphReads });
   }
   const delta = final ? { role: 'assistant', content: final }
-    : { role: 'assistant', tool_calls: [{ index: 0, id: `graph_${results.length}`, type: 'function', function: { name, arguments: JSON.stringify(args) } }] };
+    : { role: 'assistant', tool_calls: [{ index: 0, id: `graph_${++toolSequence}`, type: 'function', function: { name, arguments: JSON.stringify(args) } }] };
   const events = [{ choices: [{ index: 0, delta, finish_reason: null }] },
     { choices: [{ index: 0, delta: {}, finish_reason: final ? 'stop' : 'tool_calls' }] },
     { choices: [], usage: { prompt_tokens: 100, completion_tokens: 20, total_tokens: 120 } }];

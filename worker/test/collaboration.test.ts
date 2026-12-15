@@ -59,3 +59,36 @@ test('durable inbox deduplicates, rejects conflicts/gaps/cancel and never invent
   assert.equal((await store.message(record.request_id, hint.id)).status, 'consumed');
   assert.equal((await store.message(record.request_id, pending.id)).status, 'context_lost');
 });
+
+
+test('finding reads current inline output ownership without replacing host result refs', async () => {
+  const { createServer } = await import('node:http');
+  const { findingTool } = await import('../src/collaboration.js');
+  let received: any;
+  const server = createServer(async (request, response) => {
+    let body = '';
+    for await (const chunk of request) body += chunk;
+    received = JSON.parse(body);
+    response.end(JSON.stringify({ status: 'persisted' }));
+  });
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const port = (server.address() as { port: number }).port;
+    const host = new Map([['host-artifact', { artifact_id: 'host-artifact' }]]);
+    const inline = new Map([['inline-artifact', { artifact_id: 'inline-artifact', operation_id: 'inline-operation' }]]);
+    let current = host;
+    let workId: string | undefined;
+    const tool = findingTool({ requestId: 'request', taskId: 'task', workerId: 'worker', contextId: 'context',
+      token: 'fixture-token', controlUrl: `http://127.0.0.1:${port}`, ensureActive: async () => {} },
+      new Map(), () => current, () => workId);
+    current = inline;
+    workId = 'inline-work';
+    await tool.execute('finding', { summary: 'candidate', evidence_artifact_ids: ['inline-artifact'] });
+    assert.equal(received.work_item_id, 'inline-work');
+    assert.deepEqual(received.output_refs, [...inline.values()]);
+    assert.deepEqual([...host.keys()], ['host-artifact']);
+    await assert.rejects(tool.execute('bad', { summary: 'candidate', evidence_artifact_ids: ['host-artifact'] }));
+  } finally {
+    await new Promise<void>(resolve => server.close(() => resolve()));
+  }
+});

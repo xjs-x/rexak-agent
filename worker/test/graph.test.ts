@@ -67,3 +67,21 @@ test('native cancellation interrupts an in-flight initial graph read', async () 
     assert.equal(worker.observations.length, 0);
   } finally { server.closeAllConnections(); await new Promise<void>(r => server.close(() => r())); }
 });
+
+test('1M model accepts context beyond old 96KiB cap and rejects genuine overflow', async () => {
+  const server = createServer((_req, res) => { res.end('{}'); });
+  await new Promise<void>(r => server.listen(0, '127.0.0.1', r));
+  try {
+    const options: any = { task: { objective: 'synthetic', context_refs: [], graph_access: 'session_graph_read_v1' },
+      evidence: { controlUrl: `http://127.0.0.1:${(server.address() as any).port}`, token: 'fixture', requestId: 'd', taskId: 't', workerId: 'w', contextId: 'c', ensureActive: async () => {} },
+      history: [{ role: 'user', content: 'x'.repeat(327539), timestamp: 1 }] };
+    // Set only transformContext's configuration; replace provider stream with native mock.
+    const worker = createPiWorker('synthetic', options);
+    options.modelConfig = { context_window: 1000000, max_tokens: 393216 };
+    await worker.run();
+    assert.equal(worker.observations.length, 2);
+    // 真正的当前任务说明本身超出窗口时仍必须拒绝；旧历史可以被收缩，但不能把当前指令挤掉。
+    const over = createPiWorker('x'.repeat(400000));
+    await assert.rejects(over.run(), /context capacity/);
+  } finally { await new Promise<void>(r => server.close(() => r())); }
+});

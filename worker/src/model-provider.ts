@@ -14,6 +14,12 @@ export interface ModelCallMetric {
   input_tokens: number | null; output_tokens: number | null;
   cache_read_tokens: number | null; cache_write_tokens: number | null;
   usage_status: 'reported' | 'unknown';
+  diagnostic?: ProviderDiagnostic;
+}
+export interface ProviderDiagnostic {
+  category: 'cancelled' | 'timeout' | 'network' | 'provider' | 'context_limit' | 'unknown';
+  http_status?: number; exception_type?: string; request_id?: string; error_code?: string;
+  retry_after?: string | number;
 }
 export interface CallHooks {
   start?: (sequence: number, startedAt: string) => Promise<void>;
@@ -72,6 +78,30 @@ export function realStream(c: WorkerModelConfig, metrics: ModelCallMetric[], hoo
     const metric: ModelCallMetric = { sequence, started_at: startedAt, duration_ms: 0, status: 'failed',
       failure_reason: null, input_tokens: null, output_tokens: null, cache_read_tokens: null,
       cache_write_tokens: null, usage_status: 'unknown' };
+    const diagnostic: ProviderDiagnostic = { category: 'unknown' };
+    const safeIdentifier = (value: unknown) => typeof value === 'string' && value.length <= 128
+      && /^[a-zA-Z0-9_.:/-]+$/.test(value) && !value.includes(c.api_key) ? value : undefined;
+    const captureBody = (value: unknown) => {
+      const body = value as any, error = body?.error ?? body;
+      const type = safeIdentifier(error?.type), code = safeIdentifier(error?.code);
+      if (type) diagnostic.exception_type = type;
+      if (code) diagnostic.error_code = code;
+      const requestId = safeIdentifier(body?.request_id ?? error?.request_id);
+      if (requestId) diagnostic.request_id = requestId;
+      if (typeof error?.retry_after === 'number' && Number.isFinite(error.retry_after)) diagnostic.retry_after = error.retry_after;
+      // Inspect explicit context-limit evidence, but never persist free-form
+      // provider messages: they can echo prompts, credentials or request bodies.
+      if (/context_length_exceeded|context_window_exceeded|max_context_length|maximum context length|context window.*exceed/i.test(
+        [type, code, typeof error?.message === 'string' ? error.message : ''].join(' '))) diagnostic.category = 'context_limit';
+    };
+    const captureResponse = (status: number, headers: Headers) => {
+      diagnostic.http_status = status;
+      const id = safeIdentifier(headers.get('x-request-id') ?? headers.get('request-id'));
+      if (id) diagnostic.request_id = id;
+      const retry = headers.get('retry-after');
+      if (retry && (/^\d+(\.\d+)?$/.test(retry) || /^[A-Za-z]{3}, [\d A-Za-z:]+ GMT$/.test(retry))) diagnostic.retry_after = retry.slice(0, 64);
+      if (status >= 400) diagnostic.category = 'provider';
+    };
     const persist = async () => {
       metric.duration_ms = Math.round(performance.now() - started);
       metrics.push(metric); finished = true;
@@ -84,6 +114,31 @@ export function realStream(c: WorkerModelConfig, metrics: ModelCallMetric[], hoo
         if (signal.aborted) throw new Error('Request aborted before transport');
         const source = transport(model, context, { signal, apiKey: c.api_key,
           temperature: c.temperature, maxTokens: c.max_tokens, timeoutMs: c.timeout_ms, maxRetries: 0,
+          async fetch(input, init) {
+            try {
+              const response = await globalThis.fetch(input, init);
+              captureResponse(response.status, response.headers);
+              if (!response.ok && response.body) {
+                const reader = response.clone().body!.getReader();
+                let size = 0; const parts: Uint8Array[] = [];
+                try {
+                  while (size <= 16384) {
+                    const part = await reader.read();
+                    if (part.done) break;
+                    size += part.value.byteLength; parts.push(part.value);
+                  }
+                  if (size <= 16384) { try { captureBody(JSON.parse(Buffer.concat(parts).toString('utf8'))); } catch { /* Not structured diagnostics. */ } }
+                } finally { void reader.cancel().catch(() => {}); }
+              }
+              return response;
+            } catch (error) {
+              diagnostic.category = options?.signal?.aborted ? 'cancelled' : timeout.aborted ? 'timeout' : 'network';
+              const type = safeIdentifier(error instanceof Error ? error.name : undefined);
+              if (type) diagnostic.exception_type = type;
+              throw error;
+            }
+          },
+          onResponse(response) { captureResponse(response.status, new Headers(response.headers)); },
           onProviderStreamEvent(chunk) {
             const raw = chunk as { usage?: { prompt_tokens?: number; completion_tokens?: number;
               prompt_tokens_details?: { cached_tokens?: number; cache_write_tokens?: number };
@@ -112,15 +167,30 @@ export function realStream(c: WorkerModelConfig, metrics: ModelCallMetric[], hoo
             metric.status = event.type === 'done' && message.stopReason !== 'length' ? 'completed' : options?.signal?.aborted ? 'cancelled' : 'failed';
             metric.failure_reason = event.type === 'error' ? failure(message.errorMessage ?? '', !!options?.signal?.aborted, timeout.aborted)
               : message.stopReason === 'length' ? 'provider_output_incomplete' : null;
-            if (event.type === 'error') message.errorMessage = metric.failure_reason!;
+            if (event.type === 'error') {
+              // Fallback for injected/provider transports which normalize their
+              // own errors; structured metadata is optional, absence stays unknown.
+              const raw = message.errorMessage ?? '';
+              const jsonStart = raw.indexOf('{');
+              if (jsonStart >= 0) { try { captureBody(JSON.parse(raw.slice(jsonStart))); } catch { /* No structured error body. */ } }
+              if (options?.signal?.aborted) diagnostic.category = 'cancelled';
+              else if (timeout.aborted) diagnostic.category = 'timeout';
+              metric.diagnostic = { ...diagnostic };
+              message.errorMessage = metric.failure_reason!;
+            }
             await persist();
           }
           output.push(event);
         }
         if (!finished) throw new Error('Provider stream ended without terminal event');
-      } catch {
+      } catch (cause) {
         metric.status = options?.signal?.aborted ? 'cancelled' : 'failed';
         metric.failure_reason = finished ? 'telemetry_persistence_failed' : timeout.aborted ? 'provider_timeout' : options?.signal?.aborted ? 'provider_cancelled' : 'provider_transport_or_telemetry_failed';
+        if (options?.signal?.aborted) diagnostic.category = 'cancelled';
+        else if (timeout.aborted) diagnostic.category = 'timeout';
+        const type = safeIdentifier(cause instanceof Error ? cause.name : undefined);
+        if (type) diagnostic.exception_type = type;
+        metric.diagnostic = { ...diagnostic };
         if (!finished) {
           try { await persist(); } catch { metric.failure_reason = 'telemetry_persistence_failed'; }
         }

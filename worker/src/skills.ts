@@ -5,7 +5,7 @@ import { validateControlUrl, type EvidenceChannel } from './evidence.js';
 export interface SkillCard {
   skill_id: string; version_id: string; package_hash: string; name: string; description: string;
 }
-type ActiveSkill = SkillCard & { body: string; files: string[] };
+type ActiveSkill = SkillCard & { body: string; files: string[]; tool_dependencies?: string[] };
 
 export function skillChannel(channel: EvidenceChannel) {
   const base = validateControlUrl(channel.controlUrl);
@@ -33,7 +33,8 @@ export function skillChannel(channel: EvidenceChannel) {
 }
 
 export function workerSkillTools(channel: ReturnType<typeof skillChannel>, catalog: SkillCard[],
-                                 runScript?: (id: string, args: Record<string, unknown>, signal?: AbortSignal) => Promise<any>) {
+                                 runScript?: (id: string, args: Record<string, unknown>, signal?: AbortSignal) => Promise<any>,
+                                 availableTools?: () => string[]) {
   const active = new Map<string, ActiveSkill>();
   const known = new Map(catalog.map(item => [item.skill_id, item]));
   const result = (value: unknown) => ({ content: [{ type: 'text' as const, text: JSON.stringify(value) }], details: value });
@@ -62,9 +63,9 @@ export function workerSkillTools(channel: ReturnType<typeof skillChannel>, catal
       if (value.package_hash !== item.package_hash) throw new Error('Skill package hash changed');
       if (Buffer.byteLength(value.body, 'utf8') + [...active.values()].reduce((size, loaded) => size + Buffer.byteLength(loaded.body, 'utf8'), 0) > 64000)
         throw new Error('Active Skill context exceeds Worker budget; unload another Skill');
-      active.set(skillId, { ...item, body: value.body, files: value.files });
+      active.set(skillId, { ...item, body: value.body, files: value.files, tool_dependencies: value.tool_dependencies ?? [] });
       return result({ loaded: true, skill_id: skillId, version_id: item.version_id,
-        package_hash: item.package_hash, files: value.files, note: 'Instructions apply at next model request; no script was executed.' });
+        package_hash: item.package_hash, files: value.files, tool_dependencies: value.tool_dependencies ?? [], note: 'Instructions apply at next model request; only already-authorized matching tools may be revealed. No script was executed.' });
     },
   }, {
     name: 'read_skill_resource', label: 'Read Skill resource',
@@ -103,7 +104,12 @@ export function workerSkillTools(channel: ReturnType<typeof skillChannel>, catal
     },
   });
   const context = () => [...active.values()].sort((a, b) => a.name.localeCompare(b.name))
-    .map(item => `【Worker 已加载 Skill ${item.name}；version=${item.version_id}；hash=${item.package_hash}】\n${item.body}\n资源按需读取；脚本仅通过 Kali Executor 执行。`)
+    .map(item => {
+      const authorized = (item.tool_dependencies ?? []).filter(name => availableTools?.().includes(name));
+      const missing = (item.tool_dependencies ?? []).filter(name => !authorized.includes(name));
+      return `【Worker 已加载 Skill ${item.name}；version=${item.version_id}；hash=${item.package_hash}】\n${item.body}\n资源按需读取；脚本仅通过 Kali Executor 执行。`
+        + ((item.tool_dependencies ?? []).length ? `\n工具依赖（不会扩权）：已授权 ${JSON.stringify(authorized)}；缺失/未授权 ${JSON.stringify(missing)}` : '');
+    })
     .join('\n\n');
   return { tools, context, active };
 }

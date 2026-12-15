@@ -35,3 +35,27 @@ test('controller URL is fixed loopback without paths, credentials, queries or re
   for (const url of ['https://example.com', 'http://127.0.0.1/other', 'http://user:pass@127.0.0.1', 'http://127.0.0.1?key=x']) assert.throws(() => validateControlUrl(url));
   assert.equal(validateControlUrl('http://127.0.0.1:8770/'), 'http://127.0.0.1:8770');
 });
+
+test('new trace grant uses existing authenticated evidence transport and keeps legacy tools unchanged', async () => {
+  const received: any[] = [];
+  const server = createServer((req, res) => {
+    let raw = ''; req.on('data', c => { raw += c; }); req.on('end', () => {
+      received.push(JSON.parse(raw)); res.setHeader('Content-Type', 'application/json');
+      res.end(JSON.stringify({ ok: true, items: [], has_more: true, next_cursor: 'continue' }));
+    });
+  });
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const channel = { controlUrl: `http://127.0.0.1:${(server.address() as { port: number }).port}`, token: 'private-runtime-secret', requestId: 'd', taskId: 't', workerId: 'w', contextId: 'c', ensureActive: async () => {} };
+    const legacy = evidenceTools(channel, { objective: 'legacy', context_refs: [] });
+    assert.equal(legacy.tools.length, 2);
+    const next = evidenceTools(channel, { objective: 'trace', context_refs: [], trace_access: 'mission_trace_v1' });
+    const tool = next.tools.find(t => t.name === 'query_worker_traces')!;
+    const response = await tool.execute('trace-call', { query: '排期', cursor: 'next', action: 'search' } as any);
+    assert.equal(received[0].action, 'traces');
+    assert.deepEqual(received[0].trace, { query: '排期', cursor: 'next', action: 'search' });
+    assert.equal(received[0].tool_call_id, 'trace-call');
+    assert.match(JSON.stringify(response), /continue/);
+    assert.equal(next.reads.size, 0); // Discovering an original is not evidence that it was read.
+  } finally { await new Promise<void>(resolve => server.close(() => resolve())); }
+});
