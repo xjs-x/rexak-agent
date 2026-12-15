@@ -80,3 +80,11 @@ def test_skill_script_does_not_bypass_command_tool_selection():
     assert "run_skill_script" not in names
     assert {"search_skills", "load_skill", "read_skill_resource", "unload_skill"} <= names
     assert "run_skill_script" in selection.disabled_tools()
+
+
+def test_optional_tool_dependencies_are_hints_and_validate_their_shape():
+    files = {**sample(), "rexak.yaml": b"schema_version: 1\ntools: [mcp_client, browser_navigate]\n"}
+    assert parse_skill(files)["runtime"]["tools"] == ["mcp_client", "browser_navigate"]
+    for invalid in (b"tools: true", b"tools: [123]", b"tools: missing"):
+        with pytest.raises(ValueError, match="tools"):
+            parse_skill({**sample(), "rexak.yaml": b"schema_version: 1\n" + invalid})

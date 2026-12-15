@@ -18,7 +18,7 @@ from tests.integration.test_request_budget import context_for
 pytestmark = pytest.mark.integration
 
 
-@pytest.mark.parametrize("error", ["connection", "timeout", "429", "503"])
+@pytest.mark.parametrize("error", ["connection", "timeout", "429", "503", "524"])
 async def test_transient_errors_retry_with_same_logical_id_and_unknown_usage(database, unique_name, monkeypatch, error):
     context = await context_for(database, unique_name)
     box = context.toolbox
@@ -45,6 +45,24 @@ async def test_transient_errors_retry_with_same_logical_id_and_unknown_usage(dat
     assert sum(e.payload.get("phase") == "retry_wait" for e in events) == 2
     if error in {"429", "503"}:
         assert all(c.args[1] >= 7 for c in pause.call_args_list)
+    if error == "524":
+        assert all(c.args[1] >= 120 for c in pause.call_args_list)
+
+
+async def test_gateway_524_body_retry_after_is_respected(database, unique_name, monkeypatch):
+    context = await context_for(database, unique_name)
+    box = context.toolbox
+    box.settings.model_auto_reconnect = True
+    box.assert_control_current = AsyncMock()
+    pause = AsyncMock()
+    monkeypatch.setattr(invocation, "_reconnect_pause", pause)
+    request = httpx.Request("POST", "https://example.invalid")
+    error = APIStatusError("fixture", response=httpx.Response(524, request=request),
+                           body={"retry_after": 180, "error_name": "origin_response_timeout"})
+    answer = AIMessage(content="settled")
+    call = AsyncMock(side_effect=[error, answer])
+    assert await invoke_attempt(call, scope=InvocationScope(box), logical_id=uuid4(), phase="agent") is answer
+    assert pause.await_args is not None and pause.await_args.args[1] >= 180
 
 
 @pytest.mark.parametrize("status", [400, 401, 403])

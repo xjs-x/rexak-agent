@@ -28,6 +28,7 @@ from langgraph.graph.message import REMOVE_ALL_MESSAGES
 from agent_workbench.agent.context import RunContext
 from agent_workbench.agent.context_sources import persist_history, visible_message_record
 from agent_workbench.agent.middleware.context_builder import _build_context_block
+from agent_workbench.agent.middleware.context_updates import without_context_updates
 from agent_workbench.agent.signals import GraphRunAborted, LeaseLostError, StaleResponseError
 from agent_workbench.config.catalog import PriceCatalog, ProviderProfile
 from agent_workbench.evidence.artifacts import redact_text
@@ -87,16 +88,18 @@ class GuardedSummarizationMiddleware(SummarizationMiddleware):
 
     async def abefore_model(self, state: Any, runtime: Any) -> dict[str, Any] | None:
         context = getattr(runtime, "context", None)
+        original = [item.model_copy(deep=True) for item in state.get("messages", [])]
+        self._ensure_message_ids(original)
         working: Any = {
             **state,
-            "messages": [item.model_copy(deep=True) for item in state.get("messages", [])],
+            "messages": without_context_updates(original),
         }
         external = getattr(getattr(context, "toolbox", None), "skill_context", "")
         if external:
             working["_external_skill_context"] = external
-        self._ensure_message_ids(working["messages"])
         before = working["messages"]
-        scope = {"state": working, "runtime": runtime, "structured": None, "source": None}
+        scope = {"state": working, "runtime": runtime, "structured": None,
+                 "source": None, "original_messages": original}
         token = self._scope.set(scope)
         try:
             try:
@@ -185,7 +188,7 @@ class GuardedSummarizationMiddleware(SummarizationMiddleware):
                 str(item.id) for item in update["messages"] if getattr(item, "id", None)
             }
             covered_ids = [
-                str(item.id) for item in before if item.id and str(item.id) not in retained_ids
+                str(item.id) for item in original if item.id and str(item.id) not in retained_ids
             ]
             source_ids = list(
                 dict.fromkeys([*previous.get("source_message_ids", []), *covered_ids])
@@ -243,8 +246,8 @@ class GuardedSummarizationMiddleware(SummarizationMiddleware):
                         candidate_messages, {**working, "work_summary": work_summary}
                     )
                 if estimate.estimated_input_tokens > estimate.allowed_input_tokens:
-                    original = self._estimate_main(before, working)
-                    if original.estimated_input_tokens <= original.allowed_input_tokens:
+                    original_estimate = self._estimate_main(before, working)
+                    if original_estimate.estimated_input_tokens <= original_estimate.allowed_input_tokens:
                         return None
                     raise CompactionFailed(
                         "摘要后包含最新完整轮次的请求仍超预算，原 checkpoint 保持不变"
@@ -254,7 +257,7 @@ class GuardedSummarizationMiddleware(SummarizationMiddleware):
             if context is not None:
                 await _emit_compaction_event(
                     context,
-                    from_count=len(before),
+                    from_count=len(original),
                     to_count=len(update["messages"]) - 1,
                     summary_version=version,
                     problems=[],
@@ -269,9 +272,19 @@ class GuardedSummarizationMiddleware(SummarizationMiddleware):
         state = scope["state"]
         context = getattr(scope["runtime"], "context", None)
         if context is not None:
+            covered_ids = {message.id for message in messages_to_summarize}
+            preserved_ids = {
+                message.id for message in state["messages"] if message.id not in covered_ids
+            }
+            # Save every removed original, including legacy host views, while
+            # the summary model receives only factual conversation messages.
+            archived = [
+                message for message in scope["original_messages"]
+                if message.id not in preserved_ids
+            ]
             scope["source"] = await persist_history(
                 context.toolbox,
-                messages_to_summarize,
+                archived,
                 previous_source=(state.get("work_summary") or {}).get("source_archive_artifact_id"),
             )
         records = [
@@ -279,7 +292,7 @@ class GuardedSummarizationMiddleware(SummarizationMiddleware):
             for message in messages_to_summarize
         ]
         pending = "\n".join(records)
-        summary = ""
+        summary = str((state.get("work_summary") or {}).get("summary_text") or "")
         batch_index = 0
         while pending:
             size = len(pending)
@@ -378,6 +391,7 @@ def _summary_request(
         {
             "objective": redact_text(str(state.get("objective") or "")),
             "user_constraints": redact_api_value(state.get("user_constraints") or []),
+            "current_focus": redact_api_value(state.get("current_focus") or {}),
             "previous_chunk_summary": previous,
             "fragment_index": fragment_index,
             "visible_history_fragment": text,

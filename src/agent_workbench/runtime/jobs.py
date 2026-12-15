@@ -444,6 +444,11 @@ async def _wake_run(
             # 已经被别处唤醒或推进过：不做第二次，也不报告"唤醒成功"
             return False
 
+        from agent_workbench.domain.run_state import has_retired_run_config
+
+        if has_retired_run_config(run.config_snapshot or {}):
+            return False
+
         # 与投影同步的事务之间可能又有新 job 被登记。唤醒前必须再查一次，
         # 避免在未知副作用仍在运行时把 run 交回模型。
         pending = (

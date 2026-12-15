@@ -185,6 +185,7 @@ class SkillService:
             description=version.spec["description"], source=row.source, enabled=row.enabled,
             version_id=str(version.id), package_hash=version.package_hash,
             label=version.spec.get("label", ""), diagnostics=version.spec.get("diagnostics", []),
+            tool_dependencies=version.spec.get("runtime", {}).get("tools", []),
             project_ids=list(row.project_ids), default_for_projects=list(row.default_for_projects))
 
     async def list(self) -> list[SkillRead]:

@@ -120,7 +120,9 @@ def test_self_signed_error_remains_real_error_and_override_is_per_request(
 ):
     url = self_signed_server
     checked = submit(client, auth_headers, url + "/")
-    assert checked["state"] == "failed" and checked["error_code"] == "tls_certificate_error"
+    # Decision 0015 preserves transport delivery uncertainty, including TLS errors.
+    # Certificate validation still fails; this must never become a successful response.
+    assert checked["state"] == "unknown" and checked["error_code"] == "tls_certificate_error"
     assert "self-signed" in checked["error_message"]
     assert (
         client.get(

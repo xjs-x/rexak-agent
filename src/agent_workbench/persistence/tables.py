@@ -11,7 +11,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import (
@@ -219,6 +219,43 @@ class ProjectRow(TimestampMixin, Base):
     )
 
 
+class MissionRow(TimestampMixin, Base):
+    """长期用户目标；独立于任何一次 Main 模型运行。"""
+
+    __tablename__ = "missions"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    session_id: Mapped[uuid.UUID] = mapped_column(
+        PgUUID(as_uuid=True), ForeignKey(f"{APP_SCHEMA}.sessions.id", ondelete="CASCADE"), nullable=False
+    )
+    objective: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(String(24), nullable=False, default="active")
+    main_state: Mapped[str] = mapped_column(String(24), nullable=False, default="queued")
+    #: Executor 既有 fence 的固定执行锚点。它是首个 Run 的身份，不代表 Main 必须存活。
+    execution_run_id: Mapped[uuid.UUID | None] = mapped_column(PgUUID(as_uuid=True), nullable=True)
+    execution_owner_generation: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    execution_control_version: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    decision_run_id: Mapped[uuid.UUID | None] = mapped_column(PgUUID(as_uuid=True), nullable=True)
+    decision_ref: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    decision_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    next_review_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    idle_signature: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    #: 同一份无工作证据已经重启过几轮；用尽后显式进入 needs_user，不无限空转。
+    idle_rounds: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+    #: Mission 级共享操作额度；NULL 表示未配置全局上限（只受每项执行限制约束）。
+    operations_budget: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    #: 已划拨给 Work Item 的额度（承诺后不因失败自动回收）与真实已消耗次数。
+    operations_allocated: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+    operations_used: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+    revision: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    __table_args__ = (
+        Index("ix_missions_session_created", "session_id", "created_at"),
+        Index("ix_missions_dispatch", "status", "next_review_at"),
+    )
+
+
 class SessionRow(TimestampMixin, Base):
     execution_mode: Mapped[str] = mapped_column(String(16), nullable=False, default="ultra", server_default="ultra")
     __tablename__ = "sessions"
@@ -256,6 +293,9 @@ class RunRow(TimestampMixin, Base):
     __tablename__ = "runs"
 
     id: Mapped[uuid.UUID] = _uuid_pk()
+    mission_id: Mapped[uuid.UUID | None] = mapped_column(
+        PgUUID(as_uuid=True), ForeignKey(f"{APP_SCHEMA}.missions.id", ondelete="SET NULL"), nullable=True
+    )
     session_id: Mapped[uuid.UUID] = mapped_column(
         PgUUID(as_uuid=True),
         ForeignKey(f"{APP_SCHEMA}.sessions.id", ondelete="CASCADE"),
@@ -283,6 +323,7 @@ class RunRow(TimestampMixin, Base):
 
     __table_args__ = (
         Index("ix_runs_session_status", "session_id", "status"),
+        Index("ix_runs_mission_created", "mission_id", "created_at"),
         Index("ix_runs_lease", "owner", "lease_until"),
         # 活跃 run 唯一性：同一 session 同时最多一个非终态 run。
         # 使用部分唯一索引表达，避免应用层"先查后写"的竞态。
@@ -1186,6 +1227,13 @@ class AgentDelegationRow(TimestampMixin, Base):
 
     __tablename__ = "agent_delegations"
     id: Mapped[uuid.UUID] = mapped_column(PgUUID(as_uuid=True), primary_key=True)
+    mission_id: Mapped[uuid.UUID | None] = mapped_column(
+        PgUUID(as_uuid=True), ForeignKey(f"{APP_SCHEMA}.missions.id", ondelete="SET NULL"), nullable=True
+    )
+    #: 该委派是哪一次 Work Item 执行尝试；为空表示 Main 直接委派。
+    work_item_id: Mapped[uuid.UUID | None] = mapped_column(
+        PgUUID(as_uuid=True), ForeignKey(f"{APP_SCHEMA}.work_items.id", ondelete="SET NULL"), nullable=True
+    )
     parent_session_id: Mapped[uuid.UUID] = mapped_column(PgUUID(as_uuid=True), ForeignKey(f"{APP_SCHEMA}.sessions.id", ondelete="CASCADE"), nullable=False)
     parent_run_id: Mapped[uuid.UUID] = mapped_column(PgUUID(as_uuid=True), ForeignKey(f"{APP_SCHEMA}.runs.id", ondelete="CASCADE"), nullable=False)
     parent_tool_call_id: Mapped[str] = mapped_column(String(256), nullable=False)
@@ -1206,7 +1254,110 @@ class AgentDelegationRow(TimestampMixin, Base):
     __table_args__ = (
         UniqueConstraint("parent_run_id", "parent_tool_call_id", name="uq_agent_delegation_call"),
         Index("ix_agent_delegations_run_state", "parent_run_id", "state"),
+        Index("ix_agent_delegations_work_item", "work_item_id", "state"),
         UniqueConstraint("a2a_task_id", name="uq_agent_delegation_a2a_task"),
+    )
+
+
+class MissionEventRow(Base):
+    """持久唤醒事件；只有 checkpoint 回执才能确认 delivered。"""
+
+    __tablename__ = "mission_events"
+
+    id: Mapped[uuid.UUID] = mapped_column(PgUUID(as_uuid=True), primary_key=True)
+    mission_id: Mapped[uuid.UUID] = mapped_column(
+        PgUUID(as_uuid=True), ForeignKey(f"{APP_SCHEMA}.missions.id", ondelete="CASCADE"), nullable=False
+    )
+    session_id: Mapped[uuid.UUID] = mapped_column(
+        PgUUID(as_uuid=True), ForeignKey(f"{APP_SCHEMA}.sessions.id", ondelete="CASCADE"), nullable=False
+    )
+    kind: Mapped[str] = mapped_column(String(32), nullable=False)
+    source_delegation_id: Mapped[uuid.UUID | None] = mapped_column(
+        PgUUID(as_uuid=True), ForeignKey(f"{APP_SCHEMA}.agent_delegations.id", ondelete="SET NULL"), nullable=True
+    )
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
+    available_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    claimed_run_id: Mapped[uuid.UUID | None] = mapped_column(PgUUID(as_uuid=True), nullable=True)
+    delivered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    delivery_run_id: Mapped[uuid.UUID | None] = mapped_column(PgUUID(as_uuid=True), nullable=True)
+    delivery_message_id: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=lambda: datetime.now(UTC)
+    )
+
+    __table_args__ = (
+        Index("ix_mission_events_dispatch", "mission_id", "delivered_at", "available_at"),
+        Index("ix_mission_events_claim", "claimed_run_id", "delivered_at"),
+    )
+
+
+class WorkItemRow(TimestampMixin, Base):
+    """可独立提出、认领、执行和追踪的正式工作。
+
+    身份分层（不得混用）：
+    - Work Item：要做什么（本表）；
+    - Claim：当前由谁负责（`claimed_by_delegation_id` + `claim_version`）；
+    - Execution Attempt：哪一次实例真的尝试执行（`agent_delegations.work_item_id`）；
+    - Operation：哪次工具操作真实发生（`tool_operations`）。
+    """
+
+    __tablename__ = "work_items"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    mission_id: Mapped[uuid.UUID] = mapped_column(
+        PgUUID(as_uuid=True), ForeignKey(f"{APP_SCHEMA}.missions.id", ondelete="CASCADE"), nullable=False
+    )
+    session_id: Mapped[uuid.UUID] = mapped_column(
+        PgUUID(as_uuid=True), ForeignKey(f"{APP_SCHEMA}.sessions.id", ondelete="CASCADE"), nullable=False
+    )
+    objective: Mapped[str] = mapped_column(Text, nullable=False)
+    background: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    origin_kind: Mapped[str] = mapped_column(String(24), nullable=False, default="worker")
+    origin_delegation_id: Mapped[uuid.UUID | None] = mapped_column(
+        PgUUID(as_uuid=True),
+        ForeignKey(f"{APP_SCHEMA}.agent_delegations.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    source_work_item_id: Mapped[uuid.UUID | None] = mapped_column(
+        PgUUID(as_uuid=True), ForeignKey(f"{APP_SCHEMA}.work_items.id", ondelete="SET NULL"), nullable=True
+    )
+    evidence_refs: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
+    idempotency_key: Mapped[str] = mapped_column(String(160), nullable=False)
+    request_digest: Mapped[str] = mapped_column(String(64), nullable=False)
+    state: Mapped[str] = mapped_column(String(24), nullable=False, default="queued")
+    claimed_by_delegation_id: Mapped[uuid.UUID | None] = mapped_column(
+        PgUUID(as_uuid=True),
+        ForeignKey(f"{APP_SCHEMA}.agent_delegations.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    claim_version: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    claim_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    #: 可执行的额度承诺：真实可计数的 Executor 操作次数上限。
+    #: 配置了 Mission 共享额度时，本值是**从 Mission 划拨**的结果，不是新额度来源。
+    max_operations: Mapped[int] = mapped_column(Integer, nullable=False, default=32)
+    operations_used: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    #: per_item（未配置共享额度）/ allocated（已从 Mission 划拨）/ exhausted（共享额度已用尽）
+    budget_state: Mapped[str] = mapped_column(String(24), nullable=False, default="per_item", server_default="per_item")
+    #: 结果可信度：pending / verified / invalid / none。执行终态与结果是否可采信分开表达。
+    result_trust: Mapped[str] = mapped_column(String(16), nullable=False, default="pending", server_default="pending")
+    attempt_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    max_attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=2)
+    #: 允许新执行尝试读取提出者已完成的历史消息（仍是新实例、新上下文）。
+    reuse_source_context: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
+    notify_main_on_completion: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
+    result_artifact_id: Mapped[uuid.UUID | None] = mapped_column(PgUUID(as_uuid=True), nullable=True)
+    result_summary: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    __table_args__ = (
+        UniqueConstraint("mission_id", "idempotency_key", name="uq_work_item_idempotency"),
+        Index("ix_work_items_mission_state", "mission_id", "state", "created_at"),
+        CheckConstraint("operations_used >= 0", name="work_item_operations_nonnegative"),
+        CheckConstraint("max_operations >= 0", name="work_item_max_operations_nonnegative"),
     )
 
 

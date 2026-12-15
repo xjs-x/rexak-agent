@@ -13,7 +13,7 @@ from langchain.agents.middleware import AgentMiddleware
 from agent_workbench.agent.context import RunContext
 from agent_workbench.agent.decision_memory import build_blackboard
 from agent_workbench.agent.history_assistance import all_tools_paired, encoded, memory_view
-from agent_workbench.agent.middleware.context_updates import append_update, retain_updates
+from agent_workbench.agent.middleware.context_updates import context_update
 from agent_workbench.agent.signals import GraphRunAborted, LeaseLostError, StaleResponseError
 from agent_workbench.agent.state import AgentGraphState
 from agent_workbench.config.catalog import ProviderProfile
@@ -25,12 +25,9 @@ CONTROL_SIGNALS = (GraphRunAborted, LeaseLostError, StaleResponseError, asyncio.
 
 
 def reference_messages(messages: list, bundle: dict) -> tuple[list, int]:
-    """独立追加历史参考，保持已发送工具回执和旧投影不变。"""
+    """在本次请求尾部提供一份历史参考，保持真实消息顺序。"""
     content = encoded({"_host_history_reference": bundle})
-    view, _ = append_update(messages, "host_history_reference", content)
-    index = next(i for i in range(len(view) - 1, -1, -1)
-                 if view[i].additional_kwargs.get("host_projection") == "host_history_reference")
-    return view, index
+    return [*messages, context_update("host_history_reference", content)], len(messages)
 
 
 class HistoryAssistanceMiddleware(AgentMiddleware[AgentGraphState, RunContext]):
@@ -165,7 +162,7 @@ class HistoryAssistanceMiddleware(AgentMiddleware[AgentGraphState, RunContext]):
                     reflection_bytes=len(encoded(bundle["reflection"]).encode("utf-8")) if "reflection" in bundle else 0,
                     reference_sha256=hashlib.sha256(encoded(bundle).encode()).hexdigest(),
                     reflection="not_available",
-                    delivery="checkpoint_on_model_success_requires_model_observation",
+                    delivery="request_only_requires_model_observation",
                     original_tool_messages_unchanged=True,
                     selected_refs=[v["record_ref"] for v in
                         bundle.get("memory", {}).get("execution_evidence", [])],
@@ -199,5 +196,4 @@ class HistoryAssistanceMiddleware(AgentMiddleware[AgentGraphState, RunContext]):
         box.history_assistance_manifest = info
         manifest["history_assistance"] = info
         box.context_manifest = manifest
-        updates = list(outgoing.messages[len(request.messages):])
-        return retain_updates(await handler(outgoing), updates)
+        return await handler(outgoing)

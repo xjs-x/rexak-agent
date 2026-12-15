@@ -71,10 +71,11 @@ async def test_sdk_mock_round_trip_before_pi(settings, tmp_path):
 
 
 class LocalWorker:
-    def __init__(self, settings, path: Path):
+    def __init__(self, settings, path: Path, *, control_url: str | None = None):
         with socket.socket() as bound:
             bound.bind(("127.0.0.1", 0))
             self.port = bound.getsockname()[1]
+        self.control_url = control_url
         self.settings = settings.model_copy(update={
             "ultra_worker_url": f"http://127.0.0.1:{self.port}", "ultra_worker_token": TOKEN,
         })
@@ -84,12 +85,14 @@ class LocalWorker:
     def start(self, *, delay=20, fail=False):
         entry = (REPO_ROOT / "worker/dist/server.js").as_uri()
         code = f"""import {{createWorkerServer}} from {json.dumps(entry)};
-const runtime=await createWorkerServer({{databaseUrl:process.env.REXAK_WORKER_DATABASE_URL,token:process.env.REXAK_WORKER_TOKEN,baseUrl:'http://127.0.0.1:{self.port}',delayMs:{delay},fail:{str(fail).lower()}}});
+const runtime=await createWorkerServer({{databaseUrl:process.env.REXAK_WORKER_DATABASE_URL,token:process.env.REXAK_WORKER_TOKEN,baseUrl:'http://127.0.0.1:{self.port}',delayMs:{delay},fail:{str(fail).lower()},controlUrl:process.env.REXAK_WORKER_CONTROL_URL}});
 runtime.app.listen({self.port},'127.0.0.1');"""
         env = {key: value for key, value in os.environ.items()
                if key.upper() in {"PATH", "SYSTEMROOT", "TEMP", "TMP", "COMSPEC"}}
         env.update(REXAK_WORKER_TOKEN=TOKEN, REXAK_WORKER_DATABASE_URL=make_url(
             self.settings.database_url).set(drivername="postgresql").render_as_string(hide_password=False))
+        if self.control_url:
+            env["REXAK_WORKER_CONTROL_URL"] = self.control_url
         node = shutil.which("node")
         assert node and (REPO_ROOT / "worker/dist/server.js").exists(), "Build Worker before cross-language tests"
         self.process = subprocess.Popen([node, "--input-type=module", "-e", code], env=env,

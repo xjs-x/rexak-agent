@@ -85,9 +85,13 @@ def _review_response(response, tools):
 class ModelResponseUnavailable(RuntimeError):
     """恢复耗尽：没有得到可接受的模型响应。
 
-    由 Runner 映射为既有 `failed`，`stop_reason` 明确为"模型响应不可用"；
-    checkpoint 与领域成果**保留**，用户继续或提交新指令后可建立新恢复周期。
+    恢复耗尽后保持 failed，保留原决策身份供诊断。
+    checkpoint 与领域成果保留，不接受或执行不完整的模型响应。
     """
+
+    def __init__(self, message: str, *, logical_call_id: UUID | None = None):
+        super().__init__(message)
+        self.logical_call_id = logical_call_id
 
 
 class ModelResponseRefused(RuntimeError):
@@ -313,7 +317,8 @@ class ResponseRecoveryMiddleware(AgentMiddleware[AgentGraphState, RunContext]):
         remaining = max(0, 1 + self._max_recoveries - used)
         if not remaining:
             raise ModelResponseUnavailable(
-                "本次逻辑决策的响应恢复额度已用尽；保留 checkpoint，等待明确继续指令。"
+                "本次逻辑决策的响应恢复额度已用尽；保留 checkpoint，等待明确继续指令。",
+                logical_call_id=logical_id,
             )
         scope = RecoveryScope(
             logical_call_id=logical_id, max_recoveries=self._max_recoveries, attempt_index=used
@@ -375,7 +380,8 @@ class ResponseRecoveryMiddleware(AgentMiddleware[AgentGraphState, RunContext]):
                 f"（最后分类：{history[-1] if history else 'unknown'}）。"
                 "已保留 checkpoint 与已完成的领域成果；本次用量已记录。"
                 "这属于模型响应不可用，**不是**目标网站的阴性安全结论。"
-                "用户继续或提交新指令后可建立新的恢复周期。"
+                "用户继续或提交新指令后可建立新的恢复周期。",
+                logical_call_id=logical_id,
             )
         finally:
             recovery_scope.reset(token)

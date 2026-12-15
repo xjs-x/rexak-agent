@@ -10,7 +10,7 @@ from uuid import UUID, uuid5
 from fastapi import APIRouter, Query, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import select, text
+from sqlalchemy import String, and_, func, or_, select, text
 from sqlalchemy.dialects.postgresql import insert
 
 from agent_workbench.config.settings import get_settings
@@ -18,6 +18,8 @@ from agent_workbench.config.ultra_worker import read_worker_config
 from agent_workbench.contracts.delegation import (
     DelegationList,
     DelegationRead,
+    ReportedFindingRead,
+    WorkerTrajectoryFinding,
     WorkerTrajectoryRead,
     WorkerVisibleEvent,
 )
@@ -29,8 +31,11 @@ from agent_workbench.persistence.tables import (
     AgentDelegationRow,
     ArtifactRow,
     DelegationCollaborationRow,
+    FindingRow,
+    MissionEventRow,
     SessionRow,
     ToolOperationRow,
+    WorkItemRow,
 )
 
 router = APIRouter()
@@ -143,6 +148,71 @@ def _visible_row(row) -> dict:
             "at": row["created_at"].isoformat(), "updated_at": row["updated_at"].isoformat()}
 
 
+def _finding_read(row: DelegationCollaborationRow) -> WorkerTrajectoryFinding:
+    from agent_workbench.api.redaction import redact_api_value
+
+    sources = (
+        ref["artifact_id"]
+        for field in ("evidence_reads", "output_refs")
+        for ref in row.payload.get(field, [])
+    )
+    return WorkerTrajectoryFinding(
+        id=row.id, at=row.created_at, summary=redact_api_value(row.payload["summary"]),
+        evidence_refs=list(dict.fromkeys(sources)), delivery_status=row.delivery_status,
+        observation_kind=row.payload.get("observation_kind"), notify_main=row.payload.get("notify_main", True),
+    )
+
+
+@router.get("/sessions/{session_id}/worker-findings", tags=["read"])
+async def recent_worker_findings(
+    session_id: UUID, request: Request, mission_id: UUID | None = None,
+) -> list[ReportedFindingRead]:
+    """用户成果页的最近 50 条上报；历史委派使用空 Mission 归属。"""
+    from agent_workbench.api.redaction import redact_api_value
+    from agent_workbench.api.routes import get_auth
+
+    get_auth().require_session(request)
+    async with get_database().session() as db:
+        rows = await db.execute(
+            select(DelegationCollaborationRow, func.coalesce(WorkItemRow.objective, AgentDelegationRow.objective), MissionEventRow.delivered_at)
+            .select_from(DelegationCollaborationRow)
+            .join(AgentDelegationRow, AgentDelegationRow.id == DelegationCollaborationRow.delegation_id)
+            .join(SessionRow, SessionRow.id == AgentDelegationRow.parent_session_id)
+            .outerjoin(WorkItemRow, and_(
+                WorkItemRow.id.cast(String) == DelegationCollaborationRow.payload["work_item_id"].astext,
+                WorkItemRow.session_id == AgentDelegationRow.parent_session_id,
+                WorkItemRow.mission_id == AgentDelegationRow.mission_id))
+            .outerjoin(MissionEventRow, MissionEventRow.id == DelegationCollaborationRow.id)
+            .where(
+                SessionRow.id == session_id, SessionRow.owner_id == get_settings().owner_id,
+                SessionRow.status != "deleted", AgentDelegationRow.mission_id == mission_id,
+                DelegationCollaborationRow.direction == "finding",
+            )
+            .order_by(DelegationCollaborationRow.created_at.desc(), DelegationCollaborationRow.id.desc())
+            .limit(50)
+        )
+        rows = list(rows)
+        formal: dict[str, list[UUID]] = {}
+        event_ids = {str(row.id) for row, _, _ in rows}
+        if event_ids:
+            findings = (await db.scalars(select(FindingRow).where(
+                FindingRow.session_id == session_id, or_(*[
+                    FindingRow.applicability.contains({"src": {"sources": [{"event_id": event_id}]}})
+                    for event_id in event_ids])))).all()
+            for finding in findings:
+                for source in (finding.applicability or {}).get("src", {}).get("sources", []):
+                    if source.get("event_id") in event_ids:
+                        formal.setdefault(source["event_id"], []).append(finding.id)
+        return [
+            ReportedFindingRead(**_finding_read(row).model_dump(),
+                                formal_finding_ids=formal.get(str(row.id), []),
+                                objective=redact_api_value(objective), delivered_at=delivered_at,
+                                delegation_id=row.delegation_id, work_item_id=row.payload.get("work_item_id"),
+                                execution_delegation_id=row.payload.get("execution_delegation_id"))
+            for row, objective, delivered_at in rows
+        ]
+
+
 @router.get("/sessions/{session_id}/delegations/{delegation_id}/trajectory", response_model=WorkerTrajectoryRead, tags=["ultra"])
 async def worker_trajectory(session_id: UUID, delegation_id: UUID, request: Request,
                             after: int = Query(0, ge=0), limit: int = Query(100, ge=1, le=200),
@@ -179,10 +249,7 @@ async def worker_trajectory(session_id: UUID, delegation_id: UUID, request: Requ
                 "has_more": len(page) > limit,
                 "stream_cursor": stream_cursor,
                 "history_incomplete": delegation.state in {"completed", "failed", "cancelled"} and not page and after == 0,
-                "findings": [{"id": str(row.id), "at": row.created_at.isoformat(),
-                              "summary": redact_api_value(row.payload.get("summary", "")),
-                              "evidence_refs": redact_api_value(row.payload.get("evidence_refs", [])),
-                              "delivery_status": row.delivery_status} for row in findings]}
+                "findings": [_finding_read(row) for row in findings]}
 
 
 @router.get("/sessions/{session_id}/delegations/{delegation_id}/trajectory/{sequence}", response_model=WorkerVisibleEvent, tags=["ultra"])
@@ -286,16 +353,70 @@ async def worker_events(session_id: UUID, delegation_id: UUID, request: Request,
 
 
 @router.get("/sessions/{session_id}/delegations", response_model=DelegationList, tags=["ultra"])
-async def list_delegations(session_id: UUID, request: Request) -> DelegationList:
+async def list_delegations(
+    session_id: UUID,
+    request: Request,
+    limit: int = Query(default=100, ge=1, le=200),
+    before: str | None = Query(default=None),
+) -> DelegationList:
     from agent_workbench.api.redaction import redact_api_value
     from agent_workbench.api.routes import get_auth
 
     get_auth().require_session(request)
+    cursor: tuple[datetime, UUID] | None = None
+    if before:
+        try:
+            stamp, identifier = before.rsplit("|", 1)
+            cursor = (datetime.fromisoformat(stamp), UUID(identifier))
+            if cursor[0].tzinfo is None:
+                raise ValueError("timestamp needs timezone")
+        except (ValueError, TypeError):
+            raise ApiError(ErrorCode.VALIDATION_FAILED, "before 游标无效") from None
     async with get_database().session() as db:
         parent = await db.get(SessionRow, session_id)
         if not parent or parent.owner_id != get_settings().owner_id or parent.status == "deleted":
             raise ApiError(ErrorCode.NOT_FOUND, "Session 不存在")
-        rows = (await db.scalars(select(AgentDelegationRow).where(
+        stmt = select(AgentDelegationRow).where(
             AgentDelegationRow.parent_session_id == session_id,
-        ).order_by(AgentDelegationRow.created_at.desc()).limit(100))).all()
-        return DelegationList(tasks=[DelegationRead.model_validate(redact_api_value(DelegationRead.model_validate(row).model_dump(mode="json"))) for row in rows])
+        )
+        if cursor:
+            created_at, delegation_id = cursor
+            stmt = stmt.where(
+                or_(
+                    AgentDelegationRow.created_at < created_at,
+                    and_(
+                        AgentDelegationRow.created_at == created_at,
+                        AgentDelegationRow.id < delegation_id,
+                    ),
+                )
+            )
+        rows = (await db.scalars(
+            stmt.order_by(AgentDelegationRow.created_at.desc(), AgentDelegationRow.id.desc())
+            .limit(limit + 1)
+        )).all()
+        total = int((await db.scalar(
+            select(func.count()).select_from(AgentDelegationRow).where(
+                AgentDelegationRow.parent_session_id == session_id
+            )
+        )) or 0)
+        active_rows = (await db.scalars(select(AgentDelegationRow).where(
+            AgentDelegationRow.parent_session_id == session_id,
+            AgentDelegationRow.state.not_in({"completed", "failed", "cancelled", "rejected"})
+        ).order_by(AgentDelegationRow.created_at, AgentDelegationRow.id))).all()
+    page = rows[:limit]
+    next_before = (
+        f"{page[-1].created_at.isoformat()}|{page[-1].id}" if len(rows) > limit and page else None
+    )
+    return DelegationList(
+        active_tasks=[DelegationRead.model_validate(redact_api_value(DelegationRead.model_validate(row).model_dump(mode="json"))) for row in active_rows],
+        tasks=[
+            DelegationRead.model_validate(
+                redact_api_value(DelegationRead.model_validate(row).model_dump(mode="json"))
+            )
+            for row in page
+        ],
+        total=total,
+        loaded=len(page),
+        has_more=next_before is not None,
+        next_before=next_before,
+    )

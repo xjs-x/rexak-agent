@@ -17,7 +17,7 @@ from agent_workbench.contracts.errors import ApiError
 from agent_workbench.domain.worker_evidence import guard
 from agent_workbench.execution.a2a_worker import A2AWorkerClient
 from agent_workbench.persistence.db import get_database
-from agent_workbench.persistence.tables import AgentDelegationRow, RunRow, SessionRow
+from agent_workbench.persistence.tables import AgentDelegationRow, MissionRow, RunRow, SessionRow
 from agent_workbench.skills.parser import parse_skill
 from agent_workbench.skills.service import SkillService
 
@@ -56,7 +56,8 @@ async def worker_skills(delegation_id: UUID, value: WorkerSkillRequest, request:
         row = await db.get(AgentDelegationRow, delegation_id)
         parent = await db.get(SessionRow, row.parent_session_id) if row else None
         run = await db.get(RunRow, row.parent_run_id) if row else None
-        guard(parent, run, row, settings)
+        mission = await db.get(MissionRow, row.mission_id) if row and row.mission_id else None
+        guard(parent, run, row, settings, mission)
         assert row
         if row.context_id != value.context_id or (row.a2a_task_id and row.a2a_task_id != value.task_id):
             raise ApiError(ErrorCode.CONFLICT, "Worker Skill 委派映射不匹配")
@@ -72,13 +73,14 @@ async def worker_skills(delegation_id: UUID, value: WorkerSkillRequest, request:
     item = next((item for item in catalog if item["skill_id"] == str(value.skill_id)), None)
     if not item or item["version_id"] != str(value.version_id):
         raise ApiError(ErrorCode.FORBIDDEN, "Skill 不在本 Run 固定目录")
-    card, files, _spec = await service.session_files(session_id, str(value.skill_id), str(value.version_id))
+    card, files, spec = await service.session_files(session_id, str(value.skill_id), str(value.version_id))
     if card.package_hash != item["package_hash"]:
         raise ApiError(ErrorCode.CONFLICT, "Skill 包哈希不匹配")
     if value.action == "load":
         return {"skill_id": card.skill_id, "version_id": card.version_id,
                 "package_hash": card.package_hash, "name": card.name,
                 "body": parse_skill(files)["body"],
+                "tool_dependencies": spec.get("runtime", {}).get("tools", []),
                 "files": sorted(files)}
     if value.path is None:
         raise ApiError(ErrorCode.VALIDATION_FAILED, "资源路径必填")

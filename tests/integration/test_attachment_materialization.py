@@ -1,5 +1,6 @@
 """隔离数据库中的上传→绑定→Main 工具→Worker 委派；无模型。"""
 
+import hashlib
 import json
 from types import SimpleNamespace
 from typing import Any, cast
@@ -34,8 +35,10 @@ async def test_uploaded_zip_main_and_worker_delivery(database, settings, deliver
     cfg = settings.model_copy(update={"ultra_worker_execution_enabled": True})
     manager = await make_manager(database, cfg)
     raw = flask_zip()
-    with TestClient(create_app()) as api:
-        headers = {"X-Workbench-CSRF": api.post("/api/session").json()["csrf_token"]}
+    with TestClient(create_app(), base_url="http://127.0.0.1") as api:
+        ticket = api.post("/api/session")
+        assert ticket.status_code == 200, ticket.text
+        headers = {"X-Workbench-CSRF": ticket.json()["csrf_token"]}
         response = upload(api, manager.session_id, headers, raw, "flask.zip")
         assert response.status_code == 201, response.text
         aid = response.json()["attachment_id"]
@@ -44,7 +47,6 @@ async def test_uploaded_zip_main_and_worker_delivery(database, settings, deliver
             headers={**headers, "Idempotency-Key": str(uuid4())})
         assert response.status_code == 202, response.text
         assert api.get(f"/api/sessions/{manager.session_id}/attachments/{aid}/content").content == raw
-
     remote = object.__new__(HttpExecutorClient)
     remote._data = http
     remote._control = http
@@ -69,6 +71,7 @@ async def test_uploaded_zip_main_and_worker_delivery(database, settings, deliver
     assert main["status"] == "succeeded", main
     original = box.artifacts.resolve((await _attachment(database, aid)).relative_key)
     assert original.read_bytes() == raw
+    assert hashlib.sha256(original.read_bytes()).hexdigest() == hashlib.sha256(raw).hexdigest()
     replay = json.loads(await cast(Any, materialize_attachment).coroutine(runtime, aid))
     assert replay["operation_id"] == main["operation_id"] and replay["deduplicated"]
     original_delivery = remote.execution_input_file
@@ -94,6 +97,7 @@ async def test_uploaded_zip_main_and_worker_delivery(database, settings, deliver
         info = payload["input_files"][0]
         actual = state.settings.workspace_root / str(manager.session_id) / ".rexak/workers" / str(ident) / info["relative_path"]
         assert actual.read_bytes() == raw
+        assert hashlib.sha256(actual.read_bytes()).hexdigest() == hashlib.sha256(raw).hexdigest()
         assert info["worker_workspace_id"] == str(ident)
         sent.append(payload)
         return ident
@@ -139,3 +143,41 @@ async def _attachment(database, identifier):
 
     async with database.session() as db:
         return await db.get(AttachmentRow, UUID(identifier))
+
+
+async def test_historical_platform_attachment_and_artifact_remain_readable(database, settings):
+    from datetime import UTC, datetime, timedelta
+
+    from agent_workbench.persistence.repositories import ArtifactRepository
+    from agent_workbench.persistence.tables import AttachmentRow
+
+    manager = await make_manager(database, settings)
+    raw = b"historical synthetic platform evidence"
+    stored = ArtifactStore(settings).write_bytes(raw, media_type="text/plain", captured_by="ctfy_mcp")
+    attachment_id = uuid4()
+    async with database.transaction() as db:
+        artifact = await ArtifactRepository(db).create(
+            sha256=stored.sha256, byte_size=stored.byte_size, media_type=stored.media_type,
+            relative_key=stored.relative_key, session_id=manager.session_id,
+            source_operation_id=None, sensitivity="internal", availability="available",
+            captured_at=stored.captured_at, captured_by_identity="ctfy_mcp",
+        )
+        artifact_id = artifact.id
+        db.add(AttachmentRow(
+            id=attachment_id, session_id=manager.session_id, owner_id=settings.owner_id,
+            upload_key=f"historical:{attachment_id}", filename="old-evidence.txt",
+            content_type="text/plain", byte_size=len(raw), sha256=stored.sha256,
+            relative_key=stored.relative_key, parse_status="unsupported", status="bound",
+            source="ctfy_mcp", expires_at=datetime.now(UTC) - timedelta(days=1),
+            metadata_json={"response_artifact_id": str(artifact_id), "trust": "external_untrusted"},
+        ))
+    with TestClient(create_app()) as api:
+        assert api.post("/api/session").status_code == 200
+        response = api.get(f"/api/sessions/{manager.session_id}/attachments/{attachment_id}/content")
+        assert response.status_code == 200 and response.content == raw
+        response = api.get(f"/api/artifacts/{artifact_id}")
+        assert response.status_code == 200 and response.json()["captured_by_identity"] == "ctfy_mcp"
+        assert "historical synthetic" in response.json()["preview"]
+    async with database.session() as db:
+        row = await db.get(AttachmentRow, attachment_id)
+        assert row is not None and row.source == "ctfy_mcp"

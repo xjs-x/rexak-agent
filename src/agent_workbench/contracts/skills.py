@@ -18,6 +18,7 @@ class SkillRead(BaseModel):
     package_hash: str
     label: str = ""
     diagnostics: list[str] = Field(default_factory=list)
+    tool_dependencies: list[str] = Field(default_factory=list)
     project_ids: list[str] = Field(default_factory=list)
     default_for_projects: list[str] = Field(default_factory=list)
 

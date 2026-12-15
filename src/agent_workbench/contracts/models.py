@@ -122,9 +122,14 @@ class ModelSettingsUpdate(BaseModel):
     set_default: bool = True
 
 
+class MissionControlInput(BaseModel):
+    action: Literal["pause", "cancel", "resume"]
+
+
 class RunSummaryRead(BaseModel):
     execution_mode: ExecutionMode = ExecutionMode.STANDARD
     id: str
+    mission_id: str | None = None
     provider_id: str
     model_name: str
     status: str
@@ -139,6 +144,7 @@ class RunSummaryRead(BaseModel):
 
 class SessionSnapshotRead(BaseModel):
     session: dict[str, Any]
+    mission: dict[str, Any] | None = None
     runs: list[RunSummaryRead]
     leads: list[dict[str, Any]]
     findings: list[dict[str, Any]]

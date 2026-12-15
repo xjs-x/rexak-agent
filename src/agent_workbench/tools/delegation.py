@@ -38,7 +38,7 @@ async def delegate_task(runtime: ToolRuntime[RunContext], objective: str,
     objective 应明确局部研究目标及其对整体任务的价值。background 提供必要背景，区分已有实际观察、尚未验证的推断和需要解决的问题。Worker 可以独立判断技术路线，不必机械执行 Main 的预设步骤。
     context_refs 提供当前 Session 的相关证据 UUID，仅作为优先参考，Worker 可按需发现和读取其他允许访问的 Session 工件。引用元数据不代表内容已被读取；不需要复制完整历史或传递凭据。
     completion_requirements 为可选完成要求，不必限制开放式探索。Worker 可以通过 report_finding 提前报告重要阶段性发现，并继续执行任务。
-    resume_from_delegation_id 可选择复用同 Session 内已完成、具有完整 Pi 历史的委派上下文；新任务默认具有独立身份。
+    resume_from_delegation_id 可选择复用同 Session/Mission 内已终结（成功、失败或取消）且保存了经校验 Pi 历史前缀的委派上下文；新任务仍是独立身份，原进程是否存活不影响。
     任务运行期间，可使用 send_delegated_message 补充新线索或调整研究重点。completed 仅表示子任务完成，不直接证明漏洞确认；unknown 状态应先核对，不要盲目重新执行。
     """
     box = runtime.context.toolbox
@@ -74,12 +74,12 @@ async def delegate_task(runtime: ToolRuntime[RunContext], objective: str,
 
 @tool
 async def get_delegated_task(runtime: ToolRuntime[RunContext], delegation_id: str,
-                             history_cursor: int | None = None, history_limit: int = 5) -> str:
-    """核对子任务并查看近期进度；指定 history_cursor 后分页读取可见历史，单页最多 10 条。"""
+                             history_cursor: int | None = None, history_limit: int = 5, findings_after: int = 0) -> str:
+    """读取原目标、宿主状态、候选上报及交付时间、活跃内联工作和结果入口。上报不表示目标完成。findings_after 按 findings_page.next_after 续读，history_cursor 分页读取详细历史，单页最多 10 条。"""
     from agent_workbench.domain.worker_progress import worker_progress
     from agent_workbench.persistence.tables import AgentDelegationRow
 
-    if (history_cursor is not None and history_cursor < 0) or not 1 <= history_limit <= 10:
+    if findings_after < 0 or (history_cursor is not None and history_cursor < 0) or not 1 <= history_limit <= 10:
         raise ValueError("Worker 历史游标或页大小无效")
     delegation = UUID(delegation_id)
     service = manager(runtime)
@@ -90,7 +90,7 @@ async def get_delegated_task(runtime: ToolRuntime[RunContext], delegation_id: st
     async with box.db.session() as db:
         row = await db.get(AgentDelegationRow, delegation)
         assert row is not None
-        result["progress"] = await worker_progress(db, row, cursor=history_cursor, limit=history_limit)
+        result["progress"] = await worker_progress(db, row, cursor=history_cursor, limit=history_limit, findings_after=findings_after)
     result["message_receipts"] = await CollaborationService(box.db, box.settings).message_receipts(
         box.session_id, box.run_id, delegation)
     return json.dumps(result, ensure_ascii=False)

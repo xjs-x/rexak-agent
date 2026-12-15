@@ -15,6 +15,7 @@ import contextlib
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
 
@@ -37,6 +38,16 @@ from agent_workbench.agent.state import assert_compatible_state, next_input_stat
 from agent_workbench.config.settings import Settings, get_settings
 from agent_workbench.contracts.enums import CompletionReason, ErrorCode, RunStatus
 from agent_workbench.contracts.events import EventType
+from agent_workbench.domain.missions import (
+    MISSION_ACTIVE,
+    MISSION_COMPLETED,
+    completion_decision_owned_by,
+    confirm_checkpoint_deliveries,
+    execution_fields,
+    for_run,
+    settle_completion,
+    synchronize_run_state,
+)
 from agent_workbench.domain.run_state import (
     claim_run,
     is_current_owner,
@@ -57,7 +68,7 @@ from agent_workbench.observability.events import append_event
 from agent_workbench.observability.logging import get_logger
 from agent_workbench.observability.spans import SpanRecorder
 from agent_workbench.persistence.db import Database, get_database
-from agent_workbench.persistence.tables import RunRow, SessionRow
+from agent_workbench.persistence.tables import MissionRow, RunRow, SessionRow
 from agent_workbench.tools.registry import default_selection
 from agent_workbench.tools.runtime import ResourceLocks, Toolbox
 
@@ -191,6 +202,7 @@ class AgentRunner:
             from sqlalchemy import case, exists, true
 
             from agent_workbench.config.model_settings import KEY_ENV, configured_model_refs
+            from agent_workbench.domain.run_state import runnable_run_filter
             from agent_workbench.runtime.selection import owned_run_ids
 
             ready_provider = true()
@@ -233,7 +245,7 @@ class AgentRunner:
                 )
                 stmt = (
                     select(RunRow)
-                    .where(
+                    .where(runnable_run_filter(),
                         ultra_sessions,
                         RunRow.id.in_(owned_run_ids(self._settings.owner_id)),
                         cancelling
@@ -255,7 +267,7 @@ class AgentRunner:
                 return list((await session.execute(stmt)).scalars().all())
             queued_stmt = (
                 select(RunRow)
-                .where(ultra_sessions, RunRow.status == str(RunStatus.QUEUED))
+                .where(runnable_run_filter(), ultra_sessions, RunRow.status == str(RunStatus.QUEUED))
                 .order_by(RunRow.created_at)
                 .limit(limit)
             )
@@ -272,7 +284,7 @@ class AgentRunner:
                     .order_by(case((interactive, 0), else_=1), RunRow.created_at)
                 )
             if only_run_id is not None:
-                queued_stmt = select(RunRow).where(
+                queued_stmt = select(RunRow).where(runnable_run_filter(),
                     ultra_sessions,
                     RunRow.id == only_run_id,
                     RunRow.status == str(RunStatus.QUEUED),
@@ -280,7 +292,7 @@ class AgentRunner:
             queued = (await session.execute(queued_stmt)).scalars().all()
             resumable_stmt = (
                 select(RunRow)
-                .where(
+                .where(runnable_run_filter(),
                     ultra_sessions,
                     RunRow.status.in_(
                         [
@@ -303,7 +315,7 @@ class AgentRunner:
                     ),
                 )
             if only_run_id is not None:
-                resumable_stmt = select(RunRow).where(
+                resumable_stmt = select(RunRow).where(runnable_run_filter(),
                     ultra_sessions,
                     RunRow.id == only_run_id,
                     RunRow.status.in_(
@@ -324,7 +336,7 @@ class AgentRunner:
             # 不去重会让 `step()` 对同一个 run 连续驱动两次。
             candidates: list[RunRow] = []
             seen: set[UUID] = set()
-            cancelling_stmt = select(RunRow).where(
+            cancelling_stmt = select(RunRow).where(runnable_run_filter(),
                 ultra_sessions, RunRow.status == str(RunStatus.CANCELLING)
             )
             if self._production_scan:
@@ -464,6 +476,9 @@ class AgentRunner:
         finally:
             delegation_poll.cancel()
             await asyncio.gather(delegation_poll, return_exceptions=True)
+            from agent_workbench.integrations.mcp_runtime import close_clients
+
+            await close_clients()
             await self._db.close()
 
     async def _poll_delegations(self, *, only_run_id: UUID | None = None) -> None:
@@ -472,24 +487,175 @@ class AgentRunner:
         while not self._stopping:
             try:
                 await reconcile_inactive_parents(self._db, self._settings, only_run_id=only_run_id)
+                if only_run_id is None:
+                    await self._settle_inactive_missions()
             except asyncio.CancelledError:
                 raise
             except Exception as exc:
                 log.error("ultra_reconciliation_failed", error_type=type(exc).__name__)
             await asyncio.sleep(self._settings.job_wakeup_interval_seconds)
 
-    async def _serve_sessions(self, *, poll_interval: float) -> None:
-        """调度不同会话；每个会话仍由同一个官方 Agent 图驱动。"""
-        from agent_workbench.runtime.jobs import probe_and_wake
+    async def _settle_inactive_missions(self) -> None:
+        """结算没有活动 Main Run 的 Mission 暂停/取消，并补结算中断的完成决定。"""
+        from agent_workbench.contracts.enums import ACTIVE_RUN_STATUSES, TERMINAL_RUN_STATUSES
+
+        await self._settle_completing_missions(TERMINAL_RUN_STATUSES)
+        async with self._db.session() as db:
+            candidates = list(
+                (await db.scalars(
+                    select(MissionRow.id).where(
+                        MissionRow.status.in_(["cancelling", "paused"]),
+                        MissionRow.main_state.in_(["cancelling", "pausing"]),
+                    )
+                )).all()
+            )
+        for mission_id in candidates:
+            async with self._db.session() as db:
+                mission = await db.get(MissionRow, mission_id)
+                if mission is None:
+                    continue
+                active = await db.scalar(
+                    select(RunRow.id).where(
+                        RunRow.session_id == mission.session_id,
+                        RunRow.status.in_(ACTIVE_RUN_STATUSES),
+                    )
+                )
+                latest = await db.scalar(
+                    select(RunRow)
+                    .where(RunRow.mission_id == mission.id)
+                    .order_by(RunRow.created_at.desc())
+                    .limit(1)
+                )
+            if active is not None or latest is None:
+                continue
+            confirmed = await self._cancel_active_jobs(latest)
+            if not confirmed:
+                continue
+            async with self._db.transaction() as db:
+                await db.execute(
+                    select(SessionRow).where(SessionRow.id == mission.session_id).with_for_update()
+                )
+                current = await db.scalar(
+                    select(MissionRow).where(MissionRow.id == mission_id).with_for_update()
+                )
+                active = await db.scalar(
+                    select(RunRow.id).where(
+                        RunRow.session_id == mission.session_id,
+                        RunRow.status.in_(ACTIVE_RUN_STATUSES),
+                    )
+                )
+                if current is None or active is not None:
+                    continue
+                if current.status == "cancelling":
+                    current.status = "cancelled"
+                    current.main_state = "cancelled"
+                    current.completed_at = datetime.now(UTC)
+                elif current.status == "paused" and current.main_state == "pausing":
+                    current.main_state = "paused"
+                else:
+                    continue
+                await append_event(
+                    db,
+                    session_id=current.session_id,
+                    run_id=latest.id,
+                    event_type=EventType.RUN_STATUS,
+                    payload={
+                        "scope": "mission",
+                        "mission_id": str(current.id),
+                        "status": current.status,
+                        "worker_and_executor_settlement": "confirmed",
+                    },
+                )
+
+    async def _settle_completing_missions(self, terminal_run_statuses: frozenset[RunStatus]) -> None:
+        """进程在 decide(complete) 与 Run 结算之间崩溃时，补写完成终态。
+
+        完成决定本身是持久事实；缺失的只是这次 Run 的收尾归档，
+        因此不能把 Mission 永久留在 `completing`。
+        """
+        from agent_workbench.contracts.enums import ACTIVE_RUN_STATUSES
+
+        async with self._db.session() as db:
+            candidates = list(
+                (await db.scalars(select(MissionRow.id).where(MissionRow.status == "completing"))).all()
+            )
+        for mission_id in candidates:
+            async with self._db.transaction() as db:
+                mission = await db.scalar(
+                    select(MissionRow).where(MissionRow.id == mission_id).with_for_update()
+                )
+                if mission is None or mission.status != "completing" or mission.decision_run_id is None:
+                    continue
+                active = await db.scalar(
+                    select(RunRow.id).where(
+                        RunRow.session_id == mission.session_id,
+                        RunRow.status.in_(ACTIVE_RUN_STATUSES),
+                    )
+                )
+                if active is not None:
+                    continue
+                run = await db.get(RunRow, mission.decision_run_id)
+                if run is None or RunStatus(run.status) not in terminal_run_statuses:
+                    continue
+                await settle_completion(db, run)
+
+    async def _probe_waiting_runs(self) -> None:
+        """Read authoritative execution state without occupying run admission."""
+        from agent_workbench.runtime.execution_events import execution_cycle
         from agent_workbench.runtime.selection import owned_run_ids
 
+        await execution_cycle(self._db, settings=self._settings)
+        from agent_workbench.domain.missions import dispatch_due_missions
+
+        await dispatch_due_missions(self._db)
+        # 共享任务市场：Main 休眠时也要启动 Worker 自主提出的正式任务。
+        from agent_workbench.runtime.work_items import start_ready_work_items
+
+        try:
+            started = await start_ready_work_items(self._db, self._settings)
+            if started:
+                log.info("work_item_attempts_started", count=len(started))
+        except Exception as exc:
+            log.error("work_item_start_failed", error_type=type(exc).__name__)
+        async with self._db.session() as db:
+            waiting = list(
+                (
+                    await db.execute(
+                        select(RunRow.id).where(
+                            RunRow.id.in_(owned_run_ids(self._settings.owner_id)),
+                            RunRow.status == str(RunStatus.WAITING_TOOL),
+                            RunRow.session_id.in_(select(SessionRow.id).where(
+                                SessionRow.execution_mode == "ultra"
+                            )),
+                        )
+                    )
+                )
+                .scalars()
+                .all()
+            )
+        if waiting:
+            from agent_workbench.runtime.jobs import probe_and_wake
+
+            await probe_and_wake(self._db, settings=self._settings, run_ids=waiting)
+
+    async def _serve_sessions(self, *, poll_interval: float) -> None:
+        """调度不同会话；每个会话仍由同一个官方 Agent 图驱动。"""
         tasks: dict[UUID, asyncio.Task[RunOutcome | None]] = {}
         cancellation_task: asyncio.Task[RunOutcome | None] | None = None
+        probe_task: asyncio.Task[None] | None = None
         await self._db.start()
         last_probe = 0.0
         delegation_poll = asyncio.create_task(self._poll_delegations())
         try:
             while not self._stopping:
+                if probe_task is not None and probe_task.done():
+                    try:
+                        probe_task.result()
+                    except asyncio.CancelledError:
+                        raise
+                    except Exception as exc:
+                        log.error("runner_probe_failed", error_type=type(exc).__name__)
+                    probe_task = None
                 if cancellation_task is not None and cancellation_task.done():
                     try:
                         cancellation_task.result()
@@ -528,30 +694,8 @@ class AgentRunner:
                     now = time.monotonic()
                     if now - last_probe >= self._settings.job_wakeup_interval_seconds:
                         last_probe = now
-                        # 执行事件/等待条件/值班委托：基础设施轮询，不消耗模型调用。
-                        from agent_workbench.runtime.execution_events import execution_cycle
-
-                        await execution_cycle(self._db, settings=self._settings)
-                        async with self._db.session() as db:
-                            waiting = list(
-                                (
-                                    await db.execute(
-                                        select(RunRow.id).where(
-                                            RunRow.id.in_(owned_run_ids(self._settings.owner_id)),
-                                            RunRow.status == str(RunStatus.WAITING_TOOL),
-                                            RunRow.session_id.in_(select(SessionRow.id).where(
-                                                SessionRow.execution_mode == "ultra"
-                                            )),
-                                        )
-                                    )
-                                )
-                                .scalars()
-                                .all()
-                            )
-                        if waiting:
-                            from agent_workbench.runtime.jobs import probe_and_wake
-
-                            await probe_and_wake(self._db, settings=self._settings, run_ids=waiting)
+                        if probe_task is None:
+                            probe_task = asyncio.create_task(self._probe_waiting_runs())
                     free = self._settings.runner_max_concurrent_runs - len(tasks)
                     if free > 0:
                         for run in await self._candidate_runs(
@@ -569,12 +713,18 @@ class AgentRunner:
         finally:
             delegation_poll.cancel()
             await asyncio.gather(delegation_poll, return_exceptions=True)
+            if probe_task is not None:
+                probe_task.cancel()
+                await asyncio.gather(probe_task, return_exceptions=True)
             if cancellation_task is not None:
                 cancellation_task.cancel()
                 await asyncio.gather(cancellation_task, return_exceptions=True)
             for task in tasks.values():
                 task.cancel()
             await asyncio.gather(*tasks.values(), return_exceptions=True)
+            from agent_workbench.integrations.mcp_runtime import close_clients
+
+            await close_clients()
             await self._db.close()
 
     # ------------------------------------------------------------------ #
@@ -746,6 +896,9 @@ class AgentRunner:
             await self._shutdown(tunnel, executor)
             return RunOutcome(run_id=run.id, status=RunStatus.FAILED, detail=detail)
 
+        async with self._db.session() as db:
+            mission = await for_run(db, run.id)
+            mission_execution_fields = execution_fields(mission)
         toolbox = Toolbox(
             run_id=run.id,
             session_id=run.session_id,
@@ -766,6 +919,7 @@ class AgentRunner:
             identity_id=session_row.active_identity_id,
             interactive_threshold_seconds=float(settings.tool_interactive_threshold_seconds),
             control_check=self._assert_dispatch_allowed,
+            **mission_execution_fields,
         )
         async with self._db.session() as db:
             run_timing = await load_run_timing(db, run)
@@ -1275,7 +1429,7 @@ class AgentRunner:
                 previous_plan=values.get("plan"),
             )
             payload["messages"] = closures
-            if not marker and config_snapshot.get("created_from") != "message":
+            if not marker and config_snapshot.get("created_from") not in {"message", "mission_event"}:
                 from langchain_core.messages import HumanMessage
 
                 payload["messages"] = [
@@ -1312,7 +1466,7 @@ class AgentRunner:
                 user_message=run.objective,
                 previous_plan=values.get("plan"),
             )
-            if (getattr(run, "config_snapshot", None) or {}).get("created_from") == "message":
+            if (getattr(run, "config_snapshot", None) or {}).get("created_from") in {"message", "mission_event"}:
                 payload["messages"] = []
             return payload
         if segment_index > 1:
@@ -1363,6 +1517,24 @@ class AgentRunner:
         finally:
             # 只核对已提交来源；失败不重放任何外部工具，下一次读取/续跑补投影。
             await self._project_plan_changes(runtime, session_row)
+            await self._confirm_mission_deliveries(runtime, session_row, run)
+
+    async def _confirm_mission_deliveries(
+        self, runtime: AgentRuntime, session_row: SessionRow, run: RunRow
+    ) -> None:
+        if run.mission_id is None:
+            return
+        saved = await runtime.checkpointer.aget_tuple(
+            {"configurable": {"thread_id": session_row.thread_id}}
+        )
+        values = saved.checkpoint.get("channel_values", {}) if saved is not None else {}
+        if values.get("active_run_id") != str(run.id):
+            return
+        delivered = set(values.get("mission_delivery_ids") or [])
+        async with self._db.transaction() as db:
+            current = await db.get(RunRow, run.id)
+            if current is not None:
+                await confirm_checkpoint_deliveries(db, current, delivered)
 
     async def _project_plan_changes(self, runtime: AgentRuntime, session_row: SessionRow) -> None:
         saver = getattr(runtime, "checkpointer", None)
@@ -1511,7 +1683,7 @@ class AgentRunner:
         session_row: SessionRow,
         spans: SpanRecorder,
     ) -> tuple[RunStatus | None, CompletionReason | None]:
-        """只识别官方 END 与运行状态，不评估业务目标或证据。"""
+        """Recognize official END and reconcile dispatched execution."""
         _ = spans
         snapshot = await runtime.graph.aget_state(
             {"configurable": {"thread_id": session_row.thread_id}}
@@ -1523,23 +1695,35 @@ class AgentRunner:
             return None, None
         messages = values.get("messages") or []
         message = messages[-1] if messages else None
-        if not isinstance(message, AIMessage) or message.tool_calls or message.invalid_tool_calls:
+        from agent_workbench.agent.middleware.mission_sleep import committed_sleep
+
+        sleeping = await committed_sleep(self._db, run.id, values)
+        if not sleeping and (not isinstance(message, AIMessage) or message.tool_calls or message.invalid_tool_calls):
             return None, None
-        if not message.text.strip():
-            raise SegmentSchedulingError("官方图结束但没有可保存的最终回复")
+        if not sleeping:
+            assert isinstance(message, AIMessage)
+            if not message.text.strip():
+                raise SegmentSchedulingError("官方图结束但没有可保存的最终回复")
         from agent_workbench.agent.checkpoint_boundary import unresolved_tool_messages
-        from agent_workbench.persistence.tables import ToolOperationRow
         from agent_workbench.runtime.jobs import run_has_pending_work
 
         if unresolved_tool_messages(values):
             raise SegmentSchedulingError("图结束仍有未结算 ToolCall，拒绝记录为完成")
-        await self._assert_dispatch_allowed(
-            run.id, self._owner, run.owner_generation, values.get("dispatch_control_version")
-        )
+        mission_completed_for_run = False
+        if run.mission_id is not None:
+            async with self._db.session() as db:
+                mission = await for_run(db, run.id)
+                mission_completed_for_run = completion_decision_owned_by(mission, run.id)
+        if not mission_completed_for_run:
+            await self._assert_dispatch_allowed(
+                run.id, self._owner, run.owner_generation, values.get("dispatch_control_version")
+            )
         if await self._segment_should_continue(run):
             return None, None
-        # Project committed END before waiting on execution certainty; recovery reuses it.
-        await self._archive_final_response(run, message)
+        # Preserve the committed answer while execution certainty is reconciled.
+        if not sleeping:
+            assert isinstance(message, AIMessage)
+            await self._archive_final_response(run, message)
         from agent_workbench.runtime.jobs import (
             settle_checkpoint_cancellations,
             settle_open_terminal_operations,
@@ -1548,17 +1732,7 @@ class AgentRunner:
         await settle_checkpoint_cancellations(self._db, run.id, messages)
         await settle_open_terminal_operations(self._db, run.id)
         pending, wait_sets = await run_has_pending_work(self._db, run.id)
-        async with self._db.session() as db:
-            unsettled = (
-                await db.execute(
-                    select(ToolOperationRow.operation_id).where(
-                        ToolOperationRow.run_id == run.id,
-                        ToolOperationRow.status.in_(["accepted", "running", "unknown"]),
-                        ToolOperationRow.job_id.is_(None),
-                        ToolOperationRow.execution_context["worker_tool_aggregate"].astext.is_distinct_from("true"),
-                    )
-                )
-            ).first()
+        unsettled = await self._has_unsettled_leaves([run.id], main_only=sleeping)
         from agent_workbench.persistence.tables import ExecutionResourceRow
 
         async with self._db.session() as db:
@@ -1586,6 +1760,11 @@ class AgentRunner:
             return RunStatus.WAITING_TOOL, None
         if unsettled or finite:
             return RunStatus.RECOVERING, None
+        if run.mission_id is not None:
+            async with self._db.session() as db:
+                mission = await for_run(db, run.id)
+                if completion_decision_owned_by(mission, run.id):
+                    return RunStatus.COMPLETED, CompletionReason.GOAL_ANSWERED
         return RunStatus.COMPLETED, CompletionReason.MODEL_FINISHED
 
     async def _archive_final_response(self, run: RunRow, message: AIMessage) -> None:
@@ -1626,7 +1805,10 @@ class AgentRunner:
             saved_run = await db.get(RunRow, run.id, populate_existing=True)
             if saved_run is None:
                 raise RuntimeError("最终回答投影找不到原运行")
-            if (saved_run.config_snapshot or {}).get("execution_mode", "standard") == "ultra":
+            if (
+                (saved_run.config_snapshot or {}).get("execution_mode", "standard") == "ultra"
+                and saved_run.mission_id is None
+            ):
                 from sqlalchemy import update
 
                 from agent_workbench.contracts.delegation import TERMINAL_DELEGATIONS
@@ -1724,12 +1906,15 @@ class AgentRunner:
                 None,
                 exc.detail or ("已按用户请求取消" if confirmed else "远端取消尚未确认"),
             )
+        if exc.reason == "mission_closed":
+            return RunStatus.FAILED, None, exc.detail or "Mission 已关闭，当前 Run 无法继续"
         return RunStatus.PAUSED, None, exc.detail or "已按用户请求暂停"
 
     async def _cancel_active_jobs(self, run: RunRow) -> bool:
         """Attempt both cancellation chains independently; errors never assert termination."""
         if (run.config_snapshot or {}).get("execution_mode", "standard") != "ultra":
-            return await self._cancel_executor_jobs(run)
+            confirmed = await self._cancel_executor_jobs(run)
+            return confirmed and not await self._has_unsettled_mission_leaves(run)
         from agent_workbench.domain.agent_delegations import DelegationManager
 
         async def cancel_workers() -> bool:
@@ -1746,7 +1931,24 @@ class AgentRunner:
             if isinstance(result, BaseException):
                 log.warning("cancel_unconfirmed", run_id=str(run.id), side=side,
                             error_type=type(result).__name__)
-        return all(result is True for result in results)
+        return all(result is True for result in results) and not await self._has_unsettled_mission_leaves(run)
+
+    async def _has_unsettled_leaves(self, run_ids, *, main_only=False) -> bool:
+        from agent_workbench.persistence.tables import ToolOperationRow
+
+        async with self._db.session() as db:
+            return bool(await db.scalar(select(ToolOperationRow.operation_id).where(
+                ToolOperationRow.run_id.in_(run_ids),
+                *([ToolOperationRow.execution_context["agent_delegation_id"].astext.is_(None)] if main_only else []),
+                ToolOperationRow.status.in_(["accepted", "running", "unknown"]),
+                ToolOperationRow.job_id.is_(None),
+                ToolOperationRow.execution_context["worker_tool_aggregate"].astext.is_distinct_from("true"),
+            ).limit(1)))
+
+    async def _has_unsettled_mission_leaves(self, run) -> bool:
+        async with self._db.session() as db:
+            ids = list((await db.scalars(select(RunRow.id).where(RunRow.mission_id == run.mission_id))).all()) if run.mission_id else [run.id]
+        return await self._has_unsettled_leaves(ids)
 
     async def _cancel_executor_jobs(self, run: RunRow) -> bool:
         """取消全部活动工具并**核对结果**。
@@ -1759,7 +1961,16 @@ class AgentRunner:
         )
 
         async with self._db.session() as session:
-            tracked = await ToolJobRepository(session).list_for_run(run.id)
+            run_ids = [run.id]
+            if run.mission_id is not None:
+                run_ids = list(
+                    (await session.scalars(
+                        select(RunRow.id).where(RunRow.mission_id == run.mission_id)
+                    )).all()
+                )
+            tracked = []
+            for candidate_id in run_ids:
+                tracked.extend(await ToolJobRepository(session).list_for_run(candidate_id))
             resources = list(
                 await ExecutionResourceRepository(session).list_for_session(
                     run.session_id, limit=1000
@@ -1807,7 +2018,7 @@ class AgentRunner:
 
                 try:
                     receipt = await client.cancel(
-                        job.job_id, _uuid.uuid5(run.id, f"cancel:{job.job_id}")
+                        job.job_id, _uuid.uuid5(run.mission_id or run.id, f"cancel:{job.job_id}")
                     )
                 except Exception as exc:
                     confirmed = False
@@ -1849,7 +2060,9 @@ class AgentRunner:
                 await tunnel.close()
         return confirmed
 
-    async def _classify_exception(self, run_id: UUID, exc: BaseException) -> tuple[RunStatus, str]:
+    async def _classify_exception(
+        self, run_id: UUID, exc: BaseException,
+    ) -> tuple[RunStatus, str]:
         """区分"图步数上限"、"上下文溢出"和其它故障。
 
         **不把上限耗尽当成任务完成**（§6.4）。
@@ -1961,11 +2174,22 @@ class AgentRunner:
             if not alive:
                 raise LeaseLostError(str(run_id), owner)
             run = (await session.execute(select(RunRow).where(RunRow.id == run_id))).scalar_one()
+            mission = await for_run(session, run.id) if run.mission_id is not None else None
         status = RunStatus(run.status)
         if status in {RunStatus.CANCELLING, RunStatus.CANCELLED}:
             raise GraphRunAborted("cancelled", detail="派发前检查：运行已进入取消流程")
         if status in {RunStatus.PAUSING, RunStatus.PAUSED}:
             raise GraphRunAborted("paused", detail="派发前检查：运行已进入暂停流程")
+        # 完成决定的收尾窗口：只允许**同一个**决策 Run 继续完成模型轮次与归档。
+        # 该 Run 的新工具派发由 ToolDispatchMiddleware 单独拒绝（见 Mission 闸门）。
+        if (
+            mission is not None
+            and mission.status != MISSION_ACTIVE
+            and not completion_decision_owned_by(mission, run.id)
+        ):
+            raise GraphRunAborted(
+                "mission_closed", detail=f"派发前检查：Mission 状态为 {mission.status}"
+            )
         if int(generation) != int(run.owner_generation):
             raise LeaseLostError(str(run_id), owner)
         if pinned_control_version is not None and int(pinned_control_version) != int(
@@ -2077,19 +2301,36 @@ class AgentRunner:
                     completion_reason=completion_reason,
                     stop_reason=detail or None,
                 )
-            if (status in {RunStatus.PAUSED, RunStatus.COMPLETED, RunStatus.FAILED}
-                    and (run.config_snapshot or {}).get("execution_mode", "standard") == "ultra"):
+            # 完成决定由决策 Run 自己在结算时落定为终态；其它终局状态不冒充完成。
+            await settle_completion(session, run)
+            mission = await synchronize_run_state(session, run, status)
+            ultra = (run.config_snapshot or {}).get("execution_mode", "standard") == "ultra"
+            should_cleanup = ultra and (
+                status in {RunStatus.PAUSED, RunStatus.CANCELLED, RunStatus.FAILED}
+                or (status is RunStatus.COMPLETED and run.mission_id is None)
+                or (
+                    status is RunStatus.COMPLETED
+                    and mission is not None
+                    and mission.status == MISSION_COMPLETED
+                )
+            )
+            if should_cleanup:
                 from sqlalchemy import update
 
                 from agent_workbench.contracts.delegation import TERMINAL_DELEGATIONS
                 from agent_workbench.persistence.tables import AgentDelegationRow
 
-                # After ownership/control checks, persist cleanup with the parent transition.
-                # The independent reconciler performs HTTP after commit; Standard scheduling stays independent.
-                await session.execute(update(AgentDelegationRow).where(
-                    AgentDelegationRow.parent_run_id == run_id,
-                    AgentDelegationRow.state.not_in(TERMINAL_DELEGATIONS),
-                ).values(cancel_requested=True, state="cancel_requested"))
+                # Mission 休眠不取消 Worker；真正终局/暂停/失败才结算全部同源委派。
+                predicate = (
+                    AgentDelegationRow.mission_id == run.mission_id
+                    if run.mission_id is not None
+                    else AgentDelegationRow.parent_run_id == run_id
+                )
+                await session.execute(
+                    update(AgentDelegationRow)
+                    .where(predicate, AgentDelegationRow.state.not_in(TERMINAL_DELEGATIONS))
+                    .values(cancel_requested=True, state="cancel_requested")
+                )
             await append_event(
                 session,
                 session_id=run.session_id,

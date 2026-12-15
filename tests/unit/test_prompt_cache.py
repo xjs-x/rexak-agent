@@ -12,7 +12,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 
 from agent_workbench.agent.context import RunContext
 from agent_workbench.agent.middleware.context_builder import ContextBuilderMiddleware
-from agent_workbench.agent.middleware.context_updates import append_update
+from agent_workbench.agent.middleware.context_updates import context_update, without_context_updates
 from agent_workbench.agent.middleware.history_assistance import HistoryAssistanceMiddleware
 from agent_workbench.agent.state import AgentGraphState
 from agent_workbench.config.settings import Settings
@@ -24,7 +24,7 @@ from tests.support.scripted_model import final_text
 from tests.unit.test_history_assistance_mvp import Request, board_for, box_for, paired
 
 
-async def test_context_changes_append_and_restore_without_rewriting_prefix(tmp_path):
+async def test_request_context_refreshes_after_restore_and_keeps_factual_prefix(tmp_path):
     model = SteppedModel(steps=[lambda _: final_text("answer")])
     saver = InMemorySaver()
     environment = {"executor_id": "fixture", "observed_at": "2026-11-07T00:00:00Z",
@@ -44,16 +44,17 @@ async def test_context_changes_append_and_restore_without_rewriting_prefix(tmp_p
     first = await agent.ainvoke(cast(Any, {"messages": [HumanMessage(content="task", id="u1")],
         "objective": "task", "current_focus": {"intent": "old focus"}}), config, context=context)
     old_input = deepcopy(model.received[0])
-    first_update = next(m for m in first["messages"] if m.additional_kwargs.get("host_projection"))
-    assert first_update == model.received[0][-1]
+    assert not any(m.additional_kwargs.get("host_projection") for m in first["messages"])
+    assert old_input[-1].additional_kwargs["host_projection"] == "host_context_update"
 
     box.working_context = {"pending_job_ids": [], "marker": "B", "execution_environment": environment}
     agent = graph()  # A new runtime must reuse the checkpoint, not in-process history.
     second = await agent.ainvoke(cast(Any, {"messages": [HumanMessage(content="continue", id="u2")],
         "current_focus": None}), config, context=context)
-    assert model.received[1][:len(old_input)] == old_input
-    updates = [m for m in second["messages"] if m.additional_kwargs.get("host_projection")]
-    assert len(updates) == 2 and updates[0] == first_update
+    assert model.received[1][:len(old_input) - 1] == old_input[:-1]
+    assert not any(m.additional_kwargs.get("host_projection") for m in second["messages"])
+    updates = [m for m in model.received[1] if m.additional_kwargs.get("host_projection")]
+    assert len(updates) == 1
     assert '"marker": "B"' in str(updates[-1].content)
     assert "old focus" not in str(updates[-1].content)
     assert environment["observed_at"] in str(updates[-1].content)
@@ -62,7 +63,9 @@ async def test_context_changes_append_and_restore_without_rewriting_prefix(tmp_p
 
     third = await agent.ainvoke(cast(Any, {"messages": [HumanMessage(content="continue", id="u3")]}),
                                config, context=context)
-    assert len([m for m in third["messages"] if m.additional_kwargs.get("host_projection")]) == 2
+    assert not any(m.additional_kwargs.get("host_projection") for m in third["messages"])
+    assert sum(m.additional_kwargs.get("host_projection") == "host_context_update"
+               for m in model.received[-1]) == 1
 
 
 async def test_failed_call_does_not_modify_checkpoint_history(tmp_path):
@@ -81,17 +84,23 @@ async def test_failed_call_does_not_modify_checkpoint_history(tmp_path):
     assert request.messages == before
 
 
-def test_revisiting_a_snapshot_appends_instead_of_replacing_old_id():
-    first, _ = append_update([HumanMessage(content="task", id="u")], "host_context_update", "A")
-    second, _ = append_update(first, "host_context_update", "B")
-    third, added = append_update(second, "host_context_update", "A")
-    assert third[:len(second)] == second and len(added) == 1
-    assert added[0].id != first[-1].id
-    same, added = append_update(third, "host_context_update", "A")
-    assert same == third and not added
+def test_legacy_host_views_are_filtered_without_mutating_messages_or_tool_pairs():
+    messages = paired()
+    messages.insert(1, context_update("host_context_update", "superseded"))
+    messages.append(context_update("host_history_reference", "old references"))
+    event = HumanMessage(content="important finding", id="mission-event:event")
+    messages.append(event)
+    before = deepcopy(messages)
+    facts = without_context_updates(messages)
+    assert messages == before
+    assert [m for m in facts if m != event] == paired()
+    assert facts[-1] == event
+    # A tag never makes a real assistant tool call disposable.
+    messages[2].additional_kwargs["host_projection"] = "host_context_update"
+    assert messages[2] in without_context_updates(messages)
 
 
-async def test_history_reference_is_retained_before_response_and_next_request(tmp_path, monkeypatch):
+async def test_history_reference_is_request_only_and_rebuilt_after_each_response(tmp_path, monkeypatch):
     async def history(*_args):
         return board_for(), {}
 
@@ -108,10 +117,11 @@ async def test_history_reference_is_retained_before_response_and_next_request(tm
     result = await middleware.awrap_model_call(cast(Any, request), handler)
     assert isinstance(result, ModelResponse)
     assert request.messages == before and isinstance(before[-1], ToolMessage)
-    assert result.result[0] == captured[0][-1]
+    assert result.result[0].content == "reply"
+    assert not result.result[0].additional_kwargs.get("host_projection")
     request.messages = [*before, *result.result]
     await middleware.awrap_model_call(cast(Any, request), handler)
-    assert captured[1][:len(captured[0])] == captured[0]
+    assert captured[1][:len(before)] == before
     assert sum(m.additional_kwargs.get("host_projection") == "host_history_reference"
                for m in captured[1]) == 1
 

@@ -16,6 +16,9 @@ class Result:
     def all(self):
         return self.rows
 
+    def first(self):
+        return self.rows[0] if self.rows else None
+
     def mappings(self):
         return self
 
@@ -33,7 +36,9 @@ class Database:
     async def scalar(self, _query):
         return None
 
-    async def execute(self, query, params):
+    async def execute(self, query, params=None):
+        if params is None:
+            return Result([])
         self.queries.append(params)
         if "ORDER BY sequence DESC" in str(query):
             return Result([(max((event["sequence"] for event in self.events), default=0),)] if self.events else [])

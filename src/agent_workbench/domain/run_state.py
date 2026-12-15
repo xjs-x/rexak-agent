@@ -10,10 +10,10 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
-from typing import cast
+from typing import Any, cast
 from uuid import UUID
 
-from sqlalchemy import Table, func, select, update
+from sqlalchemy import Table, and_, func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -27,6 +27,27 @@ from agent_workbench.contracts.enums import (
 )
 from agent_workbench.contracts.errors import ApiError
 from agent_workbench.persistence.tables import RunRow, SessionRow
+
+RETIRED_RUN_CONFIG_KEYS = ("continuous_competition", "continuous_end", "continuous_response_recovery")
+
+
+def has_retired_run_config(snapshot: dict[str, Any]) -> bool:
+    return any(snapshot.get(key) is not None for key in RETIRED_RUN_CONFIG_KEYS)
+
+
+def assert_supported_run_config(snapshot: dict[str, Any]) -> None:
+    """Keep retired platform runs readable without resuming their old side effects."""
+    if has_retired_run_config(snapshot):
+        raise ApiError(ErrorCode.CONFLICT, "赛事运行功能已退役；历史记录保留只读，请新建 Ultra 聊天。")
+
+
+def runnable_run_filter():
+    """Old platform work is never scheduled; pause/cancel settlement stays available."""
+    return or_(
+        RunRow.status.in_(["pausing", "cancelling"]),
+        and_(*(RunRow.config_snapshot[key].astext.is_(None) for key in RETIRED_RUN_CONFIG_KEYS)),
+    )
+
 
 # --------------------------------------------------------------------------- #
 # 合法状态迁移
@@ -142,6 +163,8 @@ async def claim_run(
 
     if RunStatus(row.status) not in ACTIVE_RUN_STATUSES:
         return False, int(row.owner_generation)
+    if row.status not in {"pausing", "cancelling"}:
+        assert_supported_run_config(row.config_snapshot or {})
 
     holder = row.owner
     expired = row.lease_until is None or row.lease_until < now
@@ -230,6 +253,8 @@ async def set_run_status(
     调用方负责在同一事务内追加对应事件并在提交后广播。
     """
     row = await _lock_run(session, run_id)
+    if target in {RunStatus.RUNNING, RunStatus.QUEUED}:
+        assert_supported_run_config(row.config_snapshot or {})
     current = RunStatus(row.status)
     if current != target:
         assert_transition(current, target)
@@ -284,6 +309,18 @@ async def find_active_run(session: AsyncSession, session_id: UUID) -> RunRow | N
     ).scalar_one_or_none()
 
 
+async def assert_session_execution_supported(session: AsyncSession, session_id: UUID) -> None:
+    """A new stage shares the checkpoint, so retired history cannot be continued."""
+    retired = (await session.execute(
+        select(RunRow.config_snapshot).where(
+            RunRow.session_id == session_id,
+            or_(*(RunRow.config_snapshot[key].astext.is_not(None) for key in RETIRED_RUN_CONFIG_KEYS)),
+        ).limit(1)
+    )).scalar_one_or_none()
+    if retired is not None:
+        assert_supported_run_config(retired)
+
+
 async def create_run(
     session: AsyncSession,
     *,
@@ -311,6 +348,8 @@ async def create_run(
     mode = ExecutionMode(parent[0] or "standard")
     if mode is not ExecutionMode.ULTRA:
         raise ApiError(ErrorCode.CONFLICT, "历史 Standard Session 仅供查看，不能创建新的 Run；请新建 Ultra Session")
+    await assert_session_execution_supported(session, session_id)
+    assert_supported_run_config(config_snapshot)
     supplied = config_snapshot.get("execution_mode", mode.value)
     if supplied != mode:
         raise ApiError(ErrorCode.CONFLICT, "Run 模式必须与创建时的 Session 模式一致")
@@ -346,6 +385,7 @@ async def assert_resumable(session: AsyncSession, run_id: UUID) -> RunRow:
     row = (await session.execute(select(RunRow).where(RunRow.id == run_id))).scalar_one_or_none()
     if row is None:
         raise ApiError(ErrorCode.NOT_FOUND, f"run 不存在：{run_id}")
+    assert_supported_run_config(row.config_snapshot or {})
     if (row.config_snapshot or {}).get("execution_mode", "standard") != "ultra":
         raise ApiError(ErrorCode.CONFLICT, "历史 Standard Run 仅供查看，不能恢复执行；原状态和证据已保留")
     status = RunStatus(row.status)

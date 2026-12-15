@@ -269,3 +269,26 @@ async def test_recovering_is_resumable_domain_level(database, unique_name) -> No
     async with database.session() as session:
         row = await assert_resumable(session, run.id)
     assert RunStatus(row.status) is RunStatus.RECOVERING
+
+
+async def test_unknown_operation_does_not_block_independent_run(database, unique_name):
+    from agent_workbench.persistence.tables import ToolOperationRow
+
+    sid, blocked, _ = await _recovering_run_with_job(database, unique_name, job_state="succeeded")
+    _, clean, _ = await _recovering_run_with_job(database, unique_name + "-independent", job_state="succeeded")
+    operation_id = uuid.uuid4()
+    async with database.transaction() as db:
+        await ToolOperationRepository(db).prepare(
+            operation_id=operation_id, run_id=blocked.id, session_id=sid.id,
+            tool_call_id="unknown-mcp", tool_name="synthetic_control_effect", request_digest="digest",
+            effect_class="side_effecting", policy_revision=1, scope_revision=1)
+        row = await db.get(ToolOperationRow, operation_id)
+        row.status = "unknown"
+    await recover_stale_runs(database)
+    result = await decide_recovering_runs(database, executor_reachable=True)
+    assert str(blocked.id) in result["blocked"]
+    assert str(clean.id) in result["requeued"]
+    async with database.session() as db:
+        assert (await db.get(ToolOperationRow, operation_id)).status == "unknown"
+        assert (await db.get(RunRow, blocked.id)).status == "recovering"
+        assert (await db.get(RunRow, clean.id)).status == "queued"

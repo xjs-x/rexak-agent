@@ -104,10 +104,11 @@ async def test_model_inputs_keep_system_tools_prefix_and_no_time_in_checkpoint(d
         assert result["messages"][-1].content == "自主结束"  # 预算未尽/耗尽都自然 END。
         assert not (await graph.aget_state(cast(Any, config))).next
         assert next(m for m in result["messages"] if m.id == "tool") == before == original_tool
+        assert not any(m.additional_kwargs.get("host_projection") for m in result["messages"])
         assert sum(m.additional_kwargs.get("host_projection") == "host_context_update"
-                   for m in result["messages"]) == 1
+                   for m in sent) == 1
         if previous_input is not None:
-            assert sent[:len(previous_input) - 1] == previous_input[:-1]
+            assert sent[:len(previous_input) - 2] == previous_input[:-2]
             assert sent[-1].content != previous_input[-1].content
         previous_input = deepcopy(sent)
     assert "超出时长：1 分 40 秒" in str(model.received[-1][-1].content)

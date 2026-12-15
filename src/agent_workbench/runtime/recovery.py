@@ -24,7 +24,7 @@ from agent_workbench.config.settings import Settings, get_settings
 from agent_workbench.contracts.enums import RunStatus
 from agent_workbench.contracts.events import EventType
 from agent_workbench.contracts.tool import execution_job_state
-from agent_workbench.domain.run_state import set_run_status
+from agent_workbench.domain.run_state import runnable_run_filter, set_run_status
 from agent_workbench.execution.client import (
     ExecutorConnectionError,
     ExecutorProtocolError,
@@ -91,6 +91,7 @@ async def recover_stale_runs(
 
     async with db.transaction() as session:
         stmt = select(RunRow).where(
+            runnable_run_filter(),
             RunRow.status == str(RunStatus.RUNNING),
             (RunRow.lease_until.is_(None)) | (RunRow.lease_until < now),
             RunRow.session_id.in_(select(SessionRow.id).where(SessionRow.execution_mode == "ultra")),
@@ -457,6 +458,7 @@ async def decide_recovering_runs(
 
     async with db.session() as session:
         stmt = select(RunRow).where(
+            runnable_run_filter(),
             RunRow.status == str(RunStatus.RECOVERING),
             RunRow.session_id.in_(select(SessionRow.id).where(SessionRow.execution_mode == "ultra")),
         )
@@ -481,16 +483,22 @@ async def decide_recovering_runs(
                     ToolJobRow.job_id,
                     ToolJobRow.state,
                     ToolJobRow.sync_status,
+                    ToolOperationRow.operation_id,
+                    ToolOperationRow.status,
                 )
-                .join(ToolJobRow, ToolJobRow.job_id == ToolOperationRow.job_id)
+                .outerjoin(ToolJobRow, ToolJobRow.job_id == ToolOperationRow.job_id)
                 .where(ToolOperationRow.run_id.in_([item.id for item in runs]))
             )
         ).all()
 
     unresolved: dict[UUID, list[str]] = {}
-    for run_id, job_id, state, sync_status in rows:
+    for run_id, job_id, state, sync_status, operation_id, operation_status in rows:
         if state in UNVERIFIABLE_JOB_STATES or sync_status in UNVERIFIABLE_SYNC_STATUSES:
             unresolved.setdefault(run_id, []).append(f"{job_id}:{state}/{sync_status}")
+        elif job_id is None and operation_status in {"accepted", "running", "unknown"}:
+            # MCP and other control-plane effects have no Executor Job. Absence
+            # of a Job is not proof that a dispatched effect never happened.
+            unresolved.setdefault(run_id, []).append(f"operation:{operation_id}:{operation_status}")
 
     for run_row in runs:
         reasons: list[str] = []

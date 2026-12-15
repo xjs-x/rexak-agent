@@ -13,7 +13,7 @@ from agent_workbench.contracts.graph_read import WorkerGraphRequest
 from agent_workbench.domain.graph_read import read_shared
 from agent_workbench.domain.worker_evidence import guard
 from agent_workbench.execution.a2a_worker import A2AWorkerClient
-from agent_workbench.persistence.tables import AgentDelegationRow, RunRow, SessionRow
+from agent_workbench.persistence.tables import AgentDelegationRow, MissionRow, RunRow, SessionRow
 
 
 def graph_signature(secret: str, delegation_id: UUID, value: WorkerGraphRequest) -> str:
@@ -43,7 +43,8 @@ class WorkerGraphService:
             parent = await db.scalar(select(SessionRow).where(SessionRow.id == initial.parent_session_id).with_for_update())
             run = await db.scalar(select(RunRow).where(RunRow.id == initial.parent_run_id).with_for_update())
             row = await db.scalar(select(AgentDelegationRow).where(AgentDelegationRow.id == delegation_id).with_for_update().execution_options(populate_existing=True))
-            guard(parent, run, row, self.settings)
+            mission = await db.get(MissionRow, row.mission_id) if row and row.mission_id else None
+            guard(parent, run, row, self.settings, mission)
             assert row and parent
             tool = {"query": "graph_query", "overview": "graph_overview", "read": "read_shared_graph"}[value.action]
             if (row.handoff_snapshot.get("graph_access") != "session_graph_read_v1"
@@ -53,5 +54,5 @@ class WorkerGraphService:
                     or (row.worker_id and row.worker_id != str(value.worker_id))):
                 raise ApiError(ErrorCode.CONFLICT, "本地委派身份不匹配")
             result = await read_shared(db, parent.id, value, self.settings)
-            guard(parent, run, row, self.settings)
+            guard(parent, run, row, self.settings, mission)
             return result

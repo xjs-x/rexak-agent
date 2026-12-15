@@ -66,7 +66,9 @@ class Settings(BaseSettings):
     session_graph_enabled: bool = True
     graph_attack_enabled: bool = True
     graph_sync_interval: int = Field(default=5, ge=1)
-    graph_bounded_review: bool = True
+    #: 是否允许宿主为维护图状态强制一个"只允许图工具"的模型轮次。
+    #: 默认关闭：图是工作资料，读取与更新由模型按需决定，不消耗独立决策轮次。
+    graph_bounded_review: bool = False
     graph_inject_every_round: bool = False
     graph_context_chars: int = Field(default=24000, ge=1000)
     # 仅新 Run 快照采用；缺少快照的旧 Run 固定走 current。
@@ -81,14 +83,22 @@ class Settings(BaseSettings):
 
     # Ultra 地址和凭据只由运维设置；模型不能指定。Standard 不连接 Worker。
     ultra_worker_url: str = "http://127.0.0.1:8795"
-    # CTFy 平台控制面只由 Main 使用；地址/令牌不接受模型参数。
-    ctfy_mcp_enabled: bool = False
-    ctfy_mcp_url: str = "https://ctfy.tsinghua.edu.cn/api/v1/mcp/"
-    ctfy_mcp_credentials_file: Path = Path("~/.workbench/ctfy/credentials.json")
-    ctfy_mcp_timeout_seconds: float = Field(default=180, ge=1, le=1800)
     ultra_worker_token: str = Field(default="", repr=False)
     ultra_request_seconds: float = Field(default=10, gt=0, le=60)
     ultra_worker_execution_enabled: bool = True
+    # ---------- Work Item（共享任务市场的最小持久资源边界）----------
+    #: Mission 内同时存在的执行尝试上限；认领/启动在同一行锁下核对，避免重复承诺。
+    mission_work_item_slots: int = Field(default=2, ge=1, le=8)
+    #: 单个 Work Item 可用的 Executor 操作次数上限（可精确计数的额度）。
+    #: Token 用量仍只能事后汇总；未上报即为 unknown，不冒充预算精确性。
+    work_item_max_operations: int = Field(default=32, ge=1, le=512)
+    #: 明确的启动失败最多重新安排几次；结果不明不自动重试。
+    work_item_max_attempts: int = Field(default=2, ge=1, le=5)
+    #: 认领租期；过期后其它 Worker 可认领，但旧尝试的 Operation 身份不变。
+    work_item_claim_seconds: int = Field(default=900, ge=60, le=86400)
+    #: Mission 级共享操作额度（真实可计数的 Executor 操作总次数）。
+    #: None 表示未配置全局上限：此时只有每项执行限制与并发槽位，不虚构预算精确性。
+    mission_operations_budget: int | None = Field(default=None, ge=1, le=100000)
 
     # ---------- 数据库 ----------
     database_url: str = "postgresql+psycopg://workbench:workbench@127.0.0.1:55432/workbench"
@@ -201,7 +211,6 @@ class Settings(BaseSettings):
         "secret_store_path",
         "executor_ssh_key",
         "executor_known_hosts",
-        "ctfy_mcp_credentials_file",
         mode="after",
     )
     @classmethod

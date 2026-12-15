@@ -35,10 +35,12 @@ from agent_workbench.agent.middleware import (
 from agent_workbench.agent.middleware.collaboration import CollaborationMiddleware
 from agent_workbench.agent.middleware.command_guard import CommandGuardMiddleware
 from agent_workbench.agent.middleware.history_assistance import HistoryAssistanceMiddleware
+from agent_workbench.agent.middleware.mission_sleep import MissionSleepMiddleware
 from agent_workbench.agent.middleware.response_recovery import ResponseRecoveryMiddleware
 from agent_workbench.agent.middleware.segment import SegmentMiddleware
 from agent_workbench.agent.middleware.skills import SkillsMiddleware
 from agent_workbench.agent.middleware.stage_report import StageReportMiddleware
+from agent_workbench.agent.middleware.tool_catalog import ToolCatalogMiddleware
 from agent_workbench.agent.middleware.working_context import WorkingContextMiddleware
 from agent_workbench.agent.prompts import PROMPT_VERSION, SYSTEM_PROMPT
 from agent_workbench.agent.state import AgentGraphState
@@ -196,7 +198,9 @@ def build_agent_middleware(
     """
     external_skills = any(getattr(item, "name", "") == "load_skill" for item in tools)
     return [
+        *([ToolCatalogMiddleware(tools)] if any(getattr(item, "name", "") == "search_tools" for item in tools) else []),
         CommandGuardMiddleware(),
+        MissionSleepMiddleware(),
         *(
             [SkillsMiddleware(enabled=external_skills)]
             if external_skills or legacy_skill_checkpoint
@@ -230,7 +234,8 @@ def build_agent_middleware(
             price_catalog=price_catalog,
         ),
         # Deliver after compaction so a new hint is not summarized before first use.
-        *([CollaborationMiddleware()] if any(getattr(t, "name", "") == "delegate_task" for t in tools) else []),
+        # Mission 事件交付属于生命周期基础能力，不依赖是否存在 Worker 委派工具。
+        CollaborationMiddleware(),
         *([FinishGateMiddleware()] if legacy_finish_checkpoint else []),
     ]
 
@@ -316,12 +321,18 @@ async def open_agent_runtime(
 - **参考委派情形（不限于此）：** 存在源码或附件时，Main 可以探索 Web 服务与业务链路，Worker 并行分析源码或附件；存在多个值得研究的漏洞方向时，可以分别开展独立验证；遇到复杂过滤、编码或程序逻辑时，可以委派 Worker 深入分析，Main 继续推进其他线索；需要不同解题思路时，也可以让 Worker 独立研究同一局部问题。
 - 委派任务应具有清晰目标与适当边界，但不要预先规定 Worker 的具体操作顺序。允许 Worker 自主选择技术路线、调整假设并深入探索有价值的线索。以上情形仅用于启发委派决策，不构成固定分工或必须并行的要求。
 
+### 共享任务市场
+
+- Worker 在执行中如果发现值得独立推进的新方向，可以自己登记并承接 Work Item，由运行时在现有授权和资源内启动执行。**你不必逐项创建、审批或跟踪这些局部任务。**
+- 用 list_work_items 查看 Mission 内任务概况，用 get_work_item 按 ID 查看目标、来源、认领者、执行尝试、结果工件和证据。普通任务完成不会唤醒你。
+- 当多个方向争用有限执行资源、出现跨方向矛盾、或者某个结果会改变全局判断时，才需要你作出取舍或调整分工。
+
 ### 上下文交接与独立分析
 
 - 委派时通过 objective 明确目标，通过 background 提供必要背景，按需使用 context_refs 和 completion_requirements。重点传递已经观察到的事实、相关证据、当前假设和待解决问题，避免复制无关历史。
 - Worker 可以独立评价 Main 的技术假设，提出不同解释或新的探索方向。已有可靠证据优先复用，不必重复执行已经完成的原始测试。
 - Worker 使用独立配置的模型，并根据实际开放的能力使用 Kali 工具和 Session 证据。context_refs 用于推荐重要证据，Worker 也可以自主检索其他相关的 Session 工件。
-- 对于具有持久历史的已完成 Worker，可以通过 resume_from_delegation_id 发起关联的新任务，利用已有探索上下文继续研究。
+- 对于已终结且保存了经校验历史前缀的 Worker（成功、失败或取消均可），可以通过 resume_from_delegation_id 发起关联的新任务，利用已有探索上下文继续研究。
 
 ### 阶段性发现与动态协作
 

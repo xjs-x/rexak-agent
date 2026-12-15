@@ -426,12 +426,19 @@ async def _browser_flow(isolated_console, directory_server):
             folder.mkdir(parents=True, exist_ok=True)
             await page.screenshot(path=folder / name, animations="disabled")
 
+    async def open_model_settings(page):
+        await page.get_by_role("button", name="身份与范围 / 设置", exact=True).click()
+        await page.get_by_role("button", name="模型配置", exact=True).click()
+        dialog = page.get_by_role("dialog", name="模型设置", exact=True)
+        await expect(dialog).to_be_visible()
+        return dialog
+
     async with async_playwright() as playwright:
         channel = "msedge" if sys.platform == "win32" else None
         browser = await playwright.chromium.launch(channel=channel)
         page = await browser.new_page(viewport={"width": 1280, "height": 900}, locale="zh-CN")
         await page.goto(origin + "/console/")
-        await page.get_by_role("button", name="模型设置", exact=True).click()
+        await open_model_settings(page)
         button = page.get_by_role("button", name="新增提供商")
         await expect(button).to_be_visible()
         await screenshot(page, "01-providers.png")
@@ -488,8 +495,7 @@ async def _browser_flow(isolated_console, directory_server):
         await page.get_by_role("button", name="保存提供商").click()
         await expect(page.get_by_text("已保存模型设置。")).to_be_visible()
         await page.reload()
-        await page.get_by_role("button", name="模型设置", exact=True).click()
-        settings_dialog = page.get_by_role("dialog", name="模型设置")
+        settings_dialog = await open_model_settings(page)
         await expect(settings_dialog.get_by_text("办公 模型网关", exact=True)).to_be_visible()
         persisted = json.loads((data / "settings" / "models.json").read_text(encoding="utf-8"))
         assert (

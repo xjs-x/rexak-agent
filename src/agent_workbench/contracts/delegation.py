@@ -9,6 +9,8 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from agent_workbench.contracts.worker_evidence import EvidenceReadRef
 
+ObservationKind = Literal["observation", "hypothesis", "refutation", "inference"]
+
 
 class ExecutionMode(StrEnum):
     STANDARD = "standard"
@@ -98,6 +100,8 @@ class WorkerTaskPackage(DelegationInput):
     session_id: UUID | None = None
     context_sources: list[ContextSource] = Field(max_length=16)
     evidence_access: Literal["session_read_v1"] | None = None
+    trace_access: Literal["mission_trace_v1"] | None = None
+    capability_access: Literal["catalog_v1"] | None = None
     graph_access: Literal["session_graph_read_v1"] | None = None
     execution_access: Literal["pi_tools_v1"] | None = None
     collaboration_access: Literal["collaboration_v1"] | None = None
@@ -171,6 +175,8 @@ class DelegationRead(BaseModel):
     worker_id: str | None
     a2a_task_id: str | None
     context_id: UUID | None = None
+    work_item_id: UUID | None = None
+    mission_id: UUID | None = None
     objective: str
     state: DelegationState
     remote_state: str | None
@@ -184,8 +190,13 @@ class DelegationRead(BaseModel):
 
 class DelegationList(BaseModel):
     tasks: list[DelegationRead]
+    active_tasks: list[DelegationRead] = Field(default_factory=list)
     runtime: Literal["pi"] = "pi"
     note: str = "新子任务可使用独立 Kali 工作区的六个基础工具及历史证据读取；不支持 Pi 断点续跑。"
+    total: int = 0
+    loaded: int = 0
+    has_more: bool = False
+    next_before: str | None = None
 
 
 class WorkerVisibleEvent(BaseModel):
@@ -204,6 +215,17 @@ class WorkerTrajectoryFinding(BaseModel):
     summary: str
     evidence_refs: list[str]
     delivery_status: str
+    observation_kind: ObservationKind | None = None
+    notify_main: bool = True
+
+
+class ReportedFindingRead(WorkerTrajectoryFinding):
+    formal_finding_ids: list[UUID] = Field(default_factory=list)
+    delegation_id: UUID
+    work_item_id: UUID | None = None
+    execution_delegation_id: UUID | None = None
+    objective: str
+    delivered_at: datetime | None
 
 
 class WorkerTrajectoryRead(BaseModel):

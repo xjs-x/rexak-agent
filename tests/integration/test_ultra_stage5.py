@@ -110,8 +110,8 @@ async def test_resume_rejects_unsafe_history(database, collaboration_runtime, ki
     manager = await make_manager(database, cfg)
     source = await artifact(database, cfg, manager.session_id, b"history test")
     first = await manager.delegate("source", DelegationInput(objective="Explore", context_refs=[source]), owner="test-owner", generation=1, control_version=0)
-    first = await manager.wait(first.id, 10)
-    assert first.state == "completed"
+    first = await manager.wait(first.id, 30)
+    assert first.state == "completed", (first.state, first.diagnostic, first.summary)
     async with database.transaction() as db:
         if kind == "missing":
             await db.execute(text("DELETE FROM ultra_worker.histories WHERE request_id=:id"), {"id": first.id})

@@ -25,6 +25,7 @@ from agent_workbench.evidence.artifacts import (
     StoredArtifact,
     redact_text,
 )
+from agent_workbench.evidence.redaction import redact_api_value
 from agent_workbench.observability.events import append_event
 from agent_workbench.observability.logging import get_logger
 from agent_workbench.observability.spans import Span, SpanRecorder
@@ -40,6 +41,7 @@ from agent_workbench.persistence.tables import (
     ReportVersionRow,
     RunRow,
     SessionRow,
+    ToolOperationRow,
     VerificationRow,
 )
 
@@ -169,37 +171,91 @@ class ReportService:
         protected: dict[UUID, tuple[UUID, str, str]] = {}
         finding_revisions: dict[UUID, int] = {}
         for finding in findings:
-            if finding.status != "confirmed":
-                candidates.append(
-                    {
-                        "title": redact_text(finding.title),
-                        "status": finding.status,
-                        "description": redact_text(finding.description),
-                    }
+            verification = (
+                await self._validated_verification(finding)
+                if finding.status == "confirmed"
+                else None
+            )
+            if not verification and finding.verification_id:
+                verification = await self._s.scalar(
+                    select(VerificationRow).where(
+                        VerificationRow.id == finding.verification_id,
+                        VerificationRow.finding_id == finding.id,
+                    )
                 )
-                continue
-            verification = await self._validated_verification(finding)
             refs = list(dict.fromkeys(finding.evidence_refs or []))
-            if not refs:
+            if finding.status == "confirmed" and not refs:
                 raise ApiError(ErrorCode.CONFLICT, f"已确认发现 {finding.id} 没有证据引用")
             checked_refs: list[str] = []
+            evidence: list[dict[str, Any]] = []
+            src = dict((finding.applicability or {}).get("src") or {})
             for ref in refs:
-                artifact = await self._validated_artifact(session_id, ref)
+                artifact = await self._validated_artifact(
+                    session_id, ref, allow_truncated=finding.status != "confirmed"
+                )
                 protected[artifact.id] = (artifact.id, artifact.relative_key, artifact.sha256)
                 checked_refs.append(str(artifact.id))
-            confirmed.append(
-                {
-                    "id": str(finding.id),
-                    "title": redact_text(finding.title),
-                    "description": redact_text(finding.description),
-                    "impact": redact_text(finding.impact or "未填写"),
-                    "verification_id": str(verification.id),
-                    "method": redact_text(verification.method_version),
-                    "limitations": redact_text(verification.limitations or "未记录"),
-                    "evidence_refs": checked_refs,
+                operation = (
+                    await self._s.get(ToolOperationRow, artifact.source_operation_id)
+                    if artifact.source_operation_id
+                    else None
+                )
+                roles = [e for e in src.get("evidence", []) if e.get("artifact_id") == ref]
+                evidence.append(
+                    {
+                        "artifact_id": ref,
+                        "sha256": artifact.sha256,
+                        "byte_size": artifact.byte_size,
+                        "media_type": artifact.media_type,
+                        "sensitivity": artifact.sensitivity,
+                        "source_operation_id": str(artifact.source_operation_id)
+                        if artifact.source_operation_id
+                        else None,
+                        "captured_by_identity": redact_text(
+                            artifact.captured_by_identity or "未记录"
+                        ),
+                        "source_url": redact_text(artifact.source_url or "未记录"),
+                        "captured_at": artifact.captured_at.isoformat(),
+                        "truncated": artifact.truncated,
+                        "execution_context": redact_api_value(operation.execution_context or {})
+                        if operation
+                        else {},
+                        "roles": redact_api_value(roles)
+                        or [{"role": "supporting", "note": "旧记录未标注角色"}],
+                    }
+                )
+            item = {
+                "id": str(finding.id),
+                "revision": finding.revision,
+                "content_hash": finding.content_hash,
+                "title": redact_text(finding.title),
+                "category": finding.category,
+                "status": finding.status,
+                "asset_id": str(finding.asset_id) if finding.asset_id else None,
+                "identity_id": str(finding.identity_id) if finding.identity_id else None,
+                "description": redact_text(finding.description),
+                "impact": redact_text(finding.impact or "未填写"),
+                "applicability": redact_api_value(finding.applicability or {}),
+                "verification_id": str(verification.id) if verification else None,
+                "method": redact_text(verification.method_version) if verification else "未复核",
+                "limitations": redact_text(verification.limitations or "未记录")
+                if verification
+                else "未复核",
+                "verification": {
+                    "conclusion": verification.conclusion,
+                    "performed_by": verification.performed_by,
+                    "tested_conditions": redact_api_value(verification.tested_conditions),
+                    "input_evidence_refs": verification.input_evidence_refs,
+                    "recheck_evidence_refs": verification.recheck_evidence_refs,
                 }
-            )
-            finding_revisions[finding.id] = finding.revision
+                if verification
+                else None,
+                "evidence_refs": checked_refs,
+                "evidence": evidence,
+            }
+            (confirmed if finding.status == "confirmed" else candidates).append(item)
+            if finding.status == "confirmed":
+                finding_revisions[finding.id] = finding.revision
 
         checked = sum(row.status in {"checked_negative", "checked_positive"} for row in coverage)
         link_rows = list(
@@ -553,9 +609,26 @@ class ReportService:
         ).scalar_one_or_none()
         if row is None:
             raise ApiError(ErrorCode.CONFLICT, f"已确认发现 {finding.id} 的验证记录不匹配")
+        if row.method_version == "src-evidence-review-v1":
+            conditions = row.tested_conditions or {}
+            assertions = conditions.get("assertions") or []
+            roles = {item.get("role") for item in assertions}
+            if (
+                not assertions
+                or not all(item.get("matched") is True for item in assertions)
+                or "proof" not in roles
+                or not roles.intersection({"baseline", "control"})
+                or conditions.get("gaps")
+                or not conditions.get("confirmation_requested")
+                or conditions.get("finding_revision") != finding.revision - 1
+                or conditions.get("finding_content_hash") != finding.content_hash
+            ):
+                raise ApiError(ErrorCode.CONFLICT, "SRC 复核与当前 Finding 修订或证据断言不匹配")
         return row
 
-    async def _validated_artifact(self, session_id: UUID, ref: str) -> ArtifactRow:
+    async def _validated_artifact(
+        self, session_id: UUID, ref: str, *, allow_truncated: bool = False
+    ) -> ArtifactRow:
         try:
             artifact_id = UUID(ref)
         except ValueError as exc:
@@ -565,7 +638,7 @@ class ReportService:
             row is None
             or row.session_id != session_id
             or row.availability != "available"
-            or row.truncated
+            or (row.truncated and not allow_truncated)
         ):
             raise ApiError(ErrorCode.CONFLICT, f"证据 {artifact_id} 不可用或已截断")
         return row
@@ -695,6 +768,27 @@ async def _create_report_snapshot(
                     raise ApiError(ErrorCode.CONFLICT, f"证据 {artifact_id} 文件缺失或哈希不符")
         with _report_stage(spans, "report.render", session_id, captured.run_id):
             by_id = {str(item[0]): item[1] for item in captured.artifacts}
+            expected_hashes = {str(item[0]): item[2] for item in captured.artifacts}
+            for finding in [*captured.snapshot["confirmed"], *captured.snapshot["candidates"]]:
+                for evidence in finding.get("evidence") or []:
+                    if evidence.get("sensitivity") != "secret" and (
+                        evidence["media_type"].startswith("text/")
+                        or evidence["media_type"] == "application/json"
+                    ):
+                        raw = store.read_bytes(by_id[evidence["artifact_id"]])
+                        import hashlib
+
+                        if (
+                            hashlib.sha256(raw).hexdigest()
+                            != expected_hashes[evidence["artifact_id"]]
+                        ):
+                            raise ApiError(ErrorCode.CONFLICT, "报告渲染期间原始证据发生变化")
+                        try:
+                            evidence["preview"] = redact_text(raw.decode("utf-8"))[:2000]
+                            if len(raw.decode("utf-8")) > 2000:
+                                evidence["preview"] += "\n[节选；完整内容见 Artifact]"
+                        except UnicodeDecodeError:
+                            evidence["preview"] = "非合法 UTF-8 原件；保留原字节，未猜测编码。"
             for response in captured.snapshot.get("final_responses", []):
                 key = by_id[response["artifact_id"]]
                 response["text"] = redact_text(store.read_bytes(key).decode("utf-8"))
@@ -741,12 +835,13 @@ async def _create_report_snapshot(
             )
 
 
-_MARKDOWN_META = re.compile(r"([\\`*_{}\[\]()#+.!|>~-])")
+_MARKDOWN_META = re.compile(r"([\\`*!\[\]>])")
 
 
 def _safe_markdown(value: str) -> str:
     """目标内容只作为文字出现，不让其生成图片、链接或新标题。"""
-    return _MARKDOWN_META.sub(r"\\\1", html.escape(value, quote=False))
+    escaped = _MARKDOWN_META.sub(r"\\\1", html.escape(value, quote=False))
+    return re.sub(r"(?m)^([ \t]*)(#{1,6}|[_+\-]|\d+[.)])(?=\s|$)", r"\1\\\2", escaped)
 
 
 def _stage_coverage(
@@ -787,6 +882,137 @@ def _stage_coverage(
     }
 
 
+def _render_finding(item: dict[str, Any]) -> list[str]:
+    src = (item.get("applicability") or {}).get("src") or {}
+    review = (item.get("verification") or {}).get("tested_conditions") or {}
+    confirmed = item.get("status") == "confirmed"
+    lines = [
+        f"### {_safe_markdown(item['title'])}",
+        "",
+        f"Finding：{item.get('id', '未记录')} · 第 {item.get('revision', 1)} 版 · 状态 {item.get('status', 'candidate')}",
+        "",
+    ]
+    fields = [
+        ("类型", item.get("category")),
+        ("受影响资产", src.get("affected_asset") or item.get("asset_id")),
+        ("具体入口", src.get("entry")),
+        ("身份引用", item.get("identity_id")),
+        ("问题说明", item.get("description")),
+        ("预期行为", src.get("expected_behavior")),
+        ("实际观察", src.get("observed_behavior")),
+        ("影响描述", item.get("impact")),
+        ("影响证明范围（研究者判断）", src.get("impact_scope", "unknown")),
+        ("证据支持的影响" if confirmed else "待复核的影响主张", src.get("supported_impact")),
+        ("尚未验证的潜在影响", src.get("potential_impact")),
+        ("严重程度（研究者判断）", src.get("severity")),
+        ("严重程度依据", src.get("severity_basis")),
+        ("修复建议", src.get("remediation")),
+    ]
+    for label, value in fields:
+        lines.extend([f"{label}：{_safe_markdown(str(value or '未记录'))}", ""])
+    for label, key in (
+        ("前置条件", "preconditions"),
+        ("复现步骤", "steps"),
+        ("研究限制", "limitations"),
+    ):
+        lines.append(f"{label}：")
+        lines.extend(
+            f"{index}. {_safe_markdown(str(value))}"
+            for index, value in enumerate(src.get(key) or [], 1)
+        )
+        if not src.get(key):
+            lines.append("未记录")
+        lines.append("")
+    lines.extend(
+        [
+            "原始请求：未保存完整请求原件；本报告不从响应或总结反向补造请求。",
+            "",
+            f"验证：{item.get('verification_id') or '无'}（{_safe_markdown(item.get('method') or '未复核')}）",
+            "",
+            f"验证限制：{_safe_markdown(item.get('limitations') or '未记录')}",
+            "",
+        ]
+    )
+    if review.get("mode"):
+        lines.extend(
+            [
+                "复核方式："
+                + (
+                    "已有原件证据复查，未执行新的独立测试"
+                    if review["mode"] == "evidence_review"
+                    else "已有独立复测 Operation 的证据复核"
+                ),
+                "",
+                "模型解释：" + _safe_markdown(str(review.get("model_interpretation") or "未记录")),
+                "",
+                "测试条件（研究者说明）："
+                + _safe_markdown(str(review.get("reported_test_conditions") or "未记录")),
+                "",
+            ]
+        )
+        for assertion in review.get("assertions") or []:
+            lines.append(
+                "- 代码断言 "
+                + ("满足" if assertion.get("matched") else "不满足")
+                + "："
+                + _safe_markdown(json.dumps(assertion, ensure_ascii=False))
+            )
+        for gap in review.get("gaps") or []:
+            lines.append("- 未解决：" + _safe_markdown(str(gap)))
+        lines.append("")
+    lines.extend(["原始证据及作用：", ""])
+    for evidence in item.get("evidence") or []:
+        lines.append(
+            f"- Artifact `{evidence['artifact_id']}`；SHA256 `{evidence['sha256']}`；{evidence['byte_size']} 字节"
+            + ("；原件已截断" if evidence.get("truncated") else "")
+        )
+        for role in evidence.get("roles") or []:
+            lines.append(f"  - {role['role']}：{_safe_markdown(role.get('note') or '未记录说明')}")
+        lines.append(
+            f"  - Operation：{evidence.get('source_operation_id') or '无执行来源'}；采集身份："
+            + _safe_markdown(evidence.get("captured_by_identity") or "未记录")
+            + f"；采集时间：{evidence.get('captured_at') or '未记录'}"
+        )
+        if evidence.get("execution_context"):
+            lines.append(
+                "  - 执行归属："
+                + _safe_markdown(json.dumps(evidence["execution_context"], ensure_ascii=False))
+            )
+        if evidence.get("preview"):
+            lines.extend(
+                ["", "原件节选（脱敏，非完整请求）：", _safe_markdown(evidence["preview"]), ""]
+            )
+    if not item.get("evidence"):
+        lines.append("未记录原始证据。")
+    for source in src.get("sources") or []:
+        lines.extend(
+            [
+                "",
+                "Worker 候选来源："
+                + _safe_markdown(
+                    json.dumps(
+                        {
+                            key: source.get(key)
+                            for key in (
+                                "event_id",
+                                "worker_id",
+                                "delegation_id",
+                                "execution_delegation_id",
+                                "work_item_id",
+                                "attempt_id",
+                                "context_id",
+                            )
+                        },
+                        ensure_ascii=False,
+                    )
+                ),
+            ]
+        )
+    if src.get("related_finding_ids"):
+        lines.extend(["", "相关 Finding：" + ", ".join(src["related_finding_ids"])])
+    return [*lines, ""]
+
+
 def render_markdown(snapshot: dict[str, Any]) -> str:
     lines = [
         f"# {_safe_markdown(snapshot['title'])} · 报告 v{snapshot['version']}",
@@ -815,7 +1041,7 @@ def render_markdown(snapshot: dict[str, Any]) -> str:
         )
 
     stage = snapshot.get("stage")
-    if stage:
+    if stage and stage.get("source") != "agent_report":
         lines.extend(["", "## 阶段进度与当前判断", ""])
         focus = stage.get("current_focus_summary") or {}
         lines.append(
@@ -911,6 +1137,9 @@ def render_markdown(snapshot: dict[str, Any]) -> str:
     if not snapshot["confirmed"]:
         lines.extend(["本版本没有满足独立验证与证据校验条件的已确认发现。", ""])
     for item in snapshot["confirmed"]:
+        if item.get("applicability") is not None:
+            lines.extend(_render_finding(item))
+            continue
         lines.extend(
             [
                 f"### {_safe_markdown(item['title'])}",
@@ -927,6 +1156,8 @@ def render_markdown(snapshot: dict[str, Any]) -> str:
                 "",
             ]
         )
+    # 仅在有实际条件、用途判断或关系时展示旧 V3 内容，避免空流程模板。
+    chain_start = len(lines)
     lines.extend(["## 弱点与后续链条", ""])
     breakdown = snapshot.get("weakness_breakdown") or {}
     if breakdown:
@@ -983,11 +1214,18 @@ def render_markdown(snapshot: dict[str, Any]) -> str:
             "",
         ]
     )
-    lines.extend(["## 候选与未决事项", ""])
-    lines.extend(
-        f"- [{item['status']}] {_safe_markdown(item['title'])}：{_safe_markdown(item['description'])}"
-        for item in snapshot["candidates"]
-    )
+    if not chains and not any(
+        item.get("conditions") or item.get("connection_review") for item in weaknesses
+    ):
+        del lines[chain_start:]
+    lines.extend(["## 候选与未决事项（待验证发现）", ""])
+    for item in snapshot["candidates"]:
+        if item.get("applicability") is not None:
+            lines.extend(_render_finding(item))
+        else:
+            lines.append(
+                f"- [{item['status']}] {_safe_markdown(item['title'])}：{_safe_markdown(item['description'])}"
+            )
     lines.extend(f"- 未决线索：{_safe_markdown(item)}" for item in snapshot["open_leads"])
     open_items = snapshot.get("open_items") or []
     if open_items:
@@ -1006,18 +1244,23 @@ def render_markdown(snapshot: dict[str, Any]) -> str:
                 detail += f"（可推进性：{item['actionability']}）"
             lines.append(detail)
     coverage = snapshot["coverage"]
-    lines.extend(
-        [
-            "",
-            "## 覆盖范围与限制",
-            "",
-            f"已检查 {coverage['checked']} / 已登记 {coverage['registered']}；"
-            f"受阻 {coverage['blocked']}；未检查 {coverage['not_checked']}。",
-            "",
-            coverage["note"],
-            "",
-        ]
-    )
+    if coverage.get("registered"):
+        lines.extend(
+            [
+                "",
+                "## 覆盖范围与限制",
+                "",
+                f"已检查 {coverage['checked']} / 已登记 {coverage['registered']}；"
+                f"受阻 {coverage['blocked']}；未检查 {coverage['not_checked']}。",
+                "",
+                coverage["note"],
+                "",
+            ]
+        )
+    else:
+        lines.extend(
+            ["", "覆盖限制：未登记 Coverage 数据，未进行有效覆盖统计；未检查项不等于安全。", ""]
+        )
     return "\n".join(lines)
 
 

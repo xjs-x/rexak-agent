@@ -5,6 +5,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from agent_workbench.contracts.worker_traces import TraceQuery
+
 
 class WorkerEvidenceRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -12,7 +14,8 @@ class WorkerEvidenceRequest(BaseModel):
     worker_id: UUID
     context_id: UUID
     tool_call_id: str = Field(min_length=1, max_length=256)
-    action: Literal["list", "read"]
+    action: Literal["list", "read", "traces"]
+    trace: TraceQuery | None = None
     artifact_id: UUID | None = None
     source_operation_id: UUID | None = None
     expected_sha256: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")

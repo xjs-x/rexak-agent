@@ -187,6 +187,7 @@ async def test_runner_first_input_and_default_factory_do_not_restore_builtin_met
             self.requests.append("\n".join(str(message.content) for message in messages))
             return super()._generate(messages, stop=stop, run_manager=run_manager, **kwargs)
 
+    monkeypatch.setattr(database.settings, "owner_id", unique_name)
     context = await _build_context(database, unique_name)
     async with database.session() as db:
         installations_before = (

@@ -102,7 +102,7 @@ class OperationRegistry:
             context["source_condition_snapshots"] = condition_sources
 
         operation_id = uuid.uuid4()
-        row, _created = await self._repo.prepare(
+        row, created = await self._repo.prepare(
             operation_id=operation_id,
             run_id=run_id,
             session_id=session_id,
@@ -116,7 +116,7 @@ class OperationRegistry:
             execution_context=context or None,
             identity_id=identity_id,
         )
-        return PreparedOperation(operation_id=row.operation_id, replayed=False, row=row)
+        return PreparedOperation(operation_id=row.operation_id, replayed=not created, row=row)
 
 
 def _canonical(arguments: dict[str, Any]) -> dict[str, Any]:

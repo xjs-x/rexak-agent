@@ -40,6 +40,7 @@ from agent_workbench.persistence.repositories import ArtifactRepository, ToolOpe
 from agent_workbench.persistence.tables import (
     AgentDelegationRow,
     ArtifactRow,
+    MissionRow,
     RunRow,
     SessionRow,
     ToolOperationRow,
@@ -99,14 +100,19 @@ class WorkerToolService:
             row = await db.get(AgentDelegationRow, delegation_id)
             run = await db.get(RunRow, row.parent_run_id) if row else None
             parent = await db.get(SessionRow, row.parent_session_id) if row else None
+            mission = await db.get(MissionRow, row.mission_id) if row and row.mission_id else None
             if (not row or not parent or parent.owner_id != self.settings.owner_id or parent.status == "deleted"
-                    or row.context_id != value.context_id or not row.authorization_snapshot.get("executor_access")
-                    or row.handoff_snapshot.get("execution_access") != "pi_tools_v1"):
+                    or row.context_id != value.context_id
+                    or (value.tool == "work_item"
+                        and row.handoff_snapshot.get("collaboration_access") != "collaboration_v1")
+                    or (value.tool != "work_item"
+                        and (not row.authorization_snapshot.get("executor_access")
+                             or row.handoff_snapshot.get("execution_access") != "pi_tools_v1"))):
                 raise ApiError(ErrorCode.FORBIDDEN, "委派没有执行授权")
             if (row.a2a_task_id and row.a2a_task_id != value.task_id) or (row.worker_id and row.worker_id != str(value.worker_id)):
                 raise ApiError(ErrorCode.CONFLICT, "Worker 身份映射冲突")
             if value.phase != "settle":
-                guard(parent, run, row, self.settings)
+                guard(parent, run, row, self.settings, mission)
                 if value.tool not in row.authorization_snapshot.get("tool_allowlist", []):
                     raise ApiError(ErrorCode.FORBIDDEN, "工具不在委派授权中")
         assert row and run and parent
@@ -118,6 +124,13 @@ class WorkerToolService:
                     raise ApiError(ErrorCode.CONFLICT, "Worker 身份映射冲突")
                 binding.a2a_task_id, binding.worker_id = value.task_id, str(value.worker_id)
             row.a2a_task_id, row.worker_id = value.task_id, str(value.worker_id)
+        if value.tool == "work_item":
+            # Work Item 是持久工作原语，不占用 Executor 通道，也不需要执行岛可达。
+            if mission is None or mission.status != "active":
+                raise ApiError(ErrorCode.CONFLICT, "Mission 已关闭，不能管理 Work Item")
+            from agent_workbench.domain.work_item_channel import handle as handle_work_item
+
+            return await handle_work_item(self.db, self.settings, row, value)
         if value.phase == "settle" and value.arguments.get("cancel"):
             async with self.db.transaction() as db:
                 current = await db.get(AgentDelegationRow, row.id, with_for_update=True)
@@ -126,18 +139,49 @@ class WorkerToolService:
                 if value.arguments.get("reason") != "failure":
                     current.cancel_requested = True
                 current.authorization_snapshot = {**current.authorization_snapshot, "execution_revoked": True}
+        attribution = await self._resolve_attribution(row, value)
         if self.executor is None:
             async with open_executor(self.settings) as client:
-                return await self._handle(client, row, run, parent, value)
-        return await self._handle(self.executor, row, run, parent, value)
+                return await self._handle(
+                    client, row, run, parent, value, mission=mission, attribution=attribution
+                )
+        return await self._handle(
+            self.executor, row, run, parent, value, mission=mission, attribution=attribution
+        )
 
-    async def _handle(self, client: ExecutorClient, row: AgentDelegationRow, run: RunRow, parent: SessionRow, value: WorkerToolRequest) -> dict[str, Any]:
+    async def _resolve_attribution(
+        self, row: AgentDelegationRow, value: WorkerToolRequest
+    ) -> AgentDelegationRow | None:
+        """同一活跃 Worker 切到 Work Item 时，操作归属到内联执行尝试。"""
+        work_item_id = value.work_item_id
+        if work_item_id is None or value.tool == "work_item":
+            return None
+        from agent_workbench.domain import work_item_inline
+        async with self.db.session() as db:
+            attempt = await work_item_inline.find_active(db, row, work_item_id)
+        if attempt is None:
+            raise ApiError(ErrorCode.CONFLICT, "该 Work Item 没有当前 Worker 的活动尝试")
+        if (
+            attempt.authorization_snapshot.get("worker_task_id") != value.task_id
+            or attempt.context_id != value.context_id
+        ):
+            raise ApiError(ErrorCode.CONFLICT, "内联尝试与当前活跃 Worker 身份不一致")
+        return attempt
+
+    async def _handle(self, client: ExecutorClient, row: AgentDelegationRow, run: RunRow, parent: SessionRow, value: WorkerToolRequest, *, mission: MissionRow | None, attribution: AgentDelegationRow | None = None) -> dict[str, Any]:
         async def control_check(*_args):
             async with self.db.session() as db:
                 current = await db.get(AgentDelegationRow, row.id)
                 current_run = await db.get(RunRow, run.id)
                 current_parent = await db.get(SessionRow, parent.id)
-                guard(current_parent, current_run, current, self.settings)
+                current_mission = (
+                    await db.get(MissionRow, current.mission_id)
+                    if current and current.mission_id
+                    else None
+                )
+                guard(current_parent, current_run, current, self.settings, current_mission)
+
+        from agent_workbench.domain.missions import execution_fields
 
         box = Toolbox(run_id=run.id, session_id=parent.id, owner=run.owner or "worker-cleanup",
             owner_generation=run.owner_generation, settings=self.settings, db=self.db,
@@ -145,8 +189,10 @@ class WorkerToolService:
             executor=client, artifacts=ArtifactStore(self.settings), spans=SpanRecorder(), locks=ResourceLocks(self.settings),
             control_version=int(row.authorization_snapshot.get("control_version", 0)), control_check=control_check,
             execution_delegation_id=str(row.id), execution_delegation_revision=1,
-            identity_id=UUID(row.authorization_snapshot["identity_id"]) if row.authorization_snapshot.get("identity_id") else None)
-        root_key = namespace(row.id, value.tool_call_id)
+            identity_id=UUID(row.authorization_snapshot["identity_id"]) if row.authorization_snapshot.get("identity_id") else None,
+            **execution_fields(mission))
+        record_row = attribution or row
+        root_key = namespace(record_row.id, value.tool_call_id)
         if value.phase == "settle":
             return {"settled": await settle_worker(self.db, self.settings, row, client, cancel=bool(value.arguments.get("cancel")))}
         workspace = ""
@@ -166,8 +212,9 @@ class WorkerToolService:
                     tool_call_id=root_key, tool_name=f"pi.{value.tool}", arguments=value.arguments,
                     effect_class=ToolEffectClass.SIDE_EFFECTING, policy_revision=1, scope_revision=box.scope.revision,
                     dispatch_control_version=box.control_version, identity_id=box.identity_id,
-                    context_extra={"agent_delegation_id": str(row.id), "worker_id": value.worker_id.hex,
-                        "worker_tool_aggregate": True, "context_id": str(row.context_id), "execution_cwd": workspace})
+                    context_extra={"agent_delegation_id": str(record_row.id), "worker_id": value.worker_id.hex,
+                        "worker_tool_aggregate": True, "context_id": str(row.context_id), "execution_cwd": workspace,
+                        **({"work_item_id": str(attribution.work_item_id), "inline_attempt": True} if attribution else {})})
                 if prepared.replayed:
                     stored = (prepared.row.result_snapshot or {}).get("worker_result_artifact_id")
                     if stored:
@@ -281,7 +328,7 @@ class WorkerToolService:
             command_args["completion_role"] = "work"
         else:
             command_args.update(workspace_id=str(parent.id), worker_workspace_id=str(row.id), cwd=".",
-                description=f"Pi Worker {row.id} {value.tool}", completion_role="work")
+                description=f"Pi Worker {record_row.id} {value.tool}", completion_role="work")
         key = root_key + f":{value.step}"
         from agent_workbench.contracts.execution_runtime import validate_arguments
 
@@ -290,16 +337,31 @@ class WorkerToolService:
         except ValueError as exc:
             raise ApiError(ErrorCode.VALIDATION_FAILED, "Worker Operations 参数无效") from exc
         async with self.db.transaction() as db:
+            if row.mission_id is not None:
+                from agent_workbench.domain.work_items import _lock_mission
+
+                current_mission = await _lock_mission(db, row.mission_id)
+                current_host = await db.get(AgentDelegationRow, row.id, populate_existing=True)
+                guard(await db.get(SessionRow, parent.id), await db.get(RunRow, run.id),
+                      current_host, self.settings, current_mission)
+                if attribution is not None:
+                    assert attribution.work_item_id is not None
+                    from agent_workbench.domain.work_item_inline import find_active
+
+                    if await find_active(db, row, attribution.work_item_id) is None:
+                        raise ApiError(ErrorCode.CONFLICT, "内联执行已停止或切换")
             await db.scalar(select(RunRow).where(RunRow.id == run.id).with_for_update())
             leaf = await OperationRegistry(db).prepare(run_id=run.id, session_id=parent.id, tool_call_id=key,
                 tool_name=f"pi.{value.tool}.{action}", arguments={"action": "run_command", **command_args},
                 effect_class=ToolEffectClass.SIDE_EFFECTING, policy_revision=1, scope_revision=box.scope.revision,
                 dispatch_control_version=box.control_version, identity_id=box.identity_id,
-                context_extra={"agent_delegation_id": str(row.id), "worker_id": str(value.worker_id),
+                context_extra={"agent_delegation_id": str(record_row.id), "worker_id": str(value.worker_id),
                     "context_id": str(row.context_id), "parent_worker_operation": str(aggregate.operation_id),
-                    "submission_state": "not_submitted"})
+                    "submission_state": "not_submitted",
+                    **({"work_item_id": str(attribution.work_item_id), "inline_attempt": True} if attribution else {})})
             if not leaf.replayed:
                 leaf.row.status = "running"
+                await _consume_work_item_operation(db, record_row)
                 # Immutable request source, separate from checkpoints/events and output bytes.
                 from agent_workbench.domain.execution_provenance import safe_source
 
@@ -463,6 +525,43 @@ class WorkerToolService:
             return {"error": "output_unavailable:" + type(exc).__name__, "process_status": status, "operation_id": str(operation_id)}
 
 
+async def _consume_work_item_operation(db: Any, row: AgentDelegationRow) -> None:
+    """原子扣减 Work Item 的操作额度；额度是真实可计数的执行边界。
+
+    Token 用量只能事后汇总，不能冒充前置预算；这里的额度是每次真实
+    Executor 操作前在同一行锁下扣减，因此并发尝试不会重复承诺。
+    """
+    if row.work_item_id is None:
+        return
+    from agent_workbench.persistence.tables import WorkItemRow
+
+    item = await db.scalar(
+        select(WorkItemRow).where(WorkItemRow.id == row.work_item_id).with_for_update()
+    )
+    if item is None:
+        raise ApiError(ErrorCode.CONFLICT, "Work Item 不存在")
+    if item.state not in {"claimed", "running"}:
+        raise ApiError(ErrorCode.CONFLICT, "Work Item 已不归当前执行尝试")
+    if int(item.operations_used) >= int(item.max_operations):
+        raise ApiError(
+            ErrorCode.FORBIDDEN, "Work Item 执行额度已用尽；需要 Main 或用户追加授权"
+        )
+    item.operations_used = int(item.operations_used) + 1
+    from datetime import UTC, datetime
+
+    item.updated_at = datetime.now(UTC)
+    # Mission 共享额度按真实操作计数；atomic increment 不需要额外行锁。
+    from sqlalchemy import update as _update
+
+    from agent_workbench.persistence.tables import MissionRow
+
+    await db.execute(
+        _update(MissionRow)
+        .where(MissionRow.id == item.mission_id)
+        .values(operations_used=MissionRow.operations_used + 1)
+    )
+
+
 async def close_worker_aggregates(db: Database, row: AgentDelegationRow) -> None:
     """These are local formatting containers, never remote side effects."""
     async with db.transaction() as session:
@@ -482,27 +581,64 @@ async def settle_worker(db: Database, _settings: Settings, row: AgentDelegationR
     from agent_workbench.contracts.execution_runtime import execution_request_digest
     from agent_workbench.domain.execution_delegations import revocation_payload
 
-    confirmed, ack, current_run = True, None, None
+    confirmed, ack = True, None
+    # 执行身份必须与正常 Worker ToolCall 完全一致：Mission 执行锚点优先。
+    # 否则来自第二个及更晚 Main Run 的 Worker 在取消时会拿父 Run 的代次去对账，
+    # 远端 fence 会把它当成另一个执行身份。
+    current_run: RunRow | None = None
+    execution_run_id: UUID | None = None
+    owner = "worker-cleanup"
+    generation = 1
+    control_version = 0
     if cancel:
         async with db.transaction() as session:
             current = await session.get(AgentDelegationRow, row.id, with_for_update=True)
             if current:
                 current.authorization_snapshot = {**current.authorization_snapshot, "execution_revoked": True}
             current_run = await session.get(RunRow, row.parent_run_id)
+            mission = await session.get(MissionRow, row.mission_id) if row.mission_id else None
+            if current_run is not None:
+                # 无 Mission 的历史委派保持原 Run 级行为。
+                execution_run_id = current_run.id
+                owner = current_run.owner or "worker-cleanup"
+                generation = int(current_run.owner_generation or 1)
+                control_version = int(current_run.control_version or 0)
+            if mission is not None and mission.execution_run_id is not None:
+                execution_run_id = mission.execution_run_id
+                owner = f"mission-{mission.id}"
+                generation = int(mission.execution_owner_generation or 1)
+                control_version = int(mission.execution_control_version or 0)
             revocations = await revocation_payload(session, row.parent_session_id)
-        if current_run:
+        if execution_run_id is not None:
             try:
-                ack = await client.execution_sync_control({"session_id": str(row.parent_session_id), "run_id": str(current_run.id),
-                    "owner": current_run.owner or "worker-cleanup", "owner_generation": current_run.owner_generation,
-                    "control_version": current_run.control_version, "expected_seq": None, "revocations": revocations, "note": "Worker cleanup"})
+                ack = await client.execution_sync_control({"session_id": str(row.parent_session_id), "run_id": str(execution_run_id),
+                    "owner": owner, "owner_generation": generation,
+                    "control_version": control_version, "expected_seq": None, "revocations": revocations, "note": "Worker cleanup"})
                 confirmed = bool(ack.get("applied"))
             except (ExecutorConnectionError, ExecutorProtocolError, ExecutorRejected):
                 confirmed = False
     await close_worker_aggregates(db, row)
+    # 父委派取消时必须核对内联尝试的叶子操作：它们按 Attempt ID 记账，
+    # 只查询父 Delegation ID 会漏掉仍在远端运行的真实副作用。
+    from agent_workbench.domain.work_item_inline import child_attempt_ids
+
+    owner_ids = [row.id]
+    child_rows: list[AgentDelegationRow] = []
+    if row.authorization_snapshot.get("inline_attempt") is not True:
+        async with db.session() as session:
+            for attempt_id in await child_attempt_ids(session, row):
+                attempt = await session.get(AgentDelegationRow, attempt_id)
+                if attempt is not None:
+                    child_rows.append(attempt)
+                    owner_ids.append(attempt.id)
+        for child in child_rows:
+            await close_worker_aggregates(db, child)
     async with db.session() as session:
         operations = list((await session.scalars(select(ToolOperationRow).where(
             ToolOperationRow.run_id == row.parent_run_id,
-            ToolOperationRow.execution_context["agent_delegation_id"].astext == str(row.id),
+            ToolOperationRow.execution_context["agent_delegation_id"].astext.in_(
+                [str(item) for item in owner_ids]
+            ),
             ToolOperationRow.execution_context["parent_worker_operation"].astext.is_not(None)))).all())
     for operation in operations:
         if operation.status in {"succeeded", "failed", "cancelled"}:
@@ -517,7 +653,7 @@ async def settle_worker(db: Database, _settings: Settings, row: AgentDelegationR
                 continue
             state = await client.execution_resource(resource)
             stopped = state.get("state") in TERMINAL and (state.get("exit_code") is not None or state.get("termination_reason") not in {None, "unknown"})
-            if not stopped and cancel and ack and ack.get("applied") and current_run:
+            if not stopped and cancel and ack and ack.get("applied") and execution_run_id is not None:
                 # Use parent control authority: the Worker's revision is already revoked.
                 # A durable marker ensures a lost cancellation POST is queried, not reposted.
                 ident = uuid5(row.id, f"cancel:{operation.operation_id}")
@@ -532,9 +668,9 @@ async def settle_worker(db: Database, _settings: Settings, row: AgentDelegationR
                 if should_send:
                     try:
                         await client.execution_submit({"operation_id": str(ident), "session_id": str(row.parent_session_id),
-                            "run_id": str(row.parent_run_id), "tool_call_id": f"worker-cancel:{operation.operation_id}",
+                            "run_id": str(execution_run_id), "tool_call_id": f"worker-cancel:{operation.operation_id}",
                             "request_digest": digest, "action": "cancel_resource", "arguments": arguments,
-                            "owner_generation": current_run.owner_generation, "dispatch_control_version": current_run.control_version,
+                            "owner_generation": generation, "dispatch_control_version": control_version,
                             "session_control_seq": ack["fence"]["seq"], "wait_ms": 20000})
                     except (ExecutorConnectionError, ExecutorProtocolError, ExecutorRejected) as exc:
                         logger.warning("Worker cancel receipt unavailable; querying resource %s (%s)", resource, type(exc).__name__)
@@ -557,7 +693,14 @@ async def settle_worker(db: Database, _settings: Settings, row: AgentDelegationR
             confirmed = False
             async with db.transaction() as session:
                 await ToolOperationRepository(session).mark_result(operation.operation_id, status="unknown")
-    return confirmed
+    async with db.session() as session:
+        # MCP effects have no Executor resource to cancel/query. Unknown remote effects
+        # remain unresolved rather than borrowing a Kali stop acknowledgement.
+        pending_mcp = await session.scalar(select(ToolOperationRow.operation_id).where(
+            ToolOperationRow.execution_context["agent_delegation_id"].astext.in_([str(item) for item in owner_ids]),
+            ToolOperationRow.execution_context["mcp_server_id"].astext.is_not(None),
+            ToolOperationRow.status.not_in({"succeeded", "failed", "cancelled"})).limit(1))
+    return confirmed and pending_mcp is None
 
 
 async def validate_output_refs(db: Any, settings: Settings, row: AgentDelegationRow, result: Any) -> bool:

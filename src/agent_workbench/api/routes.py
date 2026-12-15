@@ -28,6 +28,7 @@ from fastapi import (
 )
 from fastapi.responses import StreamingResponse
 from sqlalchemy import Text, and_, cast, literal, or_, select, tuple_, union_all
+from sqlalchemy import delete as sa_delete
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.exc import IntegrityError
@@ -55,6 +56,7 @@ from agent_workbench.contracts.identity import (
     SessionCreate,
 )
 from agent_workbench.contracts.models import (
+    MissionControlInput,
     SessionSnapshotRead,
 )
 from agent_workbench.contracts.organization import NameUpdate, SessionList
@@ -66,9 +68,17 @@ from agent_workbench.contracts.plan import (
 from agent_workbench.contracts.usage import AgentTokenSummary, SessionUsageRead
 from agent_workbench.domain.findings import FindingService
 from agent_workbench.domain.instruction_scope import scope_from_instructions, sync_instruction_scope
+from agent_workbench.domain.missions import (
+    create_for_run,
+    for_run,
+    mission_projection,
+    record_event,
+)
 from agent_workbench.domain.prices import PriceUpdate
 from agent_workbench.domain.run_state import (
+    RETIRED_RUN_CONFIG_KEYS,
     assert_resumable,
+    assert_session_execution_supported,
     bump_control_version,
     set_run_status,
 )
@@ -97,6 +107,7 @@ from agent_workbench.persistence.tables import (
     IdentityRow,
     LeadRow,
     LeadWeaknessLinkRow,
+    MissionRow,
     ModelCallRow,
     ReportVersionRow,
     RunRow,
@@ -231,6 +242,50 @@ async def rename_project(project_id: UUID, request: Request, payload: NameUpdate
                 raise ApiError(ErrorCode.CONFLICT, "已有同名项目，请换一个名称") from None
             raise
         return {"id": str(row.id), "name": row.name}
+
+
+@router.delete("/projects/{project_id}", tags=["projects"])
+async def delete_project(
+    project_id: UUID,
+    request: Request,
+    terminate_resources: bool = False,
+) -> dict[str, Any]:
+    """删除项目及其全部对话；对话记录、附件、工件与 checkpoint 一并物理删除。"""
+    auth = get_auth()
+    auth.check_origin(request)
+    ticket = auth.require_session(request)
+    auth.require_csrf(request, ticket)
+    from agent_workbench.domain.chat_deletion import delete_chat
+    from agent_workbench.persistence.db import get_database
+    from agent_workbench.persistence.tables import ProjectRow
+
+    settings = get_settings()
+    async with get_database().session() as db:
+        project = await db.scalar(select(ProjectRow).where(
+            ProjectRow.id == project_id, ProjectRow.owner_id == settings.owner_id,
+            ProjectRow.deleted_at.is_(None)))
+        if project is None:
+            raise ApiError(ErrorCode.NOT_FOUND, "项目不存在")
+        session_ids = list((await db.scalars(select(SessionRow.id).where(
+            SessionRow.project_id == project_id,
+            SessionRow.owner_id == settings.owner_id))).all())
+    if terminate_resources:
+        from agent_workbench.api.execution import terminate_all
+        for session_id in session_ids:
+            termination = await terminate_all(session_id, request, f"delete-project:{project_id}")
+            if termination.unresolved:
+                raise ApiError(ErrorCode.CONFLICT, "资源终止尚未确认，项目保留。",
+                               details={"active_resources": termination.unresolved})
+    async with get_database().transaction() as db:
+        for session_id in session_ids:
+            await delete_chat(db, session_id, settings)
+        await db.execute(sa_delete(ProjectRow).where(ProjectRow.id == project_id))
+        return {
+            "id": str(project_id),
+            "deleted": True,
+            "sessions_deleted": len(session_ids),
+            "cancellation_pending": False,
+        }
 
 
 @router.patch("/sessions/{session_id}", tags=["sessions"])
@@ -426,6 +481,10 @@ async def create_session(
                 "history_assistance_mode": settings.history_assistance_mode,
             },
         )
+        await create_for_run(
+            session, run, payload.initial_objective,
+            operations_budget=get_settings().mission_operations_budget,
+        )
 
         await append_event(
             session,
@@ -519,6 +578,9 @@ async def post_message(
 
     from agent_workbench.persistence.db import get_database
 
+    body = await request.json()
+    if any(key in body for key in RETIRED_RUN_CONFIG_KEYS):
+        raise ApiError(ErrorCode.VALIDATION_FAILED, "赛事运行参数已退役，请移除后重新提交。")
     settings = get_settings()
     async with get_database().transaction() as session:
         row = (
@@ -534,6 +596,7 @@ async def post_message(
             raise ApiError(ErrorCode.NOT_FOUND, "任务不存在或已删除")
         if row.execution_mode != "ultra":
             raise ApiError(ErrorCode.CONFLICT, "历史 Standard Session 仅供查看，不能继续执行；请新建 Ultra Session")
+        await assert_session_execution_supported(session, session_id)
         from agent_workbench.domain.run_state import find_active_run
 
         active = await find_active_run(session, session_id)
@@ -688,6 +751,12 @@ async def resume_run(
             },
         )
         if receipt.created:
+            mission = await for_run(session, run.id)
+            if mission is not None and mission.status == "paused":
+                mission.status = "active"
+                mission.main_state = "queued"
+                mission.idle_signature = None
+                mission.idle_rounds = 0
             await sync_instruction_scope(session, session_id=run.session_id, run_id=run.id)
             run.config_snapshot = {
                 **run.config_snapshot,
@@ -701,6 +770,182 @@ async def resume_run(
         "acknowledged_unknown_operations": acknowledge_unknown_operations,
         "message": "已校验可恢复状态并重新排队",
     }
+
+
+@router.get("/missions/{mission_id}/work-items", tags=["missions"])
+async def list_mission_work_items(
+    mission_id: UUID,
+    request: Request,
+    state: str | None = Query(default=None),
+    limit: int = Query(default=50, ge=1, le=200),
+    before: str | None = Query(default=None),
+) -> dict[str, Any]:
+    """Work Item 可见性：谁提出、由谁承接、是否在执行、结果在哪里。
+
+    `before` 是 `(created_at, id)` 复合游标；按最新优先分页，避免刷新覆盖已加载页。
+    `active_work_items` 独立于历史页返回，保证当前活跃任务不会因分页被隐藏。
+    """
+    get_auth().require_session(request)
+    from datetime import datetime
+
+    from agent_workbench.domain import work_items as work_item_domain
+    from agent_workbench.persistence.db import get_database
+
+    cursor: tuple[datetime, UUID] | None = None
+    if before:
+        try:
+            stamp, identifier = before.rsplit("|", 1)
+            cursor = (datetime.fromisoformat(stamp), UUID(identifier))
+            if cursor[0].tzinfo is None:
+                raise ValueError("timestamp needs timezone")
+        except (ValueError, TypeError):
+            raise ApiError(ErrorCode.VALIDATION_FAILED, "before 游标无效") from None
+    states = [state] if state else None
+    async with get_database().session() as session:
+        mission = await session.get(MissionRow, mission_id)
+        if mission is None:
+            raise ApiError(ErrorCode.NOT_FOUND, "Mission 不存在")
+        await _require_session_row(session, mission.session_id)
+        rows = await work_item_domain.list_for_mission(
+            session, mission.id, states=states, limit=limit + 1, before=cursor, newest_first=True
+        )
+        page = rows[:limit]
+        total = await work_item_domain.count_for_mission(session, mission.id, states=states)
+        active = await work_item_domain.list_for_mission(
+            session,
+            mission.id,
+            states=sorted(work_item_domain.WORK_ITEM_OPEN_STATES),
+            limit=100,
+            newest_first=True,
+        )
+        attempts: dict[str, list[dict[str, Any]]] = {}
+        for row in [*page, *active]:
+            if str(row.id) not in attempts:
+                attempts[str(row.id)] = await work_item_domain.attempt_history(session, row.id)
+    next_before = (
+        f"{page[-1].created_at.isoformat()}|{page[-1].id}" if len(rows) > limit and page else None
+    )
+    return {
+        "mission_id": str(mission_id),
+        "work_items": [
+            {**work_item_domain.projection(row), "attempts": attempts[str(row.id)]}
+            for row in page
+        ],
+        "active_work_items": [
+            {**work_item_domain.projection(row), "attempts": attempts[str(row.id)]}
+            for row in active
+        ],
+        "total": total,
+        "loaded": len(page),
+        "has_more": next_before is not None,
+        "next_before": next_before,
+        "note": "Work Item 是工作身份；attempts 是真实执行实例；Operation 仍在执行台账。"
+        " total 是筛选后的总数，loaded 是本页条数。",
+    }
+
+
+@router.post("/missions/{mission_id}/control", status_code=status.HTTP_202_ACCEPTED, tags=["missions"])
+async def control_mission(
+    mission_id: UUID,
+    request: Request,
+    body: MissionControlInput,
+    idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+) -> dict[str, Any]:
+    """控制长期目标，不改写已经结束的历史 Main Run。"""
+    auth = get_auth()
+    auth.check_origin(request)
+    ticket = auth.require_session(request)
+    auth.require_csrf(request, ticket)
+    from agent_workbench.persistence.db import get_database
+
+    async with get_database().transaction() as session:
+        initial = await session.get(MissionRow, mission_id)
+        if initial is None:
+            raise ApiError(ErrorCode.NOT_FOUND, "Mission 不存在")
+        parent = await session.scalar(
+            select(SessionRow).where(SessionRow.id == initial.session_id).with_for_update()
+        )
+        if parent is None or parent.owner_id != get_settings().owner_id:
+            raise ApiError(ErrorCode.NOT_FOUND, "Mission 不存在")
+        mission = await session.scalar(
+            select(MissionRow)
+            .where(MissionRow.id == mission_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        assert mission is not None
+        latest = await session.scalar(
+            select(RunRow)
+            .where(RunRow.mission_id == mission.id)
+            .order_by(RunRow.created_at.desc())
+            .limit(1)
+        )
+        active = await session.scalar(
+            select(RunRow)
+            .where(
+                RunRow.mission_id == mission.id,
+                RunRow.status.in_(ACTIVE_RUN_STATUSES),
+            )
+            .with_for_update()
+        )
+        target_run = active or latest
+        if target_run is None:
+            raise ApiError(ErrorCode.CONFLICT, "Mission 没有可关联的运行记录")
+        if body.action == "resume":
+            if mission.status != "paused":
+                raise ApiError(ErrorCode.CONFLICT, "只有已暂停 Mission 可以恢复")
+            if active is not None and RunStatus(active.status) is RunStatus.RECOVERING:
+                raise ApiError(ErrorCode.CONFLICT, "请先通过 Run 恢复入口核对未知操作")
+            receipt = await submit_control(
+                session,
+                run=target_run,
+                kind=CommandKind.RESUME,
+                idempotency_key=idempotency_key,
+            )
+            if receipt.created:
+                mission.status = "active"
+                mission.main_state = "queued"
+                mission.idle_signature = None
+                mission.idle_rounds = 0
+                if active is not None:
+                    active.config_snapshot = {
+                        **active.config_snapshot,
+                        "restart_checkpoint_on_input": str(receipt.command_id),
+                    }
+                    await set_run_status(session, run_id=active.id, target=RunStatus.QUEUED)
+                else:
+                    await record_event(
+                        session,
+                        mission,
+                        kind="wait_condition",
+                        payload={"reason": "user_resumed", "command_id": str(receipt.command_id)},
+                    )
+        else:
+            if mission.status in {"completed", "cancelled"}:
+                raise ApiError(ErrorCode.CONFLICT, "Mission 已进入终态")
+            kind = CommandKind.PAUSE if body.action == "pause" else CommandKind.CANCEL
+            receipt = await submit_control(
+                session,
+                run=target_run,
+                kind=kind,
+                idempotency_key=idempotency_key,
+            )
+            if receipt.created and active is not None:
+                await bump_control_version(session, run_id=active.id)
+                current = RunStatus(active.status)
+                if kind is CommandKind.PAUSE:
+                    if current not in {RunStatus.PAUSING, RunStatus.PAUSED}:
+                        await set_run_status(session, run_id=active.id, target=RunStatus.PAUSING)
+                elif current not in {RunStatus.CANCELLING, RunStatus.CANCELLED}:
+                    if current in {RunStatus.RECOVERING, RunStatus.PAUSING}:
+                        await set_run_status(session, run_id=active.id, target=RunStatus.PAUSED)
+                    await set_run_status(session, run_id=active.id, target=RunStatus.CANCELLING)
+        return {
+            "mission": mission_projection(mission),
+            "command_id": str(receipt.command_id),
+            "active_run_id": str(active.id) if active is not None else None,
+            "message": "控制请求已持久化；最终状态以执行结算回执为准",
+        }
 
 
 async def _unresolved_jobs(session: Any, run_id: UUID) -> list[str]:
@@ -891,6 +1136,12 @@ async def session_snapshot(session_id: UUID, request: Request) -> dict[str, Any]
             .scalars()
             .all()
         )
+        mission = await session.scalar(
+            select(MissionRow)
+            .where(MissionRow.session_id == session_id)
+            .order_by(MissionRow.created_at.desc())
+            .limit(1)
+        )
         leads = (
             (
                 await session.execute(
@@ -967,9 +1218,11 @@ async def session_snapshot(session_id: UUID, request: Request) -> dict[str, Any]
             "scope": session_row.scope_snapshot,
             "policy": session_row.policy_snapshot,
         },
+        "mission": mission_projection(mission),
         "runs": [
             {
                 "id": str(row.id),
+                "mission_id": str(row.mission_id) if row.mission_id else None,
                 "provider_id": row.provider_id,
                 "model_name": row.model_name,
                 "status": row.status,
@@ -1003,6 +1256,7 @@ async def session_snapshot(session_id: UUID, request: Request) -> dict[str, Any]
             {
                 "id": str(row.id),
                 "title": row.title,
+                "revision": row.revision,
                 "status": row.status,
                 "category": row.category,
                 "weakness_kind": row.weakness_kind,
@@ -1760,6 +2014,7 @@ async def get_weakness(session_id: UUID, weakness_id: UUID, request: Request) ->
                 "method_version": item.method_version,
                 "performed_by": item.performed_by,
                 "limitations": redact_text(item.limitations) if item.limitations else None,
+                "tested_conditions": _redact_api_value(item.tested_conditions or {}),
                 "created_at": item.created_at.isoformat(),
             }
             for item in verifications

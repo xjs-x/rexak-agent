@@ -105,7 +105,7 @@ async def test_consumed_notification_is_replayed_until_graph_receipt(database, u
             outcome = await inject_pending_summary_for_new_input(db, session_id=task_id, run_id=run_id)
             assert outcome is not None
             await CommandRepository(db).mark_consumed(UUID(outcome["command_id"]), checkpoint_id=None)
-        toolbox = SimpleNamespace(db=database, session_id=task_id)
+        toolbox = SimpleNamespace(db=database, session_id=task_id, run_id=run_id)
         guard = CommandGuardMiddleware()
         update = await guard._replay_delivery(toolbox, {})
         assert update is not None

@@ -88,7 +88,7 @@ async def invoke_attempt(
             if content_rejection(exc) is not None:
                 raise
             status = getattr(exc, "status_code", None)
-            retryable = isinstance(exc, (APIConnectionError, ModelRequestTimeout)) or status in {408, 429, 500, 502, 503, 504}
+            retryable = isinstance(exc, (APIConnectionError, ModelRequestTimeout)) or status in {408, 429, 500, 502, 503, 504, 524}
             if not enabled or not retryable:
                 raise
             check = getattr(scope.toolbox, "assert_control_current", None)
@@ -96,6 +96,21 @@ async def invoke_attempt(
                 await check()
             failures += 1
             delay = min(maximum, initial * (2 ** min(failures - 1, 16))) * random.uniform(0.8, 1.0)
+            # Compatible providers can put Retry-After in their structured body.
+            # A 524 has already exceeded the proxy read window; avoid hammering
+            # the same upstream even when the HTTP header is absent.
+            if status == 524:
+                delay = max(delay, 120.0)
+            body = getattr(exc, "body", None)
+            if isinstance(body, dict):
+                import math
+
+                for value in (body, body.get("error")):
+                    if not isinstance(value, dict):
+                        continue
+                    hint = value.get("retry_after")
+                    if isinstance(hint, int | float) and not isinstance(hint, bool) and math.isfinite(hint):
+                        delay = max(delay, float(hint))
             response = getattr(exc, "response", None)
             retry_after = response.headers.get("retry-after") if response is not None else None
             if retry_after:

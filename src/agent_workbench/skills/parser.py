@@ -55,9 +55,13 @@ def parse_skill(files: dict[str, bytes]) -> dict[str, Any]:
         runtime = yaml.load(files["rexak.yaml"].decode("utf-8"), Loader=UniqueLoader)
         if not isinstance(runtime, dict) or runtime.get("schema_version") != 1:
             raise ValueError("skill_extension_unsupported: rexak.yaml 只支持 schema_version=1")
-        if set(runtime) - {"schema_version", "requires", "entrypoints"}:
+        if set(runtime) - {"schema_version", "requires", "entrypoints", "tools"}:
             raise ValueError("skill_extension_unsupported: 未知运行字段")
         requires = runtime.get("requires") or {}
+        requested_tools = runtime.get("tools") or []
+        if not isinstance(requested_tools, list) or len(requested_tools) > 64 or any(
+                not isinstance(name, str) or not name or len(name) > 128 for name in requested_tools):
+            raise ValueError("skill_package_invalid: tools 必须为工具名称列表")
         if not isinstance(requires, dict) or set(requires) - {"binaries", "capabilities"}:
             raise ValueError("skill_extension_unsupported: 未知依赖字段")
         for values in requires.values():

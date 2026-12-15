@@ -247,9 +247,11 @@ async def test_main_native_loop_budget_cache_and_progressive_reads(database, gra
     systems = [next(m.content for m in ms if isinstance(m, SystemMessage)) for ms in captured]
     assert len(set(systems)) == 1
     projections = [[m for m in ms if m.additional_kwargs.get("host_projection") == "host_context_update"] for ms in captured]
-    # Immutable cache-prefix projections are retained; each round appends only its current view.
-    assert all(len(p) >= 1 for p in projections)
-    assert all(sum('"shared_graph"' in str(m.content) for m in p) == 1 for p in projections)
+    # Initial graph awareness is request-only; later rounds retain the actual
+    # graph-query results and receive one freshly built current-state view.
+    assert all(len(p) == 1 for p in projections)
+    assert '"shared_graph"' in str(projections[0][0].content)
+    assert all('"shared_graph"' not in str(p[0].content) for p in projections[1:])
     first = str(projections[0][-1].content)
     assert '"mode": "overview"' in first and '"mode": "full"' not in first
     assert '"shared_graph"' not in str(projections[1][-1].content)
@@ -328,13 +330,15 @@ async def test_real_a2a_pi_graph_roundtrip_and_main_revision(database, graph_run
     assert recap["requests"][0]["initialMode"] == "overview"
     assert all("initialMode" not in item for item in recap["requests"][1:])
     assert await graph_state(database, manager.session_id) == after_write
-    (REPO_ROOT / "reports/shared-graph-p1/runtime-recap.json").write_text(json.dumps(recap, indent=2), encoding="utf-8")
+    output = REPO_ROOT / "reports/architecture-upgrade/shared-graph-regression"
+    output.mkdir(parents=True, exist_ok=True)
+    (output / "runtime-recap.json").write_text(json.dumps(recap, indent=2), encoding="utf-8")
 
 
 async def test_isolated_graph_performance_and_input_estimates(database, settings):
     from langchain_core.utils.function_calling import convert_to_openai_tool
 
-    from agent_workbench.agent.middleware.context_updates import CONTEXT_UPDATE_RULE, append_update
+    from agent_workbench.agent.middleware.context_updates import CONTEXT_UPDATE_RULE, context_update
     from agent_workbench.domain.graph_read import adaptive, overview
     from agent_workbench.models.context_budget import estimate_request, estimate_value, serialized
 
@@ -364,10 +368,13 @@ async def test_isolated_graph_performance_and_input_estimates(database, settings
             measurements[action + "_median_ms"] = round(statistics.median(elapsed), 3)
         entry = {"entities": size, "total_objects": size * 4, **measurements}
         for name, view in (("full", full), ("overview", index)):
-            messages = append_update([HumanMessage(content="Synthetic graph investigation")], "host_context_update", serialized(view))[0]
+            messages = [HumanMessage(content="Synthetic graph investigation"),
+                        context_update("host_context_update", serialized(view))]
             estimate = estimate_request(messages, SystemMessage(content=SYSTEM_PROMPT + CONTEXT_UPDATE_RULE), tools, profile)
             entry[name] = {"utf8_bytes": len(serialized(view).encode()), "graph_estimated_tokens": estimate_value(view),
                 "complete_request_estimated_input_tokens": estimate.estimated_input_tokens,
                 "estimation_method": estimate.estimation_method, "displayed": view.get("displayed", size * 4)}
         report.append(entry)
-    (REPO_ROOT / "reports/shared-graph-p1/performance.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    output = REPO_ROOT / "reports/architecture-upgrade/shared-graph-regression"
+    output.mkdir(parents=True, exist_ok=True)
+    (output / "performance.json").write_text(json.dumps(report, indent=2), encoding="utf-8")

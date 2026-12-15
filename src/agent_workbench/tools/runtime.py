@@ -131,11 +131,20 @@ class Toolbox:
     history_assistance_manifest: dict[str, Any] | None = None
     skill_catalog: list[dict[str, Any]] | None = None
     skill_context: str = ""
+    available_tool_names: set[str] = field(default_factory=set)
     skill_manifest: list[dict[str, Any]] = field(default_factory=list)
+    mission_changes_context: dict[str, Any] | None = None
     #: 执行端当前会话 fence 序号（每次同步后更新；操作包带上它以拒绝自填提权）
     execution_fence_seq: int | None = None
     execution_delegation_id: str | None = None
     execution_delegation_revision: int | None = None
+    #: Mission 的固定 Executor fence 身份；为空时完整保留旧 Run 级行为。
+    execution_run_id: UUID | None = None
+    execution_owner: str | None = None
+    execution_owner_generation: int | None = None
+    execution_control_version: int | None = None
+    parent_agent_delegation_id: UUID | None = None
+    parent_worker_operation: UUID | None = None
     _stats: dict[str, int] = field(default_factory=lambda: defaultdict(int))
 
     def bump(self, name: str) -> int:

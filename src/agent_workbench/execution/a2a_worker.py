@@ -21,14 +21,51 @@ from a2a.types import (
     Task,
     TaskState,
 )
-from a2a.utils.errors import TaskNotCancelableError
+from a2a.utils.errors import InvalidParamsError, InvalidRequestError, TaskNotCancelableError
 from google.protobuf.json_format import ParseDict
 
 from agent_workbench.config.settings import Settings
 
 
 class WorkerUnavailable(RuntimeError):
-    pass
+    """提交前即可确定不可用：地址/令牌/Card 不匹配或连接被拒绝。请求没有送达。"""
+
+
+class WorkerSubmissionUnknown(RuntimeError):
+    """请求可能已经送达远端，但没有拿到接单回执；只能按请求 ID 对账。"""
+
+
+def classify_submit_error(exc: BaseException) -> str:
+    """把提交失败分成 `not_sent` / `rejected` / `unknown` 三类。
+
+    只有 `not_sent` 可以安全地重新安排；`rejected` 是远端明确拒绝；
+    其余一律按未知处理，避免把可能已经开始的执行再提交一次。
+    """
+    if isinstance(exc, (InvalidParamsError, InvalidRequestError)):
+        return "rejected"
+    if isinstance(exc, httpx.HTTPStatusError):
+        return "rejected" if exc.response.status_code in {400, 422} else "unknown"
+    if isinstance(
+        exc,
+        (
+            WorkerSubmissionUnknown,
+            httpx.ReadTimeout,
+            httpx.WriteTimeout,
+            httpx.ReadError,
+            httpx.WriteError,
+            httpx.RemoteProtocolError,
+            httpx.PoolTimeout,
+        ),
+    ):
+        return "unknown"
+    if isinstance(
+        exc,
+        (httpx.ConnectError, httpx.ConnectTimeout, ConnectionRefusedError, WorkerUnavailable),
+    ):
+        return "not_sent"
+    if isinstance(exc, (httpx.TimeoutException, httpx.TransportError, OSError, ValueError)):
+        return "unknown"
+    return "unknown"
 
 
 class A2AWorkerClient:
@@ -85,7 +122,8 @@ class A2AWorkerClient:
         async for event in client.send_message(request):
             if event.HasField("task"):
                 return event.task
-        raise WorkerUnavailable("A2A 提交响应没有 Task；必须按请求 ID 对账")
+        # 请求已经发出；没有 Task 回执不等于远端没有接单。只能按请求 ID 对账。
+        raise WorkerSubmissionUnknown("A2A 提交响应没有 Task；必须按请求 ID 对账")
 
     async def lookup(self, request_id: UUID) -> dict[str, Any] | None:
         response = await self.http.get(f"/requests/{request_id}")

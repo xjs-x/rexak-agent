@@ -26,8 +26,8 @@ from agent_workbench.agent.context import RunContext
 from agent_workbench.agent.context_sources import persist_history
 from agent_workbench.agent.middleware.context_updates import (
     CONTEXT_UPDATE_RULE,
-    append_update,
-    retain_updates,
+    context_update,
+    without_context_updates,
 )
 from agent_workbench.agent.state import AgentGraphState
 from agent_workbench.config.catalog import ProviderProfile
@@ -49,6 +49,7 @@ class ContextBuilderMiddleware(AgentMiddleware[AgentGraphState, RunContext]):
         state = request.state or {}
         runtime: Any = request.runtime
         ctx: RunContext | None = getattr(runtime, "context", None)
+        selected = without_context_updates(request.messages)
         working = getattr(getattr(ctx, "toolbox", None), "working_context", None)
         # 弱点/关系区块按**整条对象**裁剪；只有真正进入最终 payload 的条目才记作已呈现。
         working_view = _copy_working(working)
@@ -61,7 +62,7 @@ class ContextBuilderMiddleware(AgentMiddleware[AgentGraphState, RunContext]):
             from agent_workbench.agent.decision_memory import build_blackboard
 
             try:
-                board, decision_trace = await build_blackboard(box, dict(state), list(request.messages))
+                board, decision_trace = await build_blackboard(box, dict(state), selected)
                 decision_board = board.model_dump(mode="json")
             except ValueError as exc:
                 # 数据合同不可读时明确报告 retrieval_error；数据库/控制异常沿原路径传播。
@@ -140,6 +141,9 @@ class ContextBuilderMiddleware(AgentMiddleware[AgentGraphState, RunContext]):
             external = getattr(getattr(ctx, "toolbox", None), "skill_context", "")
             if external:
                 context_text += external
+            changes = getattr(getattr(ctx, "toolbox", None), "mission_changes_context", None)
+            if changes:
+                context_text += "\n【最近唤醒时的全局变化投影；按需 get_mission_changes 刷新，观察仍是候选】\n" + json.dumps(changes, ensure_ascii=False)
             update_text = "【host_context_update：完整当前状态；整体替代此前同类快照】\n" + context_text
             if isinstance(system_text, list):
                 return SystemMessage(content=[*system_text, {"type": "text", "text": CONTEXT_UPDATE_RULE}])
@@ -150,7 +154,6 @@ class ContextBuilderMiddleware(AgentMiddleware[AgentGraphState, RunContext]):
 
         context = compose_view()
         merged = compose(context)
-        selected = list(request.messages)
         replacements = []
         trimmed: list[str] = []
         profile = self.profile
@@ -165,7 +168,7 @@ class ContextBuilderMiddleware(AgentMiddleware[AgentGraphState, RunContext]):
 
             def estimate():
                 return estimate_request(
-                    append_update(selected, "host_context_update", update_text)[0],
+                    [*selected, context_update("host_context_update", update_text)],
                     merged,
                     request.tools,
                     profile,
@@ -237,11 +240,7 @@ class ContextBuilderMiddleware(AgentMiddleware[AgentGraphState, RunContext]):
                 inject_graph(snapshot, max(0, budget.allowed_input_tokens - budget.estimated_input_tokens - 256))
             if ctx is not None and budget.estimated_input_tokens > budget.allowed_input_tokens:
                 for index, message in enumerate(selected):
-                    old_graph_projection = (
-                        message.additional_kwargs.get("host_projection") == "host_context_update"
-                        and any(key in str(message.content) for key in ('"shared_graph"', '"information_graph"'))
-                    )
-                    if (not isinstance(message, ToolMessage) and not old_graph_projection) or len(str(message.content)) < 512:
+                    if not isinstance(message, ToolMessage) or len(str(message.content)) < 512:
                         continue
                     source = await persist_history(ctx.toolbox, [message])
                     selected[index] = message.model_copy(
@@ -305,7 +304,7 @@ class ContextBuilderMiddleware(AgentMiddleware[AgentGraphState, RunContext]):
             merged = compose(context)
             if profile is not None:
                 budget = estimate_request(
-                    append_update(selected, "host_context_update", update_text)[0],
+                    [*selected, context_update("host_context_update", update_text)],
                     merged,
                     request.tools,
                     profile,
@@ -315,7 +314,7 @@ class ContextBuilderMiddleware(AgentMiddleware[AgentGraphState, RunContext]):
                 )
                 ensure_fits(budget)
             manifest = _build_manifest(state, selected, str(merged.content))
-        selected, context_updates = append_update(selected, "host_context_update", update_text)
+        selected = [*selected, context_update("host_context_update", update_text)]
         manifest = _build_manifest(state, selected, str(merged.content))
         manifest.update(
             **(
@@ -324,6 +323,7 @@ class ContextBuilderMiddleware(AgentMiddleware[AgentGraphState, RunContext]):
                 else {}
             ),
             manifest_version=3,
+            context_views="request_only",
             selected_messages=message_inventory(selected),
             replacements=replacements,
             context_projection=context,
@@ -396,7 +396,7 @@ class ContextBuilderMiddleware(AgentMiddleware[AgentGraphState, RunContext]):
         response = await handler(updated)
         if awareness_presented and box is not None:
             box.graph_awareness_initialized = True
-        return retain_updates(response, context_updates)
+        return response
 
 
 def _copy_working(working: Any) -> dict[str, Any] | None:
@@ -488,6 +488,7 @@ def _build_context_block(state: Mapping[str, Any]) -> str:
             ("key_findings", "关键发现"),
             ("failed_approaches", "历史失败尝试（以当时测试条件为准）"),
             ("unverified_hypotheses", "未验证假设"),
+            ("open_questions", "尚未解决的问题"),
             ("next_steps", "摘要时的下一步"),
         ):
             values = summary.get(key) or []
@@ -497,6 +498,12 @@ def _build_context_block(state: Mapping[str, Any]) -> str:
                     for item in values[:5]
                 )
                 lines.append(f"- {label}：{rendered}")
+        for key, label in (
+            ("summary_artifact_id", "完整摘要"),
+            ("source_archive_artifact_id", "压缩前的历史来源"),
+        ):
+            if summary.get(key):
+                lines.append(f"- {label}：用 read_artifact 读取 artifact_id={summary[key]}")
         if summary.get("source_message_range"):
             lines.append(
                 f"- 摘要覆盖的消息区间：{summary['source_message_range']}"

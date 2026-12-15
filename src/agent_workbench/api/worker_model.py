@@ -14,7 +14,7 @@ from agent_workbench.contracts.errors import ApiError
 from agent_workbench.domain.worker_evidence import guard
 from agent_workbench.models.provider import ProviderConfigurationError
 from agent_workbench.persistence.db import get_database
-from agent_workbench.persistence.tables import AgentDelegationRow, RunRow, SessionRow
+from agent_workbench.persistence.tables import AgentDelegationRow, MissionRow, RunRow, SessionRow
 
 router = APIRouter()
 
@@ -33,7 +33,8 @@ async def worker_model(request: Request, delegation_id: UUID | None = None):
             row = await db.get(AgentDelegationRow, delegation_id)
             run = await db.get(RunRow, row.parent_run_id) if row else None
             parent = await db.get(SessionRow, row.parent_session_id) if row else None
-            guard(parent, run, row, settings)
+            mission = await db.get(MissionRow, row.mission_id) if row and row.mission_id else None
+            guard(parent, run, row, settings, mission)
             assert run
             snapshot = (run.config_snapshot or {}).get("model_binding")
             if not snapshot:

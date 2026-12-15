@@ -197,11 +197,15 @@ class AgentGraphState(LegacyProtocolState):
     **不要**自己用列表拼接替代消息协议。
     """
 
+    loaded_tools: NotRequired[Annotated[list[str], merge_unique]]
+
     messages: Required[Annotated[list[AnyMessage], add_messages]]
 
     # --- 身份 ---
     session_id: NotRequired[str]
     active_run_id: NotRequired[str]
+    #: Mission 事件 ID 与消息在同一图转换中提交，供重启后的可靠交付回执使用。
+    mission_delivery_ids: NotRequired[list[str]]
     #: Additive checkpoint delivery cursor; committed atomically with finding messages.
     collaboration_cursor: NotRequired[dict[str, Any]]
     segment_index: NotRequired[int]

@@ -31,15 +31,19 @@ from agent_workbench.tools.execution_resources import (
     EXECUTION_TEMPLATE_TOOLS,
 )
 from agent_workbench.tools.files import FILE_TOOLS
+from agent_workbench.tools.findings import FINDING_TOOLS
 from agent_workbench.tools.history import search_history
 from agent_workbench.tools.http import HTTP_TOOLS
 from agent_workbench.tools.jobs import JOB_TOOLS
 from agent_workbench.tools.knowledge import KNOWLEDGE_TOOLS
+from agent_workbench.tools.mission import get_mission_changes, set_mission_state
 from agent_workbench.tools.session_graph import GRAPH_READ_TOOLS, GRAPH_TOOLS
 from agent_workbench.tools.skills import SKILL_TOOLS
 from agent_workbench.tools.task import TASK_TOOLS
 from agent_workbench.tools.terminals import TERMINAL_TOOLS
 from agent_workbench.tools.verification import VERIFICATION_TOOLS
+from agent_workbench.tools.work_items import WORK_ITEM_TOOLS
+from agent_workbench.tools.worker_traces import WORKER_TRACE_TOOLS
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,7 +51,6 @@ class ToolSelection:
     """一次 run 的工具选择。reason 用于把"为什么关掉某组"写进诊断。"""
 
     ultra: bool = False
-    ctfy_mcp: bool = False
     http: bool = True
     #: 浏览器工具。真实可用性由 Executor 的能力预检决定；不可用时执行岛会返回
     #: `browser_unavailable`，控制端据此给出确定失败，而不是假装成功。
@@ -79,7 +82,6 @@ class ToolSelection:
     def to_manifest(self) -> dict[str, Any]:
         return {
             **({"ultra": True} if self.ultra else {}),
-            **({"ctfy_mcp": True} if self.ctfy_mcp else {}),
             "http": self.http,
             "browser": self.browser,
             "files": self.files,
@@ -92,6 +94,9 @@ class ToolSelection:
             **({"skills": True} if self.skills else {}),
             "completion": False,
             "verification": self.verification,
+            "findings": True,
+            "evidence_review": True,
+            "report_generation": True,
             "command": self.command,
             "terminals": self.terminals,
             "environment": self.environment,
@@ -150,11 +155,10 @@ def default_selection(
     _ = cfg
     reasons: dict[str, str] = {
         "browser": "浏览器工具已实现；若执行岛没有可用浏览器，动作会返回 browser_unavailable。",
-        "verification": "第一阶段专用结果 Verification 暂停启用；候选不自动确认。",
         "coverage": "第一阶段停止维护 Coverage 协议，仅保留历史读取。",
     }
     if capabilities is None:
-        return ToolSelection(ctfy_mcp=cfg.ctfy_mcp_enabled, knowledge=not cfg.blind_test, graph=cfg.session_graph_enabled, legacy_memory=not cfg.session_graph_enabled, skills=True, disabled_reasons=reasons)
+        return ToolSelection(knowledge=not cfg.blind_test, graph=cfg.session_graph_enabled, legacy_memory=not cfg.session_graph_enabled, skills=True, disabled_reasons=reasons)
 
     execution_declared = bool(capabilities.execution)
     trusted = capabilities.execution_mode == "trusted" and execution_declared
@@ -186,7 +190,6 @@ def default_selection(
             reasons["terminals"] = capabilities.execution_reason("pty") or "PTY 能力不可用"
 
     return ToolSelection(
-        ctfy_mcp=cfg.ctfy_mcp_enabled,
         knowledge=not cfg.blind_test, graph=cfg.session_graph_enabled, legacy_memory=not cfg.session_graph_enabled,
         command=command_ok,
         terminals=pty_ok,
@@ -200,11 +203,8 @@ def default_selection(
 def build_tools(selection: ToolSelection | None = None) -> list[Any]:
     """按选择装配工具列表。"""
     chosen = selection or default_selection()
-    tools: list[Any] = []
-    if chosen.ctfy_mcp:
-        from agent_workbench.tools.ctfy import CTFY_TOOLS
-
-        tools.extend(CTFY_TOOLS)
+    tools: list[Any] = [set_mission_state, get_mission_changes]
+    tools.extend(FINDING_TOOLS)
     if chosen.ultra:
         from agent_workbench.tools.delegation import DELEGATION_TOOLS
 
@@ -235,6 +235,10 @@ def build_tools(selection: ToolSelection | None = None) -> list[Any]:
         tools.extend(EXECUTION_TEMPLATE_TOOLS)
     if chosen.task:
         tools.extend(TASK_TOOLS)
+    # Main 与 Worker 对等的工作查询能力；默认上下文不自动注入每个局部任务细节。
+    tools.extend(WORK_ITEM_TOOLS)
+    if chosen.ultra:
+        tools.extend(WORKER_TRACE_TOOLS)
     if chosen.graph:
         tools.extend([*GRAPH_TOOLS, *GRAPH_READ_TOOLS])
     if chosen.knowledge:
@@ -245,6 +249,12 @@ def build_tools(selection: ToolSelection | None = None) -> list[Any]:
         )
     if chosen.verification:
         tools.extend(VERIFICATION_TOOLS)
+    if chosen.ultra:
+        from agent_workbench.tools.catalog import catalog_tool
+        from agent_workbench.tools.mcp import mcp_client
+
+        tools.append(mcp_client)
+        tools.append(catalog_tool(tools))
     names = [getattr(item, "name", str(item)) for item in tools]
     if len(set(names)) != len(names):
         raise ValueError(f"工具名重复：{names}")

@@ -141,6 +141,7 @@ def message_inventory(messages: Sequence[BaseMessage]) -> list[dict[str, Any]]:
             {
                 "id": message.id,
                 "role": message.type,
+                "host_projection": message.additional_kwargs.get("host_projection"),
                 "content_chars": len(body),
                 "content_sha256": hashlib.sha256(body.encode("utf-8")).hexdigest(),
                 "tool_call_id": getattr(message, "tool_call_id", None),

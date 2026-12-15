@@ -1,12 +1,8 @@
-"""Append immutable host projections through the official model message reducer."""
+"""Request-only host views; the conversation checkpoint owns factual messages."""
 
-import hashlib
-import json
 from collections.abc import Sequence
-from typing import Any
 
-from langchain.agents.middleware.types import ModelResponse
-from langchain_core.messages import AIMessage, AnyMessage, BaseMessage
+from langchain_core.messages import AIMessage, BaseMessage
 
 CONTEXT_UPDATE_RULE = (
     "\n\n宿主上下文更新规则：标记为 host_context_update 的消息是当前状态的完整只读快照，"
@@ -16,29 +12,24 @@ CONTEXT_UPDATE_RULE = (
 )
 
 
-def append_update(
-    messages: Sequence[AnyMessage], kind: str, content: str,
-) -> tuple[list[AnyMessage], list[AnyMessage]]:
-    """Reuse only the latest same-kind snapshot; A -> B -> A must append again."""
-    previous = next((m for m in reversed(messages)
-                     if m.additional_kwargs.get("host_projection") == kind), None)
-    if previous is not None and previous.content == content:
-        return list(messages), []
-    # History identity disambiguates revisiting an old value, without random IDs.
-    identity = json.dumps([(m.id, m.type) for m in messages], ensure_ascii=False)
-    digest = hashlib.sha256((kind + identity + content).encode("utf-8")).hexdigest()
-    message = AIMessage(content=content, id=f"{kind}:{digest}",
-                        additional_kwargs={"host_projection": kind})
-    return [*messages, message], [message]
+def without_context_updates[MessageT: BaseMessage](
+    messages: Sequence[MessageT],
+) -> list[MessageT]:
+    """Filter legacy derived views from a request, preserving the saved history.
 
-
-def retain_updates(response: Any, updates: Sequence[BaseMessage]) -> Any:
-    """Commit sent projections before the answer, atomically in the model node.
-
-    A failed/cancelled model call commits neither answer nor projection. The next
-    request reconstructs its projection from authoritative state as before.
+    Only tagged host text is a replaceable projection. User messages, event
+    notifications and assistant messages with tool calls retain their identity.
     """
-    if updates and isinstance(response, ModelResponse):
-        return ModelResponse(result=[*updates, *response.result],
-                             structured_response=response.structured_response)
-    return response
+    return [
+        message for message in messages
+        if not (
+            isinstance(message, AIMessage)
+            and not message.tool_calls
+            and message.additional_kwargs.get("host_projection")
+            in {"host_context_update", "host_history_reference"}
+        )
+    ]
+
+
+def context_update(kind: str, content: str) -> AIMessage:
+    return AIMessage(content=content, additional_kwargs={"host_projection": kind})

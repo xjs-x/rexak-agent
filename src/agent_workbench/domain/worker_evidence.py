@@ -27,6 +27,7 @@ from agent_workbench.persistence.tables import (
     AgentDelegationRow,
     ArtifactRow,
     DelegationEvidenceReadRow,
+    MissionRow,
     ModelCallRow,
     RunRow,
     SessionRow,
@@ -49,9 +50,9 @@ def visible_evidence(session_id: UUID):
         ~exists(select(ToolOperationRow.operation_id).where(
             ToolOperationRow.operation_id == ArtifactRow.source_operation_id,
             ToolOperationRow.execution_context["parent_worker_operation"].astext.is_not(None),
-            ToolOperationRow.tool_name.like("pi.%"), ~ToolOperationRow.tool_name.like("pi.bash.%"))),
+            ToolOperationRow.tool_name.like("pi.%"), ~ToolOperationRow.tool_name.like("pi.bash.%")).correlate(ArtifactRow)),
         ~ArtifactRow.captured_by_identity.like("worker-evidence:%") | ArtifactRow.captured_by_identity.is_(None),
-        ~exists(select(ModelCallRow.model_call_id).where(ModelCallRow.response_artifact_id == ArtifactRow.id)))
+        ~exists(select(ModelCallRow.model_call_id).where(ModelCallRow.response_artifact_id == ArtifactRow.id).correlate(ArtifactRow)))
 
 
 def source_metadata(row: ArtifactRow) -> dict[str, Any]:
@@ -89,15 +90,32 @@ def read_view(store: ArtifactStore, row: ArtifactRow, offset: int, limit: int) -
         "view_total_bytes": len(view), "truncated": end < len(view), "text": view[offset:end].decode("utf-8")}
 
 
-def guard(parent: SessionRow | None, run: RunRow | None, row: AgentDelegationRow | None, settings: Settings) -> None:
+def guard(
+    parent: SessionRow | None,
+    run: RunRow | None,
+    row: AgentDelegationRow | None,
+    settings: Settings,
+    mission: MissionRow | None = None,
+) -> None:
     if (not parent or parent.owner_id != settings.owner_id or parent.status == "deleted" or not run or not row
             or row.parent_session_id != parent.id or row.parent_run_id != run.id or run.session_id != parent.id):
         raise ApiError(ErrorCode.NOT_FOUND, "委派证据任务不存在")
     auth = row.authorization_snapshot
-    if (run.status != "running" or row.cancel_requested or auth.get("execution_revoked") or row.state in {"completed", "failed", "cancelled", "rejected"}
+    if (row.cancel_requested or auth.get("execution_revoked")
+            or row.state in {"completed", "failed", "cancelled", "rejected"}
             or (run.config_snapshot or {}).get("execution_mode") != "ultra"
-            or row.handoff_snapshot.get("evidence_access") != "session_read_v1"
-            or auth.get("owner_generation") != run.owner_generation or auth.get("control_version") != run.control_version
+            or row.handoff_snapshot.get("evidence_access") != "session_read_v1"):
+        raise ApiError(ErrorCode.CONFLICT, "委派已停止或授权已撤销")
+    if row.mission_id is not None:
+        if (mission is None or mission.id != row.mission_id or run.mission_id != row.mission_id
+                or mission.status != "active" or auth.get("mission_id") != str(mission.id)
+                or auth.get("mission_owner_generation") != mission.execution_owner_generation
+                or auth.get("mission_control_version") != mission.execution_control_version):
+            raise ApiError(ErrorCode.CONFLICT, "Mission 已停止或执行控制版本失效")
+        return
+    if (run.status != "running"
+            or auth.get("owner_generation") != run.owner_generation
+            or auth.get("control_version") != run.control_version
             or not run.owner or not run.lease_until or run.lease_until <= datetime.now(UTC)):
         raise ApiError(ErrorCode.CONFLICT, "委派已停止、控制版本或租约失效")
 
@@ -117,7 +135,9 @@ class WorkerEvidenceService:
                 or remote.get("task_id") != value.task_id or remote.get("worker_id") != str(value.worker_id)
                 or (remote.get("task") or {}).get("contextId") != str(value.context_id)):
             raise ApiError(ErrorCode.CONFLICT, "远端委派身份或执行状态不允许读取")
-        digest = hashlib.sha256(value.model_dump_json().encode()).hexdigest()
+        # New trace arguments must not alter historical list/read receipt digests.
+        digest = hashlib.sha256(value.model_dump_json(
+            exclude={"trace"} if value.action != "traces" else set()).encode()).hexdigest()
         receipt_id = uuid5(delegation_id, "evidence:" + value.tool_call_id)
         store = ArtifactStore(self.settings)
         async with self.db.transaction() as db:
@@ -127,9 +147,15 @@ class WorkerEvidenceService:
             parent = await db.scalar(select(SessionRow).where(SessionRow.id == initial.parent_session_id).with_for_update())
             run = await db.scalar(select(RunRow).where(RunRow.id == initial.parent_run_id).with_for_update())
             row = await db.scalar(select(AgentDelegationRow).where(AgentDelegationRow.id == delegation_id).with_for_update().execution_options(populate_existing=True))
-            guard(parent, run, row, self.settings)
+            mission = await db.get(MissionRow, row.mission_id) if row and row.mission_id else None
+            guard(parent, run, row, self.settings, mission)
             assert row and parent
-            if ("list_evidence" if value.action == "list" else "read_evidence") not in row.authorization_snapshot.get("tool_allowlist", []):
+            tool_name = "list_evidence" if value.action == "list" else "read_evidence"
+            if value.action == "traces":
+                if value.trace is None:
+                    raise ApiError(ErrorCode.VALIDATION_FAILED, "过程查询参数缺失")
+                tool_name = {"list": "list_worker_traces", "search": "search_worker_traces", "get": "get_worker_trace"}[value.trace.action]
+            if tool_name not in row.authorization_snapshot.get("tool_allowlist", []):
                 raise ApiError(ErrorCode.FORBIDDEN, "委派授权快照不允许该证据工具")
             if (row.context_id != value.context_id or (row.a2a_task_id and row.a2a_task_id != value.task_id)
                     or (row.worker_id and row.worker_id != str(value.worker_id))):
@@ -145,7 +171,14 @@ class WorkerEvidenceService:
                 return json.loads(store.read_bytes(artifact.relative_key))
             source = None
             result: dict[str, Any] = {"ok": True, "receipt_id": str(receipt_id)}
-            if value.action == "list":
+            if value.action == "traces":
+                from agent_workbench.domain.worker_traces import TraceScope, query_traces
+
+                assert value.trace is not None
+                result.update((await query_traces(db, self.settings,
+                    TraceScope(parent.id, row.mission_id, row.parent_run_id), value.trace,
+                    exclude_id=row.id)).model_dump(mode="json"))
+            elif value.action == "list":
                 stmt = select(ArtifactRow).where(*visible_evidence(parent.id))
                 if value.source_operation_id:
                     stmt = stmt.where(ArtifactRow.source_operation_id == value.source_operation_id)
@@ -172,7 +205,7 @@ class WorkerEvidenceService:
                         result.update(ok=False, error="invalid_utf8_source")
                     except (ValueError, ArtifactError, OSError) as exc:
                         result.update(ok=False, error=str(exc) if isinstance(exc, ValueError) else "evidence_read_failed")
-            guard(parent, run, row, self.settings)
+            guard(parent, run, row, self.settings, mission)
             if result.get("ok") and value.action == "read":
                 data = result["data"]
                 if data["returned_bytes"]:

@@ -117,6 +117,52 @@ async def test_project_metadata_does_not_auto_activate_global_skill(database, un
     assert explicit["active_skills"][card.skill_id]["source"] == "explicit"
 
 
+async def test_skill_reveals_only_authorized_tools_until_unloaded(database, unique_name):
+    from langchain_core.tools import tool
+
+    from agent_workbench.agent.middleware.tool_catalog import ToolCatalogMiddleware
+    from agent_workbench.tools.catalog import catalog_tool
+
+    class Captured(ScriptedChatModel):
+        schemas: list[list[str]] = Field(default_factory=list)
+        views: list[str] = Field(default_factory=list)
+
+        def bind_tools(self, tools, **kwargs):
+            self.schemas.append([item.name for item in tools])
+            return self
+
+        def _generate(self, messages, stop=None, run_manager=None, **kwargs):
+            self.views.append("\n".join(str(m.content) for m in messages))
+            return super()._generate(messages, stop=stop, run_manager=run_manager, **kwargs)
+
+    executed = []
+
+    @tool
+    def binary_dependency() -> str:
+        """A pre-authorized optional capability."""
+        executed.append(True)
+        return "fixture"
+
+    box = await fixture(database, unique_name)
+    service = SkillService(database)
+    card = await service.publish({**sample(), "rexak.yaml": b"schema_version: 1\ntools: [binary_dependency, not_authorized]\n"}, f"zip:{unique_name}")
+    await service.update(card.skill_id, {"enabled": True})
+    tools = [*SKILL_TOOLS, binary_dependency]
+    tools.append(catalog_tool(tools))
+    model = Captured(responses=[tool_call("load_skill", {"skill_id": card.skill_id}, "load-dependency"),
+        tool_call("binary_dependency", {}, "use-dependency"), tool_call("unload_skill", {"skill_id": card.skill_id}, "unload-dependency"), final_text("done")])
+    agent = create_agent(model, tools=tools, state_schema=AgentGraphState, context_schema=RunContext,
+        middleware=[ToolCatalogMiddleware(tools), SkillsMiddleware(), ContextBuilderMiddleware()])
+    await agent.ainvoke({"messages": [HumanMessage(content="use optional method")]},
+        context=RunContext(toolbox=box, thread_id=str(box.session_id)))
+    assert "binary_dependency" not in model.schemas[0]
+    assert "binary_dependency" in model.schemas[1]
+    assert "binary_dependency" not in model.schemas[-1]
+    assert all("not_authorized" not in names for names in model.schemas)
+    assert "缺失或未授权" in model.views[1] and "not_authorized" in model.views[1]
+    assert executed == [True]
+
+
 async def test_api_import_csrf_versions_files_export_and_traversal(database):
     with TestClient(create_app()) as client:
         assert client.get("/api/skills").status_code == 401

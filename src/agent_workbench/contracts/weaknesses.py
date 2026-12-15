@@ -88,6 +88,8 @@ class ApplicabilitySpec(BaseModel):
     identity_ids: list[str] = Field(default_factory=list)
     prerequisites: list[str] = Field(default_factory=list)
     limitations: list[str] = Field(default_factory=list)
+    #: SRC 成果字段、证据角色及服务端核对的来源；不改变 evidence_refs 格式。
+    src: dict[str, Any] = Field(default_factory=dict)
 
     @staticmethod
     def normalize(raw: dict[str, Any] | None) -> ApplicabilitySpec:

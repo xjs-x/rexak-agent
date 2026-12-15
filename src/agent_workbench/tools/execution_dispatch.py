@@ -117,6 +117,20 @@ def require_capability(caps: ExecutorCapabilities, name: str) -> None:
         )
 
 
+def _execution_identity(toolbox: Toolbox, *, fallback_control_version: int) -> tuple[UUID, str, int, int]:
+    """可选 Mission 身份缺省时完整回退到旧 Run fence，包括轻量测试 Toolbox。"""
+    run_id = getattr(toolbox, "execution_run_id", None) or toolbox.run_id
+    owner = getattr(toolbox, "execution_owner", None) or toolbox.owner
+    generation = getattr(toolbox, "execution_owner_generation", None)
+    control_version = getattr(toolbox, "execution_control_version", None)
+    return (
+        run_id,
+        owner,
+        generation if generation is not None else toolbox.owner_generation,
+        control_version if control_version is not None else fallback_control_version,
+    )
+
+
 async def sync_fence(toolbox: Toolbox, *, revocations: list[dict[str, Any]] | None = None) -> int:
     """同步受信 fence 并返回执行端当前 seq。旧方向的同步不会被应用。"""
     from sqlalchemy import select
@@ -133,12 +147,17 @@ async def sync_fence(toolbox: Toolbox, *, revocations: list[dict[str, Any]] | No
         run = (
             await db.execute(select(RunRow).where(RunRow.id == toolbox.run_id))
         ).scalar_one_or_none()
-    current_version = int(run.control_version) if run is not None else toolbox.control_version
+    control_run_id, owner, owner_generation, current_version = _execution_identity(
+        toolbox,
+        fallback_control_version=(
+            int(run.control_version) if run is not None else toolbox.control_version
+        ),
+    )
     payload = ExecutionControlSync(
         session_id=str(toolbox.session_id),
-        run_id=str(toolbox.run_id),
-        owner=toolbox.owner,
-        owner_generation=toolbox.owner_generation,
+        run_id=str(control_run_id),
+        owner=owner,
+        owner_generation=owner_generation,
         control_version=current_version,
         expected_seq=toolbox.execution_fence_seq,
         revocations=[
@@ -225,17 +244,21 @@ def build_envelope(
     delegation_id: str | None = None,
     delegation_revision: int | None = None,
 ) -> dict[str, Any]:
+    control_run_id, _, owner_generation, control_version = _execution_identity(
+        toolbox,
+        fallback_control_version=toolbox.control_version,
+    )
     return {
         "schema_version": EXECUTION_SUBPROTOCOL_VERSION,
         "operation_id": str(operation_id),
         "session_id": str(toolbox.session_id),
-        "run_id": str(toolbox.run_id),
+        "run_id": str(control_run_id),
         "tool_call_id": tool_call_id,
         "request_digest": request_digest,
         "action": action,
         "arguments": arguments,
-        "owner_generation": toolbox.owner_generation,
-        "dispatch_control_version": toolbox.control_version,
+        "owner_generation": owner_generation,
+        "dispatch_control_version": control_version,
         "session_control_seq": int(toolbox.execution_fence_seq or 0),
         "delegation_id": delegation_id or getattr(toolbox, "execution_delegation_id", None),
         "delegation_revision": (

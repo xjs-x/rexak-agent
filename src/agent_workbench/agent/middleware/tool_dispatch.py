@@ -26,7 +26,7 @@ from agent_workbench.contracts.enums import RunStatus
 from agent_workbench.contracts.events import EventType
 from agent_workbench.domain.run_state import is_current_owner
 from agent_workbench.observability.events import append_event
-from agent_workbench.persistence.tables import RunRow, ToolOperationRow
+from agent_workbench.persistence.tables import MissionRow, RunRow, ToolOperationRow
 from agent_workbench.tools.execution_context import (
     batch_tool_names,
     context_from_state,
@@ -192,6 +192,18 @@ class ToolDispatchMiddleware(AgentMiddleware[AgentGraphState, RunContext]):
                     request,
                     "运行已进入暂停流程，该工具调用**未执行**。"
                     "恢复后可以继续推进；已在运行的工具不会被杀死。",
+                )
+
+        # 4.5) Mission 闸门：已作出完成决定（completing/completed）或已关闭的 Mission
+        # 不再派发任何新工具。决策 Run 仍可继续模型轮次并归档最终回复（见 Runner）。
+        if run is not None and run.mission_id is not None:
+            async with toolbox.db.session() as db:
+                mission = await db.get(MissionRow, run.mission_id)
+            if mission is not None and mission.status != "active":
+                return _tool_message(
+                    request,
+                    f"Mission 当前状态为 {mission.status}，不再接受新的工具操作；"
+                    "该调用**未执行**。请直接给出最终回复，或等待用户新的指令。",
                 )
 
         # 5) 控制版本复核：**过期模型响应中的工具不得自动执行**（§4.3）

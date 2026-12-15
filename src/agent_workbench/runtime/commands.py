@@ -18,7 +18,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from agent_workbench.contracts.enums import CommandKind, CommandStatus, ErrorCode, RunStatus
 from agent_workbench.contracts.errors import ApiError
 from agent_workbench.contracts.events import EventType
+from agent_workbench.domain.missions import attach_for_new_run, for_run
 from agent_workbench.domain.run_state import (
+    assert_supported_run_config,
     bump_control_version,
     create_run,
     find_active_run,
@@ -88,6 +90,8 @@ async def submit_message(
         )
 
     active = await find_active_run(session, session_id)
+    if active is not None:
+        assert_supported_run_config(active.config_snapshot or {})
     created_run = False
     run_id: UUID | None = active.id if active is not None else None
 
@@ -99,6 +103,12 @@ async def submit_message(
             provider_id=provider_id,
             model_name=model_name,
             config_snapshot=config_snapshot,
+        )
+        from agent_workbench.config.settings import get_settings
+
+        await attach_for_new_run(
+            session, run, content,
+            operations_budget=get_settings().mission_operations_budget,
         )
         run_id = run.id
         created_run = True
@@ -214,6 +224,18 @@ async def submit_control(
     )
 
     if result.created:
+        mission = None
+        if kind in URGENT_KINDS and run.mission_id is not None:
+            mission = await for_run(session, run.id)
+            if mission is not None:
+                mission.execution_control_version += 1
+                mission.next_review_at = None
+                if kind is CommandKind.PAUSE:
+                    mission.status = "paused"
+                    mission.main_state = "pausing"
+                else:
+                    mission.status = "cancelling"
+                    mission.main_state = "cancelling"
         if kind in URGENT_KINDS and (run.config_snapshot or {}).get("execution_mode", "standard") == "ultra":
             from sqlalchemy import update
 
@@ -221,8 +243,13 @@ async def submit_control(
             from agent_workbench.persistence.tables import AgentDelegationRow
 
             # Durable stop intent survives a quick pause/resume and control-plane restart.
+            predicate = (
+                AgentDelegationRow.mission_id == mission.id
+                if mission is not None
+                else AgentDelegationRow.parent_run_id == run.id
+            )
             await session.execute(update(AgentDelegationRow).where(
-                AgentDelegationRow.parent_run_id == run.id,
+                predicate,
                 AgentDelegationRow.state.not_in(TERMINAL_DELEGATIONS),
             ).values(cancel_requested=True, state="cancel_requested"))
         await append_event(

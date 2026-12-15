@@ -265,3 +265,91 @@ async def test_diagnostic_is_run_scoped_redacted_paginated_and_hash_checked(
 async def test_missing_run_is_explicit(database):
     with pytest.raises(LookupError, match="run 不存在"):
         await collect_run_diagnostic(database, uuid4())
+
+
+async def test_context_input_keeps_provider_usage_separate_from_request_estimates(database):
+    now = datetime.now(UTC)
+    agent_call = uuid4()
+    async with database.transaction() as db:
+        task = await SessionRepository(db).create(
+            project_id=None, title="归档统计", scope_snapshot={}, policy_snapshot={}
+        )
+        run = await create_run(
+            db,
+            session_id=task.id,
+            objective="核对归档统计",
+            provider_id="fixture",
+            model_name="fixture",
+            config_snapshot={},
+        )
+        records = [
+            ("agent", agent_call, 0, 17, 43),
+            ("agent", agent_call, 1, 11, 51),
+            ("compaction", uuid4(), 0, 90, 108),
+            ("other", uuid4(), 0, None, None),
+        ]
+        for seq, (phase, logical_id, retry_index, reported, estimate) in enumerate(records, start=1):
+            model_call_id = uuid4()
+            db.add(
+                ModelCallRow(
+                    model_call_id=model_call_id,
+                    logical_call_id=logical_id,
+                    run_id=run.id,
+                    session_id=task.id,
+                    phase=phase,
+                    retry_index=retry_index,
+                    provider_id="fixture",
+                    model_name="fixture",
+                    usage_status="reported" if reported is not None else "unknown",
+                    input_tokens=reported,
+                )
+            )
+            db.add(
+                EventRow(
+                    event_id=uuid4(),
+                    session_id=task.id,
+                    run_id=run.id,
+                    session_seq=seq,
+                    type="context.selected",
+                    occurred_at=now,
+                    payload={
+                        "phase": phase,
+                        "model_call_id": str(model_call_id),
+                        "logical_call_id": str(logical_id),
+                        "status": "prepared_before_network_attempt",
+                        "manifest_artifact_id": str(uuid4()),
+                        "estimated_input_tokens": estimate,
+                    },
+                )
+            )
+
+    diagnostic = await collect_run_diagnostic(database, run.id)
+    usage = diagnostic["context_input"]
+    assert usage["model_calls_by_phase"] == {
+        "agent": {
+            "attempts": 2,
+            "logical_calls": 1,
+            "with_reported_input": 2,
+            "reported_input_tokens_sum": 28,
+            "reported_input_tokens_peak": 17,
+        },
+        "compaction": {
+            "attempts": 1,
+            "logical_calls": 1,
+            "with_reported_input": 1,
+            "reported_input_tokens_sum": 90,
+            "reported_input_tokens_peak": 90,
+        },
+        "other": {
+            "attempts": 1,
+            "logical_calls": 1,
+            "with_reported_input": 0,
+            "reported_input_tokens_sum": None,
+            "reported_input_tokens_peak": None,
+        },
+    }
+    assert usage["retained_prepared_requests_by_phase"] == {
+        "agent": {"records": 2, "with_estimate": 2, "estimated_input_tokens_peak": 51},
+        "compaction": {"records": 1, "with_estimate": 1, "estimated_input_tokens_peak": 108},
+        "other": {"records": 1, "with_estimate": 0, "estimated_input_tokens_peak": None},
+    }

@@ -65,12 +65,14 @@ async def prepare_skill_context(state: dict[str, Any], toolbox: Any) -> dict[str
             active[skill_id] = {**found, "source": "explicit"}
     consumed["defaults_run"] = run_key
     toolbox.skill_context, toolbox.skill_manifest = await render_skills(
-        service, catalog, active, toolbox.settings, session_id=toolbox.session_id)
+        service, catalog, active, toolbox.settings, session_id=toolbox.session_id,
+        available_tools=getattr(toolbox, "available_tool_names", set()))
     return {"active_skills": {**dict.fromkeys(retired), **active}, "skill_directives": consumed}
 
 
 async def render_skills(service: SkillService, catalog: list[dict[str, Any]],
-                        active: dict[str, Any], settings: Any, *, session_id: Any = None) -> tuple[str, list[dict[str, Any]]]:
+                        active: dict[str, Any], settings: Any, *, session_id: Any = None,
+                        available_tools: set[str] | None = None) -> tuple[str, list[dict[str, Any]]]:
     if sum(bool(ref) for ref in active.values()) > 20:
         raise ValueError("skill_context_budget_exceeded: 同时活跃的技能最多 20 项")
     listing: list[str] = []
@@ -105,7 +107,11 @@ async def render_skills(service: SkillService, catalog: list[dict[str, Any]],
             continue
         if card.package_hash != ref["package_hash"]:
             raise ValueError("skill_hash_mismatch")
-        body = parse_skill(files)["body"]
+        parsed = parse_skill(files)
+        body = parsed["body"]
+        requested = parsed["runtime"].get("tools", [])
+        authorized = [name for name in requested if name in (available_tools or set())]
+        missing = [name for name in requested if name not in authorized] if available_tools is not None else []
         body_size += len(body)
         if body_size > settings.skill_context_tokens * 2:
             raise ValueError("skill_context_budget_exceeded: 请卸载无关技能或将长正文拆成附件")
@@ -113,7 +119,11 @@ async def render_skills(service: SkillService, catalog: list[dict[str, Any]],
                      f"{body}\n【资源访问】read_skill_resource 使用相对路径；脚本用 run_skill_script。"
                      "加载不代表已执行，示例不代表本次证据。\n")
         manifest.append({"skill_id": skill_id, "version_id": card.version_id,
-                         "package_hash": card.package_hash, "body_chars": len(body)})
+                         "package_hash": card.package_hash, "body_chars": len(body),
+                         "authorized_tools": authorized, "missing_tools": missing})
+        if requested:
+            parts.append("【工具依赖】当前授权可用：" + json.dumps(authorized, ensure_ascii=False)
+                         + "；缺失或未授权：" + json.dumps(missing, ensure_ascii=False))
     return "\n".join(parts), manifest
 
 

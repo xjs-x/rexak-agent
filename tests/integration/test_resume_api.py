@@ -177,7 +177,7 @@ async def test_unsettled_platform_operation_is_visible_and_requires_acknowledgem
             run_id=run.id,
             session_id=session_row.id,
             tool_call_id=f"call-{uuid.uuid4().hex[:6]}",
-            tool_name="ctfy_call_tool",
+            tool_name="synthetic_control_effect",
             request_digest="d",
             effect_class="side_effecting",
             policy_revision=1,
@@ -188,7 +188,7 @@ async def test_unsettled_platform_operation_is_visible_and_requires_acknowledgem
     snapshot = client.get(f"/api/sessions/{session_row.id}/snapshot")
     assert snapshot.status_code == 200, snapshot.text
     reason = snapshot.json()["runs"][0]["stop_reason"]
-    assert "ctfy_call_tool" in reason and str(operation_id)[:8] in reason
+    assert "synthetic_control_effect" in reason and str(operation_id)[:8] in reason
 
     headers = {"X-Workbench-CSRF": csrf, "Idempotency-Key": f"resume-{uuid.uuid4().hex}"}
     response = client.post(f"/api/runs/{run.id}/resume", headers=headers, json={})

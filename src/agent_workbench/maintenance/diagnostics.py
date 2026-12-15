@@ -7,6 +7,8 @@ import hashlib
 import json
 import re
 import uuid
+from collections import defaultdict
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
@@ -96,8 +98,50 @@ def _record(row: Any, fields: str) -> dict[str, Any]:
     )
 
 
+def _context_input_usage(
+    calls: Sequence[ModelCallRow], requests: Sequence[dict[str, Any]]
+) -> dict[str, Any]:
+    """按调用阶段分别汇总供应商用量与保留的请求准备事件。"""
+    calls_by_phase: dict[str, list[ModelCallRow]] = defaultdict(list)
+    for call in calls:
+        calls_by_phase[call.phase].append(call)
+
+    model_calls = {}
+    for phase, attempts in sorted(calls_by_phase.items()):
+        reported = [attempt.input_tokens for attempt in attempts if attempt.input_tokens is not None]
+        model_calls[phase] = {
+            "attempts": len(attempts),
+            "logical_calls": len({attempt.logical_call_id for attempt in attempts}),
+            "with_reported_input": len(reported),
+            "reported_input_tokens_sum": sum(reported) if reported else None,
+            "reported_input_tokens_peak": max(reported, default=None),
+        }
+
+    estimates_by_phase: dict[str, list[int | None]] = defaultdict(list)
+    for request in requests:
+        estimate = request["estimated_input_tokens"]
+        estimates_by_phase[request["phase"] or "unknown"].append(
+            estimate if type(estimate) is int else None
+        )
+
+    prepared_requests = {}
+    for phase, records in sorted(estimates_by_phase.items()):
+        estimates = [estimate for estimate in records if estimate is not None]
+        prepared_requests[phase] = {
+            "records": len(records),
+            "with_estimate": len(estimates),
+            "estimated_input_tokens_peak": max(estimates, default=None),
+        }
+
+    return {
+        "model_calls_by_phase": model_calls,
+        "retained_prepared_requests_by_phase": prepared_requests,
+    }
+
+
 #: 旧 schema 可能缺少的列 / 表。缺列时必须 `defer` 读取，不能触发懒加载 IO。
 OPTIONAL_COLUMNS: dict[Any, tuple[str, ...]] = {
+    RunRow: ("mission_id",),
     SessionRow: ("owner_id", "execution_mode"),
     ToolOperationRow: ("execution_context", "result_snapshot"),
     ReportVersionRow: ("captured_snapshot",),
@@ -168,7 +212,7 @@ async def collect_run_diagnostic(
             )
 
         run = (
-            await session.execute(select(RunRow).where(RunRow.id == run_id))
+            await session.execute(projection(RunRow).where(RunRow.id == run_id))
         ).scalar_one_or_none()
         if run is None:
             raise LookupError(f"run 不存在：{run_id}")
@@ -178,7 +222,7 @@ async def collect_run_diagnostic(
         runs = (
             (
                 await session.execute(
-                    select(RunRow)
+                    projection(RunRow)
                     .where(RunRow.session_id == run.session_id)
                     .order_by(RunRow.created_at, RunRow.id)
                 )
@@ -442,6 +486,7 @@ async def collect_run_diagnostic(
                             "model_call_id",
                             "logical_call_id",
                             "phase",
+                            "estimated_input_tokens",
                             "status",
                         )
                     }
@@ -601,6 +646,7 @@ async def collect_run_diagnostic(
         "invalid_artifact_references": _safe(invalid_refs),
         "events": events,
         "request_manifests": request_manifests,
+        "context_input": _context_input_usage(calls, request_manifests),
         "pending_model_observations": _safe(pending_observations),
         "audit_artifact_roles": {
             str(row.id): "request_manifest"

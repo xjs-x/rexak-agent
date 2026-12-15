@@ -57,9 +57,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     try:
         async with db.session() as session:
             await assert_business_schema_current(session, settings)
-        yield
+        async with app.state.mcp_server.session_manager.run():
+            yield
     finally:
         # 生命周期成对：启动与关闭都显式处理
+        from agent_workbench.integrations.mcp_runtime import close_clients
+
+        await close_clients()
         await db.close()
 
 
@@ -189,6 +193,20 @@ def create_app() -> FastAPI:
     from agent_workbench.api.worker_evidence import router as worker_evidence_router
 
     app.include_router(worker_evidence_router)
+    from agent_workbench.api.worker_traces import router as worker_traces_router
+
+    app.include_router(worker_traces_router)
+    from agent_workbench.api.mcp import router as mcp_router
+
+    app.include_router(mcp_router)
+    from agent_workbench.api.tool_catalog import router as tool_catalog_router
+
+    app.include_router(tool_catalog_router)
+    from agent_workbench.api.mcp_server import create_mcp_server
+
+    mcp_server, mcp_app = create_mcp_server()
+    app.state.mcp_server = mcp_server
+    app.mount("/mcp", mcp_app)
     from agent_workbench.api.worker_graph import router as worker_graph_router
 
     app.include_router(worker_graph_router, prefix="/api")
