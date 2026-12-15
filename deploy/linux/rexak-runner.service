@@ -1,0 +1,31 @@
+[Unit]
+Description=Rexak existing Agent Runner
+Requires=rexak-infrastructure.service
+After=rexak-infrastructure.service rexak-api.service rexak-worker.service
+StartLimitIntervalSec=120
+StartLimitBurst=5
+
+[Service]
+User=rexak
+Group=rexak
+WorkingDirectory=/opt/rexak-agent
+EnvironmentFile=/etc/rexak-agent/workbench.env
+Environment=PYTHONUTF8=1 PYTHONIOENCODING=utf-8
+ExecStart=/opt/rexak-agent/.venv/bin/python -m agent_workbench.cli runner
+Restart=on-failure
+RestartSec=5
+KillSignal=SIGINT
+TimeoutStopSec=90
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/rexak-workbench /var/log/rexak-agent /etc/rexak-agent/secrets
+MemoryHigh=1G
+MemoryMax=2G
+TasksMax=256
+SyslogIdentifier=rexak-runner
+
+[Install]
+WantedBy=multi-user.target

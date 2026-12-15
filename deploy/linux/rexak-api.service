@@ -1,0 +1,31 @@
+[Unit]
+Description=Rexak API and console
+Requires=rexak-infrastructure.service
+After=rexak-infrastructure.service
+StartLimitIntervalSec=120
+StartLimitBurst=5
+
+[Service]
+User=rexak
+Group=rexak
+WorkingDirectory=/opt/rexak-agent
+EnvironmentFile=/etc/rexak-agent/workbench.env
+Environment=PYTHONUTF8=1 PYTHONIOENCODING=utf-8
+ExecStart=/opt/rexak-agent/.venv/bin/python -m agent_workbench.cli api
+Restart=on-failure
+RestartSec=5
+KillSignal=SIGINT
+TimeoutStopSec=60
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/rexak-workbench /var/log/rexak-agent /etc/rexak-agent/secrets
+MemoryHigh=768M
+MemoryMax=1536M
+TasksMax=256
+SyslogIdentifier=rexak-api
+
+[Install]
+WantedBy=multi-user.target

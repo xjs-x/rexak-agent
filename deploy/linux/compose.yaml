@@ -1,0 +1,53 @@
+name: rexak-agent
+
+services:
+  postgres:
+    image: postgres:16.4-alpine
+    pull_policy: never
+    container_name: rexak-postgres
+    restart: unless-stopped
+    env_file: /etc/rexak-agent/postgres.env
+    environment:
+      TZ: UTC
+      PGTZ: UTC
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    mem_limit: 1g
+    cpus: 1.5
+    pids_limit: 256
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+  kali:
+    extends:
+      file: ../../compose.kali.yaml
+      service: kali
+    build:
+      context: ../..
+      dockerfile: deploy/kali/Dockerfile
+    volumes:
+      - /var/lib/rexak-workbench/kali-docker/authorized_keys:/etc/rexak/authorized_keys:ro
+      - /var/lib/rexak-workbench/kali-docker/executor.env:/etc/rexak/executor.env:ro
+    pull_policy: never
+    mem_limit: 2g
+    cpus: 2.0
+    pids_limit: 512
+
+volumes:
+  postgres-data:
+    name: ${REXAK_POSTGRES_VOLUME:?Set the PostgreSQL volume explicitly}
+  workbench-kali-data:
+    name: ${REXAK_KALI_DATA_VOLUME:?Set the Kali workspace volume explicitly}
+  workbench-kali-hostkeys:
+    name: ${REXAK_KALI_HOSTKEYS_VOLUME:?Set the SSH host-key volume explicitly}

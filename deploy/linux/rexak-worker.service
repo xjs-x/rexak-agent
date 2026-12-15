@@ -1,0 +1,31 @@
+[Unit]
+Description=Rexak Pi A2A Worker
+Requires=rexak-infrastructure.service
+After=rexak-infrastructure.service rexak-api.service
+StartLimitIntervalSec=120
+StartLimitBurst=5
+
+[Service]
+User=rexak
+Group=rexak
+WorkingDirectory=/opt/rexak-agent
+EnvironmentFile=/etc/rexak-agent/workbench.env
+Environment=PYTHONUTF8=1 PYTHONIOENCODING=utf-8
+ExecStart=/opt/rexak-agent/.venv/bin/python scripts/start_ultra_worker.py
+Restart=on-failure
+RestartSec=5
+KillMode=control-group
+TimeoutStopSec=60
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/rexak-workbench
+MemoryHigh=768M
+MemoryMax=1536M
+TasksMax=256
+SyslogIdentifier=rexak-worker
+
+[Install]
+WantedBy=multi-user.target

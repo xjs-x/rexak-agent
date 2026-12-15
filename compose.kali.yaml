@@ -15,7 +15,7 @@ services:
         max-size: "10m"
         max-file: "3"
     ports:
-      - "127.0.0.1:2222:22"
+      - "127.0.0.1:${REXAK_KALI_SSH_PORT:-2222}:22"
     volumes:
       - workbench-kali-data:/home/kali/rexak-agent-data
       - workbench-kali-hostkeys:/var/lib/rexak-ssh

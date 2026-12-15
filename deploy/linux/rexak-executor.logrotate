@@ -1,0 +1,12 @@
+# Match REXAK_KALI_DATA_VOLUME for the installation; never rename an existing volume.
+/var/lib/docker/volumes/rexak-kali-data/_data/executor-service.log {
+    daily
+    maxsize 10M
+    rotate 7
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+    su root root
+}

@@ -1,0 +1,17 @@
+[Unit]
+Description=Rexak PostgreSQL and Kali infrastructure
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/rexak-agent
+ExecStart=/opt/rexak-agent/.venv/bin/python deploy/linux/infrastructure.py start
+ExecStop=/opt/rexak-agent/.venv/bin/python deploy/linux/infrastructure.py stop
+TimeoutStartSec=240
+TimeoutStopSec=120
+
+[Install]
+WantedBy=multi-user.target
