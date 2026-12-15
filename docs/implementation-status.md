@@ -1,5 +1,63 @@
 # 实现状态（P0–P9）
 
+## 2026-12-08：TSecBench v2 独立托管部署
+
+新增 `deploy/tsecbench/` 独立 Docker 镜像、启动入口、模型透传网关和镜像导出工具。
+托管入口复用现有 Ultra Main、Pi Worker、Executor 和串行评测流程，保留每题上限、最终回答提交与任务状态语义。
+默认小米 `mimo-v2.6-pro`，模型配置通过平台环境变量传入。433 个已有运行文件保持原字节，84 条本机任务状态和配置文件保持。
+原桌面入口 API-only 启动通过，Kali 27 文件哈希匹配。最终镜像断网服务验收通过，模型和平台调用均为零；压缩上传包为 767,483,019 字节。
+专项 84 项通过；全量首轮 1491 通过、8 跳过、1 个旧浏览器定位器失败，修正定位器后单项复测通过。产品范围 Ruff、全量及新增部署 Pyright、编码和前端/Worker 构建通过；全仓 Ruff 仍受历史靶场、实验及临时文件违规影响。
+真实平台托管权限、路由、供应商认证、模型和靶场效果均未验证。详见[部署说明](../deploy/tsecbench/README.md)及[验收记录](../reports/tsecbench-hosted/FINAL.md)。
+
+## 2026-11-30：SRC Finding → Verification → Report 成果链路
+
+Main 默认具备 candidate 写入/查询/修订、Worker 原候选转化、原件证据复查和报告生成工具；复用 FindingService、VerificationRow、Artifact、Operation 和 ReportService，无表/迁移及执行协议变更。角色与来源保存在 applicability.src，evidence_refs 保持 ID 数组。证据不足保留 candidate，确认需代码断言及来源核验；报告区分确认与待验证，缺少原始请求时明确说明。原生 Edge 验收展示、版本和导出；真实 Main/Pi Worker 的最终合成实验产生 1 confirmed + 1 candidate 及报告，Mission completed。最终 Python 1475 通过/3 跳过/6 未选，Worker 数据库全组 78 通过，Web 85 通过，恢复测试 46 通过。确认边界及已知限制以[本轮交付](../reports/src-finding-pipeline/FINAL.md)和[测试记录](../reports/src-finding-pipeline/TESTS.md)为准。未恢复固定 Coverage、Assessment、FinishGate，未改变四项 P1 修复或增加 Worker HTTP 能力。
+
+## 2026-11-29：架构升级后四项 P1 已修复
+
+已修正待结算sleep的事件竞争、Main无Job MCP unknown的取消结算、内联观察按实际工作归属检索、MCP owner终结及池对象回收；Worker新MCP加锁检查4→2，保留最终事务及撤权回归。显式sleep仅核对Main叶子，取消仍覆盖整个Mission。最终Python1460通过/3跳过/6未选，Worker65通过、Web84通过，真实模型3个Main Run/2个Worker完成。四项冻结阻塞解除；详情及失败记录见[本轮交付](../reports/architecture-p1-fixes/FINAL.md)。
+
+
+
+## 2026-11-29：通用协作信息流、工具目录、MCP 与显式休眠
+
+**已完成代码实施与真实本地协作验收；能力范围、最终整组数字及负实验见 [交付报告](../reports/architecture-upgrade/FINAL.md) 和 [测试记录](../reports/architecture-upgrade/TESTS.md)。架构决策为 [0032](decisions/0032-collaboration-capabilities-and-explicit-sleep.md)。以下旧日期条目保留当时结论，不覆盖本节。**
+
+- 跨 Worker 过程检索贯通既有 Delegation、Operation、Artifact、可见历史、长正文归档和协作记录；Main/Worker/Web 共用读投影。短摘要按需下钻，原件保留来源、哈希、分页与覆盖限制，不新建 trace 权威表。
+- Worker 可发布普通观察、假设、反证和推断；均为候选。重要变化才进入 MissionEvent。定向 peer 消息复用持久协作日志和原 inbox，真实模型记录已经 consumed，不经 Main 逐条转述、不自动广播。
+- Main 变化摘要进入可替换请求视图，不追加第二份全局历史。真实模型发现显式 sleep 只记状态却不让出；已通过官方 middleware 在完整工具批次后兑现当前 Run 的权威决定，Runner 保留未决结算、无需伪造最终回答。修复后3个 Main Run、两个 Worker 完成、Mission completed。
+- 工具目录派生原 Schema；Main/Pi 按需揭示已授权处理器，Checkpoint/工具声明恢复和压缩通过验证，移除 Schema 重复预算。现有 Execution Template/Skill Script/Executor 保留。
+- MCP 使用官方 SDK：stdio/Streamable HTTP、工具/资源发现、Agent 范围会话、服务角色快照、Operation/Artifact、inline归属和 unknown 不重发；对外 /mcp/ 默认关闭，提供现有领域读取、资源及 pause/cancel/resume，不新增调度器。未实现的 OAuth、旧SSE、订阅和MCP任务创建不标为支持。
+- Skill 原发布/不可变版本/渐进资源保留，可声明已授权工具依赖；缺失项诊断，卸载撤销Skill引入的可见性。未导入 BaiZe 内容。任务台与设置页适配，真实 Edge 操作 MCP 发现/目录成功。
+- 真实 AB 三组均正确，但工件基线也避免了重复外部读取；消息组调用增加。真实 D 的 Schema 明显缩小，总输入却增加。**没有把小样本解释为一般任务成功率、速度或成本提升。**
+- 原桌面入口在隔离数据库/端口、no-recover 下验收；日常数据不变，Kali27文件哈希一致、boot保留、既有任务未停止。没有恢复历史 Mission/Run，未 commit/push。
+
+## 2026-11-26：Worker 共享模型配置修复与任务列表分页
+
+**b-01 中 Mission Worker 的模型配置故障已定位并修复；真实百炼单/双 Worker、工具链路和超过 100 条任务分页均已实际验证。最终全量回归为 `1406 passed / 8 skipped / 0 failed`，日志见 `data/p0-real-4ac2908b/pytest-full-final-20261126.log`。**
+
+- 根因不是模型快照丢失：b-01 的 Run 绑定和 Delegation 授权快照都完整。`src/agent_workbench/api/worker_model.py` 的 `guard(parent, run, row, settings)` 漏传 Mission 行；`guard` 对 Mission 作用域委派要求 `mission`，缺行即进入“Mission 已停止/控制版本失效”冲突。Node Worker 在 A2A 受理后约 0.4 秒得到 409，映射为 `Shared model configuration unavailable`，Pi 模型调用为 0。`worker_skills.py` 有同型缺陷，一并修复。
+- 修复保持原 fail-closed 和凭据边界：每次任务重新解析父 Run 绑定与当前 Key；没有硬编码 Key、A2A 明文凭据、供应商静默回退或模型专用分支。
+- 真实隔离验收（`bailian / deepseek-v4.1-flash-1017`）：单 Worker 与两个并行 Worker 都完成 Pi 请求；两条 `model_calls` 的执行窗口实际重叠约 0.79 秒，结果分别为 `WORKER_REAL_ONE` / `WORKER_REAL_TWO`，Main 后续 Run 读取到两个结果。另有 Worker 经 `pi.bash` 完成一次无害工具执行并通过 Operation 回执。
+- 100 条上限来自前端 `taskReads.ts` 的 `WORK_LIMIT=100` 和原 `DelegationPanel` 默认请求，以及后端 `delegations` 的 `.limit(100)`、Work Item `limit` 硬上限。现已使用 `(created_at, id)` 游标分页：接口返回 `total/loaded/has_more/next_before`，Work Item 接口单独返回活跃项；新工作台与原子任务面板均支持“加载更多”，刷新只合并第一页并保留已加载旧页。新增 105 个 Work Item / 106 个 Delegation 的集成测试和 100+5 的前端分页测试。
+- 原桌面入口 `start-workbench.cmd` 与快捷方式已核对；在没有用户服务占用 8770/8795 时通过该入口启动最新 API、Runner 与 Node Worker。API `/console/` 返回当前构建，Worker `/health` 解析到 `bailian / deepseek-v4.1-flash-1017`。Kali `workbench-kali` 的 27 个已安装 Executor Python 文件与 `reports/tpctf-vps-migration/execution-20261118T164931Z/source-manifest.json` 基线逐个 SHA-256 一致；本轮未改动 Executor。
+- 配置异常 C 目前有 Controller paused-Mission 409 集成测试和 Worker fail-closed/不泄露凭据测试；未组织一次完整的“真实 Main 收到失败事件”走查，不能记为端到端通过。
+- 既有 paused Run 和历史数据保留；未自动恢复 Mission、未访问靶场或赛事 VPS、未提交或清空数据库。
+
+## 2026-11-25：Mission / Main / Worker 生命周期第一阶段
+
+**主链已实现；定向场景、增量迁移、原桌面入口与 Executor 哈希验收已执行。完整回归仍有 1 个非 Mission 的模型设置浏览器用例失败，不能记为全绿。**
+
+- 架构边界与不变量：`docs/decisions/0030-mission-lifecycle-stage1.md`。
+- 证据与未完成项：`docs/mission-stage1-acceptance.md`。
+- 新迁移 `c2f4a91b7d10` 只增加 Mission/事件与可空归属，不回填历史 Run；开发库升级前后记录数一致，旧 Checkpoint ID 与 Artifact 内容哈希保持不变。
+- A–G、暂停/恢复、主动回顾和真实本地 Node/A2A Worker 场景位于 `tests/integration/test_mission_lifecycle.py`。测试使用隔离 PostgreSQL；没有真实模型调用或靶场流量。
+- 第二阶段任务市场、价值排序、Worker 递归创建和共享知识图谱未实现。
+
+## 2026-11-23：纯本地通用 Ultra 清理
+
+CTFy 平台、持续比赛、实例管理与赛事网络/部署入口已从当前源码退役，通用模型重连、执行恢复和 Ultra 架构保留。历史赛事 Run/证据保持只读兼容。以下早期记录是历史验收，不表示退役功能仍可用；本轮真实验证和环境限制见 [实施报告](../reports/tpctf-post-competition-cleanup-implementation.md)。
+
 ## 2026-11-14：RUN-bd74b0 题目定位回退
 
 `The Last 3 Minutes` 在 Agent Track 与 Human-AI Track 使用同一 `AUTHORED-6953BB87`；平台单题接口即使带比赛 ID 仍返回 404，未限定比赛的附件列表返回 403。当前账号在 Agent Track 有 1 个运行中实例，比赛题目列表可读。`ctfy_call_tool` 对单题与附件元数据增加唯一活跃比赛的只读回退，真实令牌只读验证两项均成功。Run 当前暂停，尚未恢复或测试靶机；运行中服务未重载。详见 [排查记录](../reports/run-bd74b0-challenge-lookup-20261114.md)。
@@ -32,7 +90,7 @@ Web、API、仓储、Runner、评测 CLI/GUI 和数据库新行默认值已统�
 
 ## 2026-11-11：CTFy MCP 改为平台令牌授权范围
 
-按用户要求，移除 Rexak 固定比赛 ID、18 工具白名单和实例跨赛道拦截；Main 可发现并调用 CTFy 服务端返回的全部工具，权限交由平台令牌和服务端判断。未声明只读的工具保守按有副作用操作登记，不自动重试。项目 Python 只读实连发现 96 个工具，`list_competitions` 第一页返回 5 条；28 项 CTFy 专项测试、定向 Ruff 和原编码检查通过。Pyright 全树仍有 9 项其他测试类型错误。原入口以 `--no-recover` 重启，Main 工厂装配两个入口，未调用模型或执行比赛操作。完整参赛链路仍未验收。详见[接入说明](ctfy-mcp.md)。
+按用户要求，移除 Rexak 固定比赛 ID、18 工具白名单和实例跨赛道拦截；Main 可发现并调用 CTFy 服务端返回的全部工具，权限交由平台令牌和服务端判断。未声明只读的工具保守按有副作用操作登记，不自动重试。项目 Python 只读实连发现 96 个工具，`list_competitions` 第一页返回 5 条；28 项 CTFy 专项测试、定向 Ruff 和原编码检查通过。Pyright 全树仍有 9 项其他测试类型错误。原入口以 `--no-recover` 重启，Main 工厂装配两个入口，未调用模型或执行比赛操作。完整参赛链路仍未验收。详见[接入说明](../reports/ctfy-mcp-setup-20261111.md)。
 
 ## 2026-11-11：CTFy MCP 接入续验（控制端部署通过，端到端未验收）
 
@@ -42,7 +100,7 @@ Web、API、仓储、Runner、评测 CLI/GUI 和数据库新行默认值已统�
 
 续验补修：凭据及协议错误脱敏、SSE 严格解码/原始字节限额、清理总超时、启动实例赛道约束、只读检查返回 ID 校验，并补充回归用例。定向 Ruff 和 Node 替代编码检查通过；Python 用例未执行。已实际执行原桌面启动脚本，仍被 Python 执行权限阻断；Docker 查询也被当前会话权限拒绝，不能据此判断服务关闭。运行态、Kali 哈希和完整参赛能力仍未验收。
 
-独立 HTTP 客户端真实完成 MCP 握手、96 工具发现及智能体团体赛道查询，队伍注册审核 approved，尚未开赛，未启动靶场或模型。新增 Main 两个 MCP 入口，开放 18 个解题控制面工具，复用原操作身份与工件存储；本机地址、赛道和独立凭据引用已配置。源码定向 Ruff 通过，Python/pytest/原编码检查、类型检查、前端构建及 Kali/桌面入口验收受现有权限或依赖问题阻碍，不能标为已支持或已部署完成。详见[交付记录](../reports/ctfy-mcp-setup-20261111.md)及[配置说明](ctfy-mcp.md)。
+独立 HTTP 客户端真实完成 MCP 握手、96 工具发现及智能体团体赛道查询，队伍注册审核 approved，尚未开赛，未启动靶场或模型。新增 Main 两个 MCP 入口，开放 18 个解题控制面工具，复用原操作身份与工件存储；本机地址、赛道和独立凭据引用已配置。源码定向 Ruff 通过，Python/pytest/原编码检查、类型检查、前端构建及 Kali/桌面入口验收受现有权限或依赖问题阻碍，不能标为已支持或已部署完成。详见[交付记录](../reports/ctfy-mcp-setup-20261111.md)及[配置说明](../reports/ctfy-mcp-setup-20261111.md)。
 
 ## 2026-11-10：Python模型自动重连与评测定向唤醒
 
@@ -608,3 +666,117 @@ Earth 自然目标测试尚未完成：10 次成功 HTTP 操作和 25 个哈希�
 原生 Main 假模型及真实 A2A/Pi/控制端 HTTP 用无害合成图验证了未展示节点查询、跨图关系、证据读取、Main revision 7→8 后 Worker 更新读取及读前后无图写副作用。Kali 已安装 27 个执行端文件与本机哈希一致。按用户本轮指令未部署生产服务、未提交 Git、未进行真实模型或目标实验；不自动进入 P2。
 
 完整文件清单、Prompt 审计、失败修复过程、性能/Token 估算与运行态证据见 [P1 交付报告](../reports/shared-graph-p1/implementation-report.md) 和 [decision 0027](decisions/0027-shared-graph-awareness.md)。
+# 2026-11-19：TPCTF 524 与已解实例收尾
+
+Main 模型调用补充 HTTP 524 自动退避；CTFy 仅在平台确认整题全部答对后，以稳定操作身份自动关闭对应实例并核对回收，后台状态核对不依赖后续模型调用。部分问题答对不会关闭，未知停止结果不盲目重发，历史失败状态保留。VPS 已更新 API/Runner 并核对文件哈希及健康；Windows 完整回归 1386 通过、6 跳过，相关专项 65 通过，VPS CTFy/VPN 单测 42 通过，类型/修改路径 Ruff/编码/前端构建及原入口烟测通过。未新增真实模型或靶场实验，JS/Pi 独立模型重连未改。详见 [交付记录](../reports/tpctf-vps-migration/preliminary/cleanup-repair-20261119.md) 与 [decision 0028](decisions/0028-ctfy-solved-instance-cleanup.md)。
+
+
+
+## 2026-11-26：第二阶段 Work Item 与完成结算修复
+
+已实现：Mission 完成决定先进入 `completing` 结算窗口（决策 Run 仍能完成模型轮次并归档一次，新工具派发被单独拒绝），
+`no_work` 之后按退避安排有限回顾并在用尽后显式进入 `needs_user`，普通/Ultra 模式都装配 Mission 事件交付，
+Worker 取消结算统一使用 Mission 长期执行锚点。新增 `app.work_items`（迁移 `b7c21d9e4f30`，只加列/表/索引），
+Work Item 与 Claim、执行尝试（复用 `agent_delegations.work_item_id`）、Operation 四层身份分离；
+Worker 通过自身工具通道自主创建/认领任务，运行时在 Mission 授权与槽位/操作额度内启动新的 A2A 执行实例。
+
+验证：`tests/integration/test_mission_completion.py`（7）、`test_work_items.py`（9，其中真实 Executor 1 项按需启用）、
+`test_work_item_live_loop.py`（1，真实 API + Node/Pi + 真实 Kali Executor）。真实执行链在本地 Docker Kali
+（`kali-docker-01`）上执行了 `printf` 与 mock Pi 的 bash 操作，回执来自执行台账，原始输出落为 Artifact，
+T2 的 Operation 未记在 T1 名下，`work_item_result` 事件成功唤醒 Main。模型侧为脚本 Main / Pi mock，
+不作为真实模型自主效果证明。历史数据库迁移前已备份（`backups/work-items-<ts>/workbench.dump`），
+升级后 `runs=232`、`artifacts=14711` 与升级前一致；API 与 Runner 以 `--no-recover` 实际启动并核对 `Runner 已启动`。
+
+## 2026-11-26：三阶段架构收尾核对
+
+当前工作树包含独立 Mission 生命周期、Main 休眠和持久事件唤醒、独立 Work Item，以及在同一 Pi 上下文内顺序切换任务的实现。Main 可按需查询 Work Item、执行尝试和证据，普通完成默认只进入记录，全局空闲回顾仍可唤醒 Main。强制图核对默认关闭，Main 保留直接使用工具和判断全局完成的职责。
+
+- 按源码及现有测试核对了七处修复：父 Worker 的 working 刷新不再触发内联结算，Node 按执行归属汇总输出引用，内联切换及重复收尾保留稳定身份，父停止结算包含内联叶操作，调度与空闲判定区分已登记、可启动和受阻工作，Pi 请求视图收缩保留当前任务及证据引用，终态可校验历史可用于初始化新 Agent。本轮实际重跑了 Worker 上下文收缩 4 项和原生 Pi 历史快照 1 项，覆盖普通长会话、重复收缩、活动任务锚点、工具消息配对及新实例的历史初始化。失败或取消后的历史读回和执行控制按源码与已有测试记录核对。
+- tests/integration/test_inline_live_node_kali.py 的验收入口启动隔离 API 与 Node/A2A 测试进程，脚本驱动 Pi 的工具包装器。测试断言父刷新时观察到活跃 T2、两份结果均能归档及 T1/T2 原始输出来源互不混用。交接记录报告本地 Docker Kali 联调 1 passed（45.39 秒），本轮引用历史结果。脚本工具选择与真实模型自主决策分别验收。
+- 本轮实际运行：模型设置专项 2 passed、1 failed、0 skipped。test_model_settings_browser 在等待旧的“模型设置”直接入口时超时 30 秒。当前 AppShell 通过设置页导航，测试加载的 JS 与当前源码重建产物一致。保留原用例及失败事实。Web 73 passed，TypeScript 和 Vite 临时目录构建通过。Worker typecheck 通过。Ruff 在 src、tests、migrations 范围通过，Pyright 0 errors、0 warnings，编码检查 880 个文件通过。
+- 交接记录中的 Worker 全套为 70 passed、1 skipped，Worker 构建通过。当前七项修复之后的 Python 全套无完整结果，本轮仅运行模型设置专项。第三阶段的 1395 passed、1 failed、8 skipped 属于此前版本，不能用于本轮结案。
+- 真实模型自主提出、选择承接方式和完成任务的效果待验。后续本地只读材料实验按用户指定使用百炼 DeepSeek。供应商余额或可用性应以所选绑定的实际请求为准，本轮没有发起真实模型调用。
+
+## 2026-11-26：最终工程复测
+
+三阶段实现及七项修复的源码和历史联调证据见上一节。本轮修复两处测试问题，业务代码保持原状。
+
+- Playwright 模型设置用例改为通过 AppShell 的“身份与范围 / 设置”打开“模型配置”，加载后及刷新后均按现行导航进入同一对话框。保留模型发现、默认模型持久化、密钥隔离、移动宽度和手动编辑等原断言。模型目录集成文件 3 passed，浏览器用例单独复测 1 passed（与前者重叠），模型配置、绑定、供应商拒绝和编码单测定向 30 passed。Python 全量未执行，当前工作树的全量数字和跳过原因待验。
+- Worker 上下文收缩及原生 Pi 历史定向 5 passed，TypeScript 类型检查及临时目录构建通过。Worker 完整套件和真实 Node/A2A/Kali 内联测试未在本轮重跑，上一节联调数字仍属历史记录。
+- Web 图谱测试在比较选择前后的节点坐标前，等待实际画布节点就绪。保留坐标不变和不重复布局的断言。图谱专项 8 passed。最终完整 Vitest 73 passed，TypeScript 类型检查及 Vite 临时目录构建通过。
+- Ruff 在 src、tests、migrations 范围通过，Pyright 0 errors、0 warnings，UTF-8 检查 880 个文件通过。
+- 当前源码 API 生命周期通过，健康和 OpenAPI 均返回 HTTP 200。现有 PostgreSQL 连接正常，已安装 Alembic 版本与源码唯一 head 均为 d4a8f1c26b73。Mission 控制 POST 和 Work Item 列表 GET 正常注册。配置指向的现有 API、Worker 服务在独立探测时未能连接，本轮没有通过桌面入口启动完整运行栈。Runner、Worker 和 Executor 的联合启动待验。
+- 单次请求使用当前已配置的百炼 deepseek-v4.1-flash-1017，HTTP 200，回复 OK，9 输入、2 输出、合计 11 tokens。该绑定不是当前默认，测试显式选择了它，原模型配置未改动。此结果仅验收真实供应商连接，真实模型自主决策和真实任务效果待验。
+
+## 2026-11-26：测评记录和本地工程基线
+
+- [V1/V2 测评记录模板](tsecbench-evaluation-record-template.md)记录平台成绩、运行行为、用量、证据和失败归因。现有运行诊断、Session 用量、Mission 和 Work Item 台账可提供主要统计。逐次 Claim 历史、内联项专属模型用量、完整收缩次数的覆盖有限，缺值保留为未知。
+- 当前 HEAD 为 `94bd7317210ebeb62276554e7d2cafb268adaee2`，分支 `master`，工作树含已跟踪修改及未跟踪实现。核心清单 606 个现存文件，SHA-256 为 `b91c1968bcd9db3aa6a995b43285d2aa5f3a44ac604e3f5c3b6b59accdea054f`。清单取 Git 已跟踪和非忽略未跟踪文件的并集，覆盖 `src`、`worker/src`、`web/src`、`migrations`、`tests`、Python/Worker/Web 包清单及锁文件（`pyproject.toml`、`uv.lock`、`worker/package.json`、`worker/package-lock.json`、`web/package.json`、`web/pnpm-lock.yaml`）、`start-workbench.cmd` 和 `scripts/start_workbench.py`。文件按相对路径排序，每行是“文件 SHA-256、两个空格、路径、LF”，对 UTF-8 清单取总哈希。不含配置密钥、运行数据及构建产物。
+- 本地 Python 3.12.14、Node 24.13.1、uv 0.13.0，源码 Prompt 25。源码迁移 head 为 `d4a8f1c26b73`。本轮 PostgreSQL 连接失败，已安装版本未重新核实。Docker Desktop Linux Engine 管道不存在，配置端口没有可见监听。没有启动完整工作台或执行链路。
+- 本轮复测 Web 73 passed，TypeScript 和 Vite 构建通过。Worker 定向 5 passed，TypeScript 和构建通过。Ruff、Pyright 通过。含集成测试的 Python 定向组合有 33 个 fixture 初始化错误，原因是 PostgreSQL 无法连接。使用独立临时数据根复测纯单测 30 passed。Python 和 Worker 全套、完整启动、真实本地 Executor 联调均无本轮通过记录。
+- 本轮百炼 `deepseek-v4.1-flash-1017` 单次连接返回 HTTP 200 和 OK，9 输入、2 输出、共 11 tokens。绑定指向百炼官方端点，项目使用 `generic` 适配器。该绑定并非当前默认，源码档案的上下文与输出预算分别为 1,000,000 和 393,216；连接检查另用 16 tokens 的输出上限。新会话模型由界面选择，事件唤醒 Run 复制最近 Run 的绑定；独立 Work Item 尝试取 Mission 锚点 Run 的绑定。以上为源码核对，实际 Main/Pi 多智能体模型调用及真实测评效果仍待实测。
+
+### PostgreSQL 恢复后复测
+
+- `workbench-postgres` 已恢复健康。重跑此前停在数据库 fixture 初始化的同一组用例，**33 passed，0 failed，0 skipped**。覆盖模型配置、Worker 模型绑定、供应商错误识别、编码和模型目录集成，其中包括 Playwright 模型设置交互。该数字是定向组合结果。
+- 通过当前源码的 API CLI 在独立回环端口启动临时进程。实际 HTTP 请求确认 `/health`、`/console/`、`/openapi.json` 均为 200，数据库健康，Mission 控制和 Work Item 查询路由已注册。数据库已安装迁移与源码 head 一致，均为 `d4a8f1c26b73`。回收本次临时 API 后，既有服务和历史任务无需变更。
+- 完整 Python 和 Worker 回归、Runner 与 Worker/Executor 联合运行及真实本地执行链路仍无本次通过记录。
+
+### 剩余验收核对
+
+- Python 全套仅执行收集，成功收集 **1411 项**。收集不执行用例，因此没有本轮通过、失败或跳过统计。上一节 33 项仍是定向结果。
+- Worker TypeScript 类型检查及临时目录构建通过。完整 Node 套件未执行，没有本轮测试统计。
+- 只读检查显示 PostgreSQL 容器健康，Kali 容器健康且发布了本地 SSH 端口 `22222`。检查时本机 `8770` 和 `8795` 无监听，也未发现现有 Runner 启动进程。容器健康与 SSH 监听不代表已确认 Executor 应用协议或任务执行。没有启动完整运行栈或恢复既有任务。
+- 验证自主攻防执行的完整用例及联合执行联调超出本轮可执行范围，未取得联通或真实测评放行结论。未观察到由这些未运行项目产生的源码失败。
+
+## 2026-11-28 用户成果页与历史助手上报
+
+- 成果页读取当前任务最近 50 条持久助手上报。摘要、来源文件和 Main 的交付时间分别取自既有协作记录和 MissionEvent。仅有归档文件的协作回执单独展示，已确认发现沿用验证记录。
+- 历史库只读验收中，11 月 27 日较晚的已取消任务返回 3 条候选发现，均有交付回执，均无文件引用。较早的任务返回 0 条。来源文件去重和任务范围过滤由独立 PostgreSQL 测试验证。
+- 定向数据库测试 3 项通过，Web 全套 80 项通过，TypeScript、Pyright、修改范围 Ruff 和 Vite 构建通过。Edge 使用固定业务数据验证了桌面和窄屏刷新、来源文件预览以及已完成任务的归档答复。[桌面截图](../reports/task-results-browser-20261128/results-desktop.png) · [窄屏截图](../reports/task-results-browser-20261128/results-narrow.png)。
+- 运行栈联合启动与 Kali 部署待验。本轮数据仅支持用户侧成果展示结论。
+
+## 2026-11-28 历史请求用量诊断
+
+- `workbench export-run` 在诊断 JSON 中增加 `context_input`。它按阶段汇总模型台账中的尝试数、逻辑调用数、已知输入总量和峰值，也按阶段汇总留存的请求准备估算。供应商未回传的值为 `null`，准备事件的估算独立列出。导出仍使用原有只读快照。
+- 11 月 27 日两次历史运行共校验 169 份请求清单，并与模型台账逐份关联。15:47 任务的 113 次决策请求累计输入 19,362,478，峰值 317,874 tokens。16:17 任务的 52 次决策请求累计输入 7,988,579，峰值 305,934 tokens。另有 3 次和 1 次摘要调用，摘要输入峰值分别为 344,520 和 354,195 tokens。
+- 两次决策峰值请求分别携带 31/13 和 31/24 条状态快照/历史参考。两类内容在最终 Checkpoint 的消息正文字符中合计约占 76.5% 和 69.3%。该比例包含有用内容，计算口径为字符数。
+- 隔离 Python 定向回归 39 项通过。Pi Worker 的上下文与历史用例在隔离库通过 6 项。真实历史库只读验证了诊断字段、压缩归档和交付回执。上下文缩减和实际模型效果暂无改后验收数据。
+
+## 2026-11-28 请求上下文与压缩连续性修复
+
+- 当前状态和历史参考改为请求尾部的临时视图。旧 Checkpoint 中已保存的宿主投影在请求边界过滤，真实模型、用户、工具及事件消息保持原身份和顺序。新响应只提交模型消息，宿主投影留在请求工件清单。
+- 压缩在有效历史视图上计算预算和选择完整轮次，原始被移除消息仍进入不可变归档。摘要首块接续已有工作摘要并获得当前焦点，当前状态重新展示未决问题及完整摘要、历史来源的 Artifact 入口。事件交付 ID 与回执继续使用现有 Checkpoint 语义。
+- 固定 60 轮工具消息重放的尾次估算输入为 154,814 → 8,219 tokens，状态/历史参考共 120 → 2 条，新写入 Checkpoint 的宿主投影 120 → 0。以上为离线估算。旧线程首次过滤时会改变相应缓存前缀，后续固定提示、工具声明和真实历史前缀保持稳定，真实供应商用量与缓存收益待测。
+- 完整 Python 本地回归 1,411 passed、2 skipped、6 deselected。两项跳过为 Windows 符号链接权限，六项排除为真实模型或真实 Executor 实验。Worker 上下文/历史隔离回归 6 passed。Pyright、有效源码范围 Ruff、编码、Worker TypeScript/构建、Web TypeScript/Vite 构建通过。全仓 Ruff 仍有 26,283 项既有问题。
+- 原桌面入口在隔离数据库和凭据目录下实际启动 API 控制台并正常退出。Kali 的 27 个已安装 Python 文件与本机哈希一致，身份及能力核对通过，现有实例保留。前端接口和页面已经兼容此次请求上下文修改。
+- [完整修复及验证记录](../reports/context-continuity-20261128/implementation.md)包含历史口径、重放对比、恢复与事件验证、复杂度审查及限制。真实模型摘要质量和真实任务效果仍待用户实测。
+
+
+## 2026-11-28 自主协作查询与任务台
+
+已增加有界候选发现分页、逐条交付时间、宿主及活跃内联归属，原目标满足程度保留 unknown。修复内联 report_finding 输出引用与后端归属校验。原工作台更名任务台，合并直接委派和持久工作，保留活跃项、历史分页及正确的内联展示。
+
+正式隔离 Runner.serve + bailian/deepseek-v4.1-flash-1017 + 真实 Pi/A2A/Kali 两个 Mission 完成。Main 22 次真实调用，Worker 38 次登记尝试，其中一次取消的用量未知。四条候选发现均交付，独立及内联各完成一项，另两项取消尝试保留。内联两份输出来源及哈希均通过复核。最终 Python 冻结回归 1410 passed、3 skipped、6 deselected；Web 82 passed；Worker 原生隔离数据库 71 passed、1 skipped。全仓 Ruff 历史问题仍未清理。桌面入口隔离 smoke 和 Kali 27 文件哈希一致性检查通过，日常暂停与恢复中任务保持原状态。
+
+详细范围、失败夹具、用量和证据见 [交付验收](../reports/collaboration-20261128/acceptance.md)。上下文投影、缓存及压缩实现本轮未编辑，长期任务质量提升仍待扩大样本验证。
+
+## 2026-11-28 Work Item 原子内联创建
+
+Worker 的既有 work_item 工具新增可选 start_inline=true，在同一事务中创建并绑定当前有效宿主的内联 Attempt。默认创建的独立调度保持原样，旧请求摘要不变；失败共同回滚，重放不会重开已切走或已完成工作。另封堵过期 Claim 下仍有未结算独立 Attempt 的内联接管，并通过真实 PostgreSQL 屏障复现、修复 Mission 收尾与内联通道的宿主/Mission 锁倒置。没有新增表、迁移、状态机或强制模型流程，前端和冻结上下文实现未编辑。
+
+最终隔离 Python 全套 1414 passed、3 skipped、6 deselected；锁顺序修正后定向 31 passed、1 dedicated Executor skip；真实 Node/A2A/Kali 另测 2 passed。Worker 原生隔离 PostgreSQL 72 passed、1 专用 DDL 故障注入跳过；Web 82 passed，类型检查与构建通过。Pyright、有效源码 Ruff、编码检查通过；全仓 Ruff 仍有 26283 项既有问题。
+
+本轮实际 Main 39 次、Worker 62 次真实模型登记调用，使用既有 bailian/deepseek-v4.1-flash-1017 绑定。五个新 Mission 中四个完成；首轮一个在 Worker 完成后因供应商 data_inspection_failed 停留 waiting_user，未重试或恢复。六项持久工作全部完成且各一个 Attempt；六条被接受的候选发现全部交付。最终锁顺序版本另行完整能力链路复验通过，保留一次模型引用宿主工件未回读而被拒绝、随后回读成功的真实记录，不混同自然选择与受控能力测试。
+
+桌面入口最终版本隔离 smoke 通过，日常运行记录保持；Kali 27 文件安装哈希与本机一致，原 boot_id 保持。完整时序、修改范围、失败尝试、调用/Token/缓存统计及可核对证据见 [本轮实施验收](../reports/inline-create-20261128/acceptance.md)。
+
+## 2026-11-29 Work Item 一致性修复与阶段冻结
+
+修复 cancelled 项被 release 重新入队、旧 finish 回执清除另一活跃绑定、内联取消提前终态及宿主撤销后的旧请求写入。Work Item 回调限定现有 step 阶段，写入时复用持锁授权检查。相关路径统一 Session → Mission 取锁前缀，修复三组已复现的锁倒置，并补上直接取消持锁后对已完成 Attempt 的复核。没有新增表、状态、调度器或重试规则。
+
+完整隔离回归 1424 passed、3 skipped、6 deselected。最终 PostgreSQL 专项 16 passed，包括全套收集后补充的正常释放与非法阶段两项。Worker 原生 72 passed、1 专用 DDL 测试跳过，Web 82 passed，真实 Node/A2A/Kali 2 passed。Pyright、有效源码 Ruff、编码、类型检查和构建通过。全仓 Ruff 的 26283 项既有问题保留。
+
+两轮受控真实模型共 Main 24 次、Worker 38 次，两个 Mission 完成，四个持久工作各一次 Attempt 并完成。三条被接受的候选发现全部交付，最终内联输出的哈希及执行来源核验通过。最终版本保留一次模型引用证据被拒绝、随后读取并成功上报的记录。桌面入口隔离验收通过，日常数据记录及 Kali 启动实例保持。
+
+建议阶段性冻结 Work Item 基础机制，进入真实任务能力评估。详细复现、锁序边界、失败记录、用量及测试命令见 [一致性修复交付](../reports/consistency-20261128/acceptance.md)。

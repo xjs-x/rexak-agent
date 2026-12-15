@@ -1,59 +1,33 @@
 # 当前工程架构
 
-本页包含 v1.0 Standard 和 2026-11-03 Ultra 第一阶段；历史研究报告不表示当前可选能力。
+2026-11-23：新任务统一 Ultra。Main 使用官方 LangChain create_agent / LangGraph，按需经 A2A 委派独立 Pi Worker；Main 与 Worker 的目标操作均由 Kali Executor 执行。历史 Standard 和已退役平台运行保留读取，不能恢复旧平台行为。
 
-```mermaid
-flowchart LR
-  UI[React 控制台] --> API[FastAPI]
-  API --> DB[(PostgreSQL)]
-  Runner[Runner / create_agent] --> DB
-  Runner --> Model[模型供应商]
-  Runner --> Dispatch[ToolDispatch]
-  Dispatch --> Executor[Kali Executor]
-  Executor --> Target[授权目标]
-  Executor --> Ledger[(执行台账)]
-  Runner --> CAS[Artifact 原始工件]
-```
+## 执行与权威归属
 
-## 唯一权威与数据流
+Web → FastAPI → 持久化 Command → 独立 Runner → Main。API 不承载模型循环，页面断开不会终止运行。Runner 取得租约、generation 与 control_version，按片段驱动官方图；工具派发和终态提交再次检查围栏。
 
-HTTP 提交用户消息写入指令表；Runner 持有租约后取得指令，以官方 `create_agent` 驱动模型与工具。
-模型请求经过响应恢复、ContextBuilder、Decision Memory 历史参考及 ModelObserver，逐次记录实际供应商尝试。
-WorkingContext 只读组装领域记录；可选参考只改变发送视图，不覆盖原始 ToolMessage 或 Checkpoint。
+Main 通过 delegate_task 创建局部委派。Pi 使用原生 Agent 循环，report_finding 即时回传重要候选发现，完成结果经身份与来源校验存工件。Worker 使用固定控制端回调访问 Kali，不持有 Executor 或主库凭据，不创建下级 Worker。
 
-ToolDispatch 检查参数、能力、Scope、运行所有权和控制版本。`(run_id, tool_call_id)` 决定稳定 Operation，
-相同调用参数冲突被拒绝；Executor 以 Operation 身份复用真实执行结果。未知状态先对账，不能自动重复副作用。
-Job 是执行台账的控制端投影。暂停、取消及恢复均保留原身份和控制 fence。
+LangGraph Checkpoint 是消息、工作摘要、计划/焦点和执行图状态的权威；业务表保存 Run、Command、Operation、委派和领域记录；Executor SQLite Ledger 保存真实执行状态。不得将控制端投影或模型结论当作另一份执行台账。
 
-LangGraph Checkpoint 管执行状态和消息；领域表管业务记录；Executor Ledger 管真实执行状态。
-Session 信息图包含 Entity/Relation，攻击图包含 AttackState/Attempt，唯一真源为 `session_graphs.document`。
-图更新检查来源归属、版本、页确认和租约；模型判断不能写成独立验证的 confirmed 事实。
-图 GET 只检查本地会话与 owner 后读取脱敏数据，不产生页确认、事件、回执或 revision 更新。
+ToolDispatch、OperationRegistry 与 execution/v1 保持稳定操作身份、参数摘要和控制围栏。unknown 先对账，不自动重做副作用；无 Job 的未决控制面操作同样阻断所属 Run。Job/资源核对在后台进行，慢查询不占据其他 Session 的接纳流程。
 
-## 权限与证据
+## 上下文、图与文件
 
-API 只绑定回环地址，Cookie 或访问令牌鉴权；Cookie 写请求要求 CSRF，读请求不要求 CSRF。
-模型生成命令只发往独立 Kali；执行岛没有供应商密钥或数据库凭据。Scope 在控制端及执行岛检查。
-附件先验证大小、类型、归属和可读状态，再进入受限解析/静态分析；原字节存 CAS，预览与模型输入脱敏。
-后台任务、终端与浏览器资源有独立生命周期，模型结束不能冒充资源已经关闭。
+WorkingContext 只读汇集原领域记录、附件目录和执行环境。ContextBuilder 按实际模型绑定组织发送视图；固定系统提示与动态 host_context_update 分开，原 ToolMessage 不因每轮状态刷新而改写。Main 有来源可追溯的摘要链，Decision Memory 只召回同 Session 历史证据，收益仍需真实对照验证。
 
-## 当前功能边界
+双图唯一文档真源为 app.session_graphs.document。Main 可 get_graph/update_graph；Main 与 Pi 共用 graph_overview、graph_query、read_shared_graph，Pi 只读。revision、page_id、来源与权限检查不能替代独立语义验证。
 
-保留 Decision Memory 的检索、引用、预算、可见性去重与未知状态；Standard 保持单 Agent。
-Ultra 按需通过 A2A 委派独立 Pi Agent，支持独立 OpenAI-compatible 模型配置、Session 证据读取及经控制端接入 Kali 的六个 Pi 基础工具；保留确定性 Mock 验收入口。没有第二套 Python 主循环、独立 Planner 或自动业务判成功门禁。工程验收不代表真实靶场效果，范围见 decision 0020–0022。
-旧 passive 重复执行检测、研究配方工具和 Progress streak 运行路径已删除。
-历史配置/Checkpoint 可只读查看，不为恢复旧检测器保留运行入口；旧模式快照映射到 memory。
-历史实验目录仅作研究材料，不能作为当前产品能力或效果证明。
+ArtifactStore 保存原字节和长正文，数据库记录归属、哈希、可读性及来源。普通附件通过材料化/input-files 交付 Main 或 Worker 的 Kali 目录；二进制静态分析与样本执行分开。历史外部附件保持原 source，不改写为用户上传。
 
+## 模型、完成与恢复
 
-## Ultra 第一阶段
+前端模型设置是 Main/Worker 共用配置来源；Worker 从可信回环通道取得父 Run 模型绑定和 Key，密钥不进入 A2A Task、日志、工件或 Kali。传输重连和响应质量恢复是不同层；524/Retry-After、逐物理尝试计费、取消优先和用量未知语义保留。
 
-Session 创建时固定 `standard | ultra`，Run 从数据库复制配置快照。Ultra 主 Agent 继续使用原 create_agent，
-仅扩展工具注册；Standard 不连接或启动 Node。子任务的本地意图和远端 A2A Task 分开持久化，响应丢失只查询原请求，
-不自动重发；Worker 重启保留 unknown，不声称 Pi 无损续跑。父暂停/取消保存清理意图，由独立后台任务核对远端停止。
+普通 Run 在官方自然 END 后归档回答并核对未决工具、Job、等待集合和有限资源。完成不等于目标达成或 Flag 判对。新图不启用旧 FinishGate/Coverage/专用 Verification，旧节点仅用于 checkpoint 兼容。响应恢复耗尽仍保留 checkpoint 并报告失败，不引入另一套循环或任务总时间/费用硬限额。
 
-Worker 固定回环监听并使用服务令牌，独立数据库角色仅访问 ultra_worker schema；不持有 Executor 凭据或主库权限。Goal 第一阶段起使用独立加密模型配置，在后端加载自己的 Provider Key；Key 不进入 A2A 任务或 Executor。
-结果经身份和结构验证后存 CAS，只向主 Agent 返回低信任摘要和引用，不创建 confirmed Finding。
-详见 [decision 0019](decisions/0019-ultra-a2a-pi-stage1.md) 和 [交付报告](../reports/ultra-stage1/implementation-report.md)。
+## 部署边界
 
-Goal 第三阶段通过固定控制端回调、原 Operation/fence 与独立 Worker cwd/Home/临时目录接入 read/bash/edit/write/grep/find，保留 list_evidence/read_evidence。目录隔离沿用 trusted 权限，不是操作系统沙箱；详见 [decision 0022](decisions/0022-ultra-pi-executor-tools.md) 和 [实施报告](../reports/ultra-goal-stage3/implementation-report.md)。
+Windows 原 start-workbench.cmd → Python 启动器 → 本地 PostgreSQL、Docker Kali、API、Runner、Pi Worker。普通任务无需赛事平台、MCP、赛事网络或临时服务器。trusted shell 是可信执行授权，不是操作系统网络沙箱。
+
+deploy/linux 保留通用 Compose、systemd、凭据初始化和合成存储验证模板，数据卷必须显式指定。模板存在不表示本轮已在 Linux 启动或验收。实际清理、备份缺口与测试结果见 [实施报告](../reports/tpctf-post-competition-cleanup-implementation.md)，清理前架构审计仅作历史快照。

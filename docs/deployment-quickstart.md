@@ -13,7 +13,7 @@ uv run python scripts/setup_workbench.py configure --executor-host 192.168.56.10
 uv run python scripts/setup_workbench.py install
 ```
 
-configure 只新建配置和独立令牌，不覆盖旧文件；install 完成本机数据库/前端及 Kali 初始化，不启动模型任务。这是 Standard 的首次安装，`install` 不安装或配置 Ultra Pi Worker。SSH 准备步骤见[完整指南](team-setup.md)。
+configure 只新建配置和独立令牌，不覆盖旧文件；install 完成本机数据库/前端及 Kali 初始化，不启动模型任务。这是基础设施的首次安装，`install` 不安装或配置 Pi Worker；新任务统一 Ultra，仍需完成下节 Worker 配置。SSH 准备步骤见[完整指南](team-setup.md)。
 
 ## 日常启动
 
@@ -27,9 +27,9 @@ configure 只新建配置和独立令牌，不覆盖旧文件；install 完成�
 uv run python scripts/start_workbench.py --check-only
 ```
 
-## 启用 Ultra
+## 配置必需的 Ultra Worker
 
-先完成首次安装，启动 Standard 控制台并保存 Main 所需的模型设置和 Key，再停止启动窗口。在仓库根目录安装 Worker 依赖、构建服务并创建独立配置：
+先完成首次安装，以 API-only 模式启动控制台并保存 Main 所需的模型设置和 Key，再停止启动窗口。在仓库根目录安装 Worker 依赖、构建服务并创建独立配置：
 
 ```powershell
 npm ci --prefix worker

@@ -34,12 +34,14 @@ docker compose -f compose.yaml -f compose.kali.yaml logs kali
 docker compose -f compose.yaml -f compose.kali.yaml build --build-arg KALI_MIRROR=http://mirrors.qlu.edu.cn/kali kali
 ```
 
+Python 软件源也可通过构建参数 `PYPI_INDEX_URL` 显式选择 HTTPS 镜像站，默认仍为 `https://pypi.org/simple`。依赖继续使用 requirements 中的固定版本与 SHA-256，不关闭 TLS 或哈希校验；参数仅用于镜像构建，不改写模型 Provider 配置。
+
 ## 身份、持久化与限制
 
-SSH 发布到宿主机 127.0.0.1:2222；Executor HTTP 只监听容器 127.0.0.1:8791。
+SSH 默认发布到宿主机 127.0.0.1:2222；若 Windows 保留该端口，可在本地 `.env` 设置 `REXAK_KALI_SSH_PORT` 为可用端口，再使用原桌面入口。非默认端口单独保存 `known_hosts-端口`，并与原 Host Key 核对，不覆盖原 `known_hosts`。Executor HTTP 只监听容器 127.0.0.1:8791。
 专用客户端密钥、authorized_keys、Executor token 位于被 Git 忽略的 data/kali-docker。
 主机公钥从本地 Docker 引擎取得并固定；已记录身份变化会拒绝连接，不自动覆盖 known_hosts。
-私钥与该目录应保留在当前用户的受限账户目录；迁往 VPS 后应设置目录 0700、私钥/令牌 0600。
+私钥与该目录应保留在当前用户的受限账户目录；Linux 环境使用目录 0700、私钥/令牌 0600。
 
 workbench-kali-data 卷保存 SQLite、jobs（输出/回执）、Session/Worker 工作区、PTY 日志和浏览器状态。
 workbench-kali-hostkeys 卷保存 SSH 主机密钥。Executor 服务日志写数据卷的 executor-service.log；SSHD 日志使用 Docker 日志管理。
@@ -53,11 +55,11 @@ Executor 以 kali 用户运行；SSHD/引导监督进程以 root 运行。
 默认无 privileged、Docker socket、宿主 PID namespace 或额外 capability。
 512 MiB /dev/shm 用于 Chromium。工作区分目录是逻辑隔离，trusted 模式不是系统安全沙箱。
 安装基础 shell/HTTP、ripgrep、nmap/sqlmap、gcc/binutils/gdb/checksec/patchelf、系统 pwntools/ROPgadget 和 Chromium。
-不包含完整 Kali 工具集、原虚拟机的个人安装、GEF 或桌面 GUI。CTFy WireGuard 是可选部署叠加层，见 [CTFy VPN 部署](ctfy-vpn.md)。
+不包含完整 Kali 工具集、原虚拟机的个人安装、GEF 或桌面 GUI。执行岛不依赖赛事网络或平台凭据。
 调试自己创建的子进程可以测试；附加其它进程、原始网络能力、内核/设备相关工具须按实际需求另验。
 
-VPS 需支持 Docker/Compose、出站依赖下载和题目网络；浏览器与多 Worker 并发所需资源应实测。
-本配置不向执行端注入模型 Key、数据库凭据或 CTFy token。
+运行主机需支持 Docker/Compose 和授权目标网络；浏览器与多 Worker 并发所需资源应实测。
+本配置不向执行端注入模型 Key、数据库凭据。
 
 ## 本地验收（2026-11-12）
 
@@ -85,4 +87,4 @@ uv run python scripts/accept_kali_docker.py --restart-container
 
 生产日常入口会按原规则恢复可恢复任务。只查看历史时使用
 `start-workbench.cmd --executor-docker --api-only --no-recover`。
-以上验收未对原 Kali 虚拟机操作；原 .env 与比赛凭据保持原位置。
+以上验收未对原 Kali 虚拟机操作；原 .env 与运行凭据保持原位置。

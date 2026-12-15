@@ -170,7 +170,7 @@ uv run python scripts/setup_workbench.py configure --executor-host 192.168.56.10
 uv run python scripts/setup_workbench.py install
 ```
 
-安装器依次执行 `docker compose up -d --wait postgres`、`workbench db-init`、前端依赖安装与构建，再构建、部署 Executor，最后检查环境；不创建测试任务。它在指定 Kali 启用 `trusted` 模式，需使用专门的授权测试环境。此步骤完成 **Standard** 部署；Ultra 还需单独安装和配置 Pi Worker。详细过程与更新方法见[部署说明](docs/deployment-quickstart.md)。
+安装器依次执行 `docker compose up -d --wait postgres`、`workbench db-init`、前端依赖安装与构建，再构建、部署 Executor，最后检查环境；不创建测试任务。它在指定 Kali 启用 `trusted` 模式，需使用专门的授权测试环境。此步骤完成基础设施部署；新任务统一使用 Ultra，继续完成 Pi Worker 的安装和配置。详细过程与更新方法见[部署说明](docs/deployment-quickstart.md)。
 
 ### 3. 启动与使用
 
@@ -178,9 +178,9 @@ uv run python scripts/setup_workbench.py install
 .\start-workbench.cmd
 ```
 
-统一入口启动 FastAPI 与独立 Runner，访问 **[http://127.0.0.1:8770/console/](http://127.0.0.1:8770/console/)**。已有桌面 **Rexak Agent** 快捷方式继续使用同一脚本。配置了 Ultra Worker 时，此入口也会启动并检查 Worker。关闭网页不停止任务，在启动窗口按 `Ctrl+C` 停止本次服务。
+统一入口启动 FastAPI 与独立 Runner，访问 **[http://127.0.0.1:8770/console/](http://127.0.0.1:8770/console/)**。已有桌面 **Rexak Agent** 快捷方式继续使用同一脚本。新任务统一使用 Ultra，此入口会启动并检查已配置的 Worker；历史 Standard 记录只读。关闭网页不停止任务，在启动窗口按 `Ctrl+C` 停止本次服务。
 
-### 4. 启用 Ultra（可选）
+### 4. 配置必需的 Ultra Worker
 
 先完成上述安装，启动控制台并在「模型设置」保存所用供应商的模型 Key，然后停止启动窗口。在仓库根目录运行：
 
