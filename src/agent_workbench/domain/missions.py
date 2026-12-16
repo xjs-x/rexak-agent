@@ -36,10 +36,10 @@ MISSION_COMPLETING = "completing"
 MISSION_COMPLETED = "completed"
 MISSION_OPEN_STATES = {MISSION_ACTIVE}
 
-#: 连续无有效工作的重启上限；达到后显式进入 needs_user，而不是无声静默。
-IDLE_REVIEW_LIMIT = 3
-#: 无工作回顾的退避间隔（秒），按轮次取用；不构成高频轮询。
-IDLE_REVIEW_DELAYS = (60.0, 300.0, 900.0)
+#: 存在后台 Worker/WorkItem 但全部静止后最多自动复核 1 次；纯单轮空结束或超限后直接进入 needs_user。
+IDLE_REVIEW_LIMIT = 1
+#: 无工作回顾的退避间隔（秒），保留供显式多轮策略使用；不构成高频轮询。
+IDLE_REVIEW_DELAYS = (60.0,)
 
 
 def completion_decision_owned_by(mission: MissionRow | None, run_id: UUID) -> bool:
@@ -394,9 +394,15 @@ async def _schedule_idle_review(db: AsyncSession, mission: MissionRow, run_id: U
     if mission.idle_signature != signature:
         mission.idle_signature = signature
         mission.idle_rounds = 0
+    total_workers = await db.scalar(
+        select(func.count()).select_from(AgentDelegationRow).where(
+            AgentDelegationRow.mission_id == mission.id,
+        )
+    )
+    had_async_work = bool(total_workers or open_work_items)
     rounds = int(mission.idle_rounds or 0)
-    if rounds >= IDLE_REVIEW_LIMIT:
-        # 不再制造新的唤醒；把"无自动后续来源"明确记录为需要用户输入。
+    if rounds >= IDLE_REVIEW_LIMIT or (rounds == 0 and not had_async_work):
+        # 纯无后台工作的自然结束或复核轮次用尽：不再制造自唤醒，直接进入 needs_user。
         mission.main_state = "needs_user"
         mission.next_review_at = None
         await append_event(

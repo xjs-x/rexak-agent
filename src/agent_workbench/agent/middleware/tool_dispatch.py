@@ -159,7 +159,7 @@ class ToolDispatchMiddleware(AgentMiddleware[AgentGraphState, RunContext]):
         if reason:
             return _tool_message(request, reason)
 
-        # 3) 所有权复核
+        # 3-4.5) 在单次只读数据库会话内完成所有权、Run 状态与 Mission 闸门检查
         async with toolbox.db.session() as db:
             alive = await is_current_owner(
                 db,
@@ -167,44 +167,37 @@ class ToolDispatchMiddleware(AgentMiddleware[AgentGraphState, RunContext]):
                 owner=toolbox.owner,
                 generation=toolbox.owner_generation,
             )
-        if not alive:
-            return _tool_message(
-                request,
-                "本 run 的运行所有权已转移，该工具调用**未执行**。"
-                "所有权变化意味着旧 owner 的响应不再派发。",
-            )
-
-        # 4) 暂停/取消：让被拦下的 tool_call 组形成合法终结结果
-        async with toolbox.db.session() as db:
+            if not alive:
+                return _tool_message(
+                    request,
+                    "本 run 的运行所有权已转移，该工具调用**未执行**。"
+                    "所有权变化意味着旧 owner 的响应不再派发。",
+                )
             run = (
                 await db.execute(select(RunRow).where(RunRow.id == toolbox.run_id))
             ).scalar_one_or_none()
-        if run is not None:
-            status = RunStatus(run.status)
-            if status in {RunStatus.CANCELLING, RunStatus.CANCELLED}:
-                return _tool_message(
-                    request,
-                    "运行已进入取消流程，该工具调用**未执行**。"
-                    "已开始的工具会单独核对结果；未开始的不会开始。",
-                )
-            if status in {RunStatus.PAUSING, RunStatus.PAUSED}:
-                return _tool_message(
-                    request,
-                    "运行已进入暂停流程，该工具调用**未执行**。"
-                    "恢复后可以继续推进；已在运行的工具不会被杀死。",
-                )
-
-        # 4.5) Mission 闸门：已作出完成决定（completing/completed）或已关闭的 Mission
-        # 不再派发任何新工具。决策 Run 仍可继续模型轮次并归档最终回复（见 Runner）。
-        if run is not None and run.mission_id is not None:
-            async with toolbox.db.session() as db:
-                mission = await db.get(MissionRow, run.mission_id)
-            if mission is not None and mission.status != "active":
-                return _tool_message(
-                    request,
-                    f"Mission 当前状态为 {mission.status}，不再接受新的工具操作；"
-                    "该调用**未执行**。请直接给出最终回复，或等待用户新的指令。",
-                )
+            if run is not None:
+                status = RunStatus(run.status)
+                if status in {RunStatus.CANCELLING, RunStatus.CANCELLED}:
+                    return _tool_message(
+                        request,
+                        "运行已进入取消流程，该工具调用**未执行**。"
+                        "已开始的工具会单独核对结果；未开始的不会开始。",
+                    )
+                if status in {RunStatus.PAUSING, RunStatus.PAUSED}:
+                    return _tool_message(
+                        request,
+                        "运行已进入暂停流程，该工具调用**未执行**。"
+                        "恢复后可以继续推进；已在运行的工具不会被杀死。",
+                    )
+                if run.mission_id is not None:
+                    mission = await db.get(MissionRow, run.mission_id)
+                    if mission is not None and mission.status != "active":
+                        return _tool_message(
+                            request,
+                            f"Mission 当前状态为 {mission.status}，不再接受新的工具操作；"
+                            "该调用**未执行**。请直接给出最终回复，或等待用户新的指令。",
+                        )
 
         # 5) 控制版本复核：**过期模型响应中的工具不得自动执行**（§4.3）
         #

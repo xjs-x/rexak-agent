@@ -303,7 +303,7 @@ async def run_command(
     output_limit_action: str = "preserve_process",
     description: str = "",
     completion_role: Literal["work", "resource"] = "work",
-    strict_shell: bool = True,
+    strict_shell: bool = False,
     expected_files: list[str] | None = None,
 ) -> str:
     """
@@ -313,7 +313,7 @@ async def run_command(
 
     Args:
         command: shell 文本（支持管道、重定向、多行与 heredoc）。与 argv 二选一。
-        strict_shell: 默认启用 Bash errexit/pipefail，缺少命令、管道失败会停止。预期无匹配请用 if/显式处理退出码；确需原 Shell 语义可设 false。argv 不受此参数影响。
+        strict_shell: 默认 false，保留标准 Bash 语义与真实退出码；设为 true 时启用 Bash `errexit/pipefail`（缺命令或管道上游非零时提前终止）。argv 不受此参数影响。
         expected_files: 可选，声明相对 cwd 的关键产物（最多32个）；结束时核对存在且非空，结果见 resource.diagnostics。不能证明内容正确或新生成。
         argv: 参数数组，**不**经过 shell 拼接，适合带空格/特殊字符的参数。
         cwd: 工作目录（相对本会话工作区；默认工作区根）。
@@ -377,7 +377,7 @@ async def run_script(
     output_limit_action: str = "preserve_process",
     description: str = "",
     completion_role: Literal["work", "resource"] = "work",
-    strict_shell: bool = True,
+    strict_shell: bool = False,
     expected_files: list[str] | None = None,
 ) -> str:
     """
@@ -391,7 +391,7 @@ async def run_script(
         code: 脚本正文；与 path 二选一。会作为版本化脚本落盘后执行。
         path: 工作区内脚本路径；执行端取受理时刻的**只读快照**，不受随后修改影响。
         params_json: 参数 JSON 字符串；作为 stdin 传给脚本（不是拼进代码）。
-        strict_shell: Shell 脚本默认 errexit/pipefail；Python/Node 不受影响。
+        strict_shell: 默认 false；设为 true 时对 Shell 脚本启用 `errexit/pipefail`（Python/Node 不受影响）。
         expected_files: 相对 cwd 的关键产物，结束后检查存在且非空，见 resource.diagnostics。
         cwd/ env/ background/ wait_ms/ execution_timeout_seconds/ output_limit_action/ description:
             与 run_command 相同。

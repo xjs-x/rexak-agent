@@ -26,7 +26,16 @@ def settings_for_run(settings: Settings, snapshot: dict) -> Settings:
         assistance = "memory"  # historical snapshot: retain memory, retire detector
     if assistance not in {"off", "memory"}:
         raise ValueError("Run 的 history_assistance_mode 无效")
-    updates: dict[str, object] = {"decision_memory_mode": mode, "history_assistance_mode": assistance}
+    updates: dict[str, object] = {
+        "decision_memory_mode": mode,
+        "history_assistance_mode": assistance,
+        "task_planning_enabled": bool(snapshot.get("task_planning_enabled", True)),
+        "graph_per_round_sync": bool(snapshot.get("graph_per_round_sync", True)),
+    }
+    if "task_planning_enabled" in snapshot and not isinstance(snapshot["task_planning_enabled"], bool):
+        raise ValueError("Run 的 task_planning_enabled 无效")
+    if "graph_per_round_sync" in snapshot and not isinstance(snapshot["graph_per_round_sync"], bool):
+        raise ValueError("Run 的 graph_per_round_sync 无效")
     if assistance != "off":
         updates["decision_memory_mode"] = "current"
     if settings.history_assistance_force_off:
@@ -66,6 +75,10 @@ class Settings(BaseSettings):
     session_graph_enabled: bool = True
     graph_attack_enabled: bool = True
     graph_sync_interval: int = Field(default=5, ge=1)
+    #: 新 Run 默认不在每轮模型调用前自动执行图同步（按需通过 get_graph 读取）；历史 Run 快照缺省时保留兼容回退。
+    graph_per_round_sync: bool = False
+    #: 新 Run 默认不向模型注入 update_plan 计划协议；历史 Run 快照缺省时保留兼容回退。
+    task_planning_enabled: bool = False
     #: 是否允许宿主为维护图状态强制一个"只允许图工具"的模型轮次。
     #: 默认关闭：图是工作资料，读取与更新由模型按需决定，不消耗独立决策轮次。
     graph_bounded_review: bool = False
@@ -74,7 +87,7 @@ class Settings(BaseSettings):
     # 仅新 Run 快照采用；缺少快照的旧 Run 固定走 current。
     decision_memory_mode: Literal["current", "blackboard_v1"] = "current"
     # 新建 Run 固定保存；不改变工具集合或执行授权。旧研究开关只兼容旧 Run。
-    history_assistance_mode: Literal["off", "memory"] = "memory"
+    history_assistance_mode: Literal["off", "memory"] = "off"
     history_assistance_force_off: bool = False
     history_assistance_memory_limit: int = Field(default=3, ge=1, le=8)
     history_assistance_input_bytes: int = Field(default=16 * 1024, ge=2048, le=128 * 1024)
@@ -89,9 +102,9 @@ class Settings(BaseSettings):
     # ---------- Work Item（共享任务市场的最小持久资源边界）----------
     #: Mission 内同时存在的执行尝试上限；认领/启动在同一行锁下核对，避免重复承诺。
     mission_work_item_slots: int = Field(default=2, ge=1, le=8)
-    #: 单个 Work Item 可用的 Executor 操作次数上限（可精确计数的额度）。
+    #: 单个 Work Item 可用的 Executor 操作次数上限（按真实执行操作计数）。
     #: Token 用量仍只能事后汇总；未上报即为 unknown，不冒充预算精确性。
-    work_item_max_operations: int = Field(default=32, ge=1, le=512)
+    work_item_max_operations: int = Field(default=64, ge=1, le=512)
     #: 明确的启动失败最多重新安排几次；结果不明不自动重试。
     work_item_max_attempts: int = Field(default=2, ge=1, le=5)
     #: 认领租期；过期后其它 Worker 可认领，但旧尝试的 Operation 身份不变。
@@ -134,7 +147,7 @@ class Settings(BaseSettings):
     secret_store_path: Path = Path("~/.workbench/secrets.json")
 
     # ---------- 上下文与并发（可调资源初值）----------
-    context_trigger_ratio: float = 0.6
+    context_trigger_ratio: float = 0.7
     # 兼容旧配置文件；内置模型的请求预算以官方版本化档案为准，不再读取这两个旧字段。
     output_reserve_tokens: int | None = Field(default=None, exclude=True)
     #: 兼容旧环境变量；请求与恢复输出额度均以模型官方档案为准。
@@ -173,7 +186,7 @@ class Settings(BaseSettings):
     run_lease_seconds: int = 60
     lease_heartbeat_seconds: int = 15
     segment_step_threshold: int = 40
-    segment_decision_rounds: int = Field(default=4, ge=1, le=5)
+    segment_decision_rounds: int = Field(default=12, ge=1, le=20)
     #: 后台任务唤醒巡检间隔。等待期间**不调用模型**，只按这个间隔核对远端状态。
     #: 这是资源初值，不是任务总时长限制。
     job_wakeup_interval_seconds: float = 3.0

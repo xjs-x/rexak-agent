@@ -18,7 +18,13 @@ from agent_workbench.contracts.delegation import WorkerResult
 from agent_workbench.contracts.enums import ErrorCode
 from agent_workbench.contracts.errors import ApiError
 from agent_workbench.contracts.worker_evidence import WorkerEvidenceRequest
-from agent_workbench.evidence.artifacts import ArtifactError, ArtifactStore
+from agent_workbench.evidence.artifacts import (
+    ArtifactError,
+    ArtifactStore,
+    decode_text_preview,
+    is_target_evidence_artifact,
+    is_textual_media_type,
+)
 from agent_workbench.evidence.redaction import redact_api_value
 from agent_workbench.execution.a2a_worker import A2AWorkerClient
 from agent_workbench.persistence.db import Database
@@ -73,19 +79,27 @@ def verified_source(store: ArtifactStore, row: ArtifactRow) -> bytes:
 
 
 def read_view(store: ArtifactStore, row: ArtifactRow, offset: int, limit: int) -> dict[str, Any]:
-    """Hash the exact bytes rendered, then redact the complete bounded source before paging."""
-    mime = row.media_type.partition(";")[0].strip().lower()
-    if not (mime.startswith("text/") or mime.endswith(("+json", "+xml")) or mime in {"application/json", "application/xml", "application/javascript"}):
+    """Hash the exact bytes rendered, applying redaction only to non-target artifacts."""
+    if not is_textual_media_type(row.media_type):
         raise ValueError("unsupported_media_type")
     raw = verified_source(store, row)
-    text = raw.decode("utf-8")  # No guessing or replacement decoding of external evidence.
-    view = str(redact_api_value(text)).encode("utf-8")
+    target_evidence = is_target_evidence_artifact(
+        source_operation_id=row.source_operation_id,
+        captured_by_identity=row.captured_by_identity,
+        sensitivity=row.sensitivity,
+        summary=row.summary,
+    )
+    decoded, decode_status, encoding_note = decode_text_preview(raw, content_type=row.media_type)
+    rendered = decoded if target_evidence else str(redact_api_value(decoded))
+    view = rendered.encode("utf-8")
     if offset > len(view) or (offset < len(view) and view[offset] & 0xC0 == 0x80):
         raise ValueError("invalid_view_byte_offset")
     end = min(len(view), offset + limit)
     while end > offset and end < len(view) and view[end] & 0xC0 == 0x80:
         end -= 1
-    return {**source_metadata(row), "view": "redacted_utf8_v1", "view_sha256": hashlib.sha256(view).hexdigest(),
+    return {**source_metadata(row), "view": "target_utf8_v1" if target_evidence else "redacted_utf8_v1",
+        "view_sha256": hashlib.sha256(view).hexdigest(), "decode_status": decode_status,
+        **({"encoding_note": encoding_note} if encoding_note else {}),
         "offset": offset, "returned_bytes": end - offset, "next_offset": end,
         "view_total_bytes": len(view), "truncated": end < len(view), "text": view[offset:end].decode("utf-8")}
 

@@ -158,7 +158,14 @@ def default_selection(
         "coverage": "第一阶段停止维护 Coverage 协议，仅保留历史读取。",
     }
     if capabilities is None:
-        return ToolSelection(knowledge=not cfg.blind_test, graph=cfg.session_graph_enabled, legacy_memory=not cfg.session_graph_enabled, skills=True, disabled_reasons=reasons)
+        return ToolSelection(
+            task=cfg.task_planning_enabled,
+            knowledge=not cfg.blind_test,
+            graph=cfg.session_graph_enabled,
+            legacy_memory=not cfg.session_graph_enabled,
+            skills=True,
+            disabled_reasons=reasons,
+        )
 
     execution_declared = bool(capabilities.execution)
     trusted = capabilities.execution_mode == "trusted" and execution_declared
@@ -190,7 +197,10 @@ def default_selection(
             reasons["terminals"] = capabilities.execution_reason("pty") or "PTY 能力不可用"
 
     return ToolSelection(
-        knowledge=not cfg.blind_test, graph=cfg.session_graph_enabled, legacy_memory=not cfg.session_graph_enabled,
+        task=cfg.task_planning_enabled,
+        knowledge=not cfg.blind_test,
+        graph=cfg.session_graph_enabled,
+        legacy_memory=not cfg.session_graph_enabled,
         command=command_ok,
         terminals=pty_ok,
         environment=execution_declared,

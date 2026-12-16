@@ -1,5 +1,9 @@
 from agent_workbench.contracts.identity import ScopeRule, ScopeSnapshot
-from agent_workbench.domain.instruction_scope import instruction_hosts, scope_from_instructions
+from agent_workbench.domain.instruction_scope import (
+    instruction_hosts,
+    instruction_targets,
+    scope_from_instructions,
+)
 from agent_workbench.domain.scope import ScopePolicy
 
 
@@ -73,3 +77,33 @@ def test_automatic_rules_use_existing_executor_protocol_without_expanding_other_
         assert policy.check(url) == url
     with pytest.raises(PolicyDenied):
         policy.check("http://outside.example.test/")
+
+
+def test_bare_domains_and_explicit_wildcards_in_instruction_mode():
+    texts = [
+        "目标 example.com，同时授权 *.api.example.com",
+        "不要访问 blocked.example.com，例如 demo.example.com，参考 README.md 和 script.py",
+    ]
+    scope = scope_from_instructions(ScopeSnapshot(mode="instruction"), texts)
+    policy = ScopePolicy(scope)
+    assert policy.is_allowed("https://example.com/")
+    assert not policy.is_allowed("https://sub.example.com/")
+    assert policy.is_allowed("https://v1.api.example.com/")
+    assert not policy.is_allowed("https://blocked.example.com/")
+    assert not policy.is_allowed("https://demo.example.com/")
+    assert "readme.md" not in instruction_hosts(texts)
+    assert "script.py" not in instruction_hosts(texts)
+
+
+def test_exclusions_references_attachments_and_valid_domain_tlds():
+    assert instruction_hosts(["目标 example.test，测试附件 payload.php 和 challenge.go"]) == [
+        "example.test"
+    ]
+    assert instruction_targets(["参考 *.demo.test 的写法，目标 example.test"]) == [
+        ("example.test", False)
+    ]
+    assert instruction_hosts(["仅测试 example.test，不允许访问 blocked.example.test"]) == [
+        "example.test"
+    ]
+    assert instruction_hosts(["目标 example.so"]) == ["example.so"]
+    assert instruction_hosts(["目标 example.zip"]) == ["example.zip"]

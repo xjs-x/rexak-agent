@@ -353,7 +353,15 @@ async def create_run(
     supplied = config_snapshot.get("execution_mode", mode.value)
     if supplied != mode:
         raise ApiError(ErrorCode.CONFLICT, "Run 模式必须与创建时的 Session 模式一致")
-    config_snapshot = {**config_snapshot, "execution_mode": mode.value}
+    from agent_workbench.config.settings import get_settings
+
+    cfg = get_settings()
+    config_snapshot = {
+        "task_planning_enabled": cfg.task_planning_enabled,
+        "graph_per_round_sync": cfg.graph_per_round_sync,
+        **config_snapshot,
+        "execution_mode": mode.value,
+    }
     row = RunRow(
         session_id=session_id,
         objective=objective,

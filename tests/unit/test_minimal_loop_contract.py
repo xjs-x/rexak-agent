@@ -37,10 +37,14 @@ def test_new_state_and_default_graph_do_not_activate_legacy_protocols():
     )
     selected = default_selection(Settings())
     tools = build_tools(selected)
+    tool_names = {item.name for item in tools}
     assert {"record_lead", "record_observation", "propose_finding", "record_weakness"}.isdisjoint(
-        {item.name for item in tools}
+        tool_names
     )
-    legacy_names = {item.name for item in build_tools(replace(selected, graph=False, legacy_memory=True))}
+    assert "update_plan" not in tool_names
+    legacy_names = {
+        item.name for item in build_tools(replace(selected, graph=False, legacy_memory=True, task=True))
+    }
     assert "update_plan" in legacy_names
     assert {"record_lead", "record_observation", "propose_finding", "record_weakness"}.isdisjoint(
         legacy_names

@@ -43,8 +43,45 @@ async def graph_context(
                         receipt={"rounds": row.completed_rounds},
                     )
                 )
-        # Reconcile durable job/operation projections even when the original UI event was lost.
-        # Stable fingerprints identify source revisions, not execution ordering; Session events order them.
+        due = row.completed_rounds >= row.next_sync_round
+        view: dict[str, Any] = {
+            "revision": row.revision,
+            "rounds": row.completed_rounds,
+            "reviewed_seq": row.reviewed_seq,
+            "sync_due": due,
+            "note": "必要时 get_graph 主动召回；图是工作资料，不改变授权或自然结束。",
+        }
+        toolbox.graph_sync_snapshot = None
+        window_id = f"review:{row.completed_rounds}" if due and not force_page else None
+        active = None
+        bounded = getattr(toolbox.settings, "graph_bounded_review", False)
+        if not force_page and bounded:
+            active = (
+                (
+                    await db.execute(
+                        select(SessionGraphReceiptRow)
+                        .where(
+                            SessionGraphReceiptRow.session_id == toolbox.session_id,
+                            SessionGraphReceiptRow.request_id.like("review:%"),
+                        )
+                        .order_by(SessionGraphReceiptRow.created_at.desc())
+                    )
+                )
+                .scalars()
+                .first()
+            )
+        if not force_page and bounded and active and active.receipt.get("status") == "active":
+            window_id = active.request_id
+        if not force_page:
+            toolbox.graph_review_window_id = window_id if bounded else None
+        if (
+            not due
+            and not force_page
+            and not toolbox.settings.graph_inject_every_round
+            and toolbox.graph_review_window_id is None
+        ):
+            return view
+        # Reconcile durable job/operation projections only when assembling a graph page.
         from agent_workbench.contracts.events import EventType
         from agent_workbench.observability.events import append_event
 
@@ -88,42 +125,6 @@ async def graph_context(
                     )
                 )
         await db.flush()
-        due = row.completed_rounds >= row.next_sync_round
-        view: dict[str, Any] = {
-            "revision": row.revision,
-            "rounds": row.completed_rounds,
-            "reviewed_seq": row.reviewed_seq,
-            "sync_due": due,
-            "note": "必要时 get_graph 主动召回；图是工作资料，不改变授权或自然结束。",
-        }
-        toolbox.graph_sync_snapshot = None
-        window_id = f"review:{row.completed_rounds}" if due and not force_page else None
-        active = (
-            (
-                await db.execute(
-                    select(SessionGraphReceiptRow)
-                    .where(
-                        SessionGraphReceiptRow.session_id == toolbox.session_id,
-                        SessionGraphReceiptRow.request_id.like("review:%"),
-                    )
-                    .order_by(SessionGraphReceiptRow.created_at.desc())
-                )
-            )
-            .scalars()
-            .first()
-        )
-        bounded = getattr(toolbox.settings, "graph_bounded_review", False)
-        if not force_page and bounded and active and active.receipt.get("status") == "active":
-            window_id = active.request_id
-        if not force_page:
-            toolbox.graph_review_window_id = window_id if bounded else None
-        if (
-            not due
-            and not force_page
-            and not toolbox.settings.graph_inject_every_round
-            and toolbox.graph_review_window_id is None
-        ):
-            return view
         # delivery receipts distinguish omitted syncs from physical model retries.
         delivery_key = f"delivery:{row.completed_rounds}:{row.reviewed_seq}"
         delivery = await db.get(

@@ -33,7 +33,12 @@ from agent_workbench.persistence.repositories import (
     ExecutionResourceRepository,
     ToolJobRepository,
 )
-from agent_workbench.persistence.tables import ExecutionResourceRow, RunRow, ToolOperationRow
+from agent_workbench.persistence.tables import (
+    ExecutionResourceRow,
+    RunRow,
+    ToolJobRow,
+    ToolOperationRow,
+)
 from agent_workbench.tools.execution_dispatch import (
     build_envelope,
     dispatch_operation,
@@ -599,6 +604,7 @@ async def export_execution_output(
                 )
             ).scalars()
         )
+        job_row = await db.get(ToolJobRow, resolved)
         resource = await db.get(ExecutionResourceRow, resolved)
         if (
             resource is not None
@@ -608,12 +614,45 @@ async def export_execution_output(
             origin = await db.get(ToolOperationRow, resource.origin_operation_id)
             if origin is not None and origin.session_id == toolbox.session_id:
                 sources.add(origin.operation_id)
+    job_terminal = (
+        (job_row is not None and job_row.state in {"succeeded", "exited"})
+        or (resource is not None and resource.state in {"succeeded", "exited", "closed"})
+    )
+    if not job_terminal and hasattr(toolbox.executor, "execution_resource"):
+        try:
+            remote_status = await toolbox.executor.execution_resource(str(resolved))
+        except (ExecutorConnectionError, ExecutorProtocolError, ExecutorRejected):
+            remote_status = {}
+        if isinstance(remote_status, dict) and remote_status.get("state") in {
+            "succeeded",
+            "exited",
+            "closed",
+        }:
+            job_terminal = True
+    metadata_known = bool(snapshot.get("collection_metadata_known", False))
+    complete_capture = (
+        max(0, offset) == 0
+        and bool(snapshot.get("at_current_end", False))
+        and metadata_known
+        and job_terminal
+        and not bool(snapshot.get("missing_ranges"))
+        and not bool(snapshot.get("missing_ranges_truncated"))
+    )
+    completeness = "complete" if complete_capture else "partial"
+    is_truncated = not complete_capture
     source_operation_id = next(iter(sources)) if len(sources) == 1 else None
     stored = toolbox.artifacts.write_bytes(data, media_type="application/octet-stream")
     artifact_id = uuid5(
-        toolbox.session_id, f"execution-output:{resolved}:{stream}:{offset}:{stored.sha256}"
+        toolbox.session_id,
+        f"execution-output:{resolved}:{stream}:{offset}:{completeness}:{stored.sha256}",
     )
+    summary_prefix = "完整快照" if complete_capture else "部分快照"
     async with toolbox.db.transaction() as db:
+        source_op = (
+            await db.get(ToolOperationRow, source_operation_id, with_for_update=True)
+            if source_operation_id is not None
+            else None
+        )
         repository = ArtifactRepository(db)
         if await repository.get(artifact_id) is None:
             await repository.create(
@@ -627,12 +666,20 @@ async def export_execution_output(
                 sensitivity="internal",
                 availability="available",
                 captured_at=stored.captured_at,
-                summary=f"资源 {resolved} {stream} 已存字节 {offset}:{snapshot['next_offset']} 的不可变快照",
+                truncated=is_truncated,
+                summary=f"资源 {resolved} {stream} 已存字节 {offset}:{snapshot['next_offset']} 的{summary_prefix}",
             )
+        if source_op is not None and source_op.session_id == toolbox.session_id:
+            artifact_str = str(artifact_id)
+            existing_refs = list(source_op.result_artifact_ids or [])
+            if artifact_str not in existing_refs:
+                source_op.result_artifact_ids = [*existing_refs, artifact_str]
     return _result(
         {
             **{k: v for k, v in snapshot.items() if k != "data_base64"},
             "artifact_id": str(artifact_id),
+            "truncated": is_truncated,
+            "completeness": completeness,
         },
         "原始日志区间已保存为不可变工件",
         resolved,

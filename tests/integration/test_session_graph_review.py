@@ -31,7 +31,9 @@ def decision(index):
 
 async def ready(database, unique_name):
     box = await fixture(database, unique_name)
-    box.settings = database.settings.model_copy(update={"graph_bounded_review": False})
+    box.settings = database.settings.model_copy(
+        update={"graph_bounded_review": False, "graph_per_round_sync": True}
+    )
     box.graph_sync_snapshot = None
     box.working_context = None
     return box

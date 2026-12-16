@@ -63,6 +63,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         # 生命周期成对：启动与关闭都显式处理
         from agent_workbench.integrations.mcp_runtime import close_clients
 
+        pool = getattr(app.state, "worker_executor_pool", None)
+        if pool is not None:
+            await pool.close_all()
         await close_clients()
         await db.close()
 
@@ -213,8 +216,10 @@ def create_app() -> FastAPI:
     from agent_workbench.api.worker_model import router as worker_model_router
 
     app.include_router(worker_model_router)
+    from agent_workbench.api.worker_tools import WorkerExecutorPool
     from agent_workbench.api.worker_tools import router as worker_tools_router
 
+    app.state.worker_executor_pool = WorkerExecutorPool()
     app.include_router(worker_tools_router)
     from agent_workbench.api.worker_skills import router as worker_skills_router
 

@@ -316,6 +316,116 @@ class ArtifactStore:
         return str(target.relative_to(self._root))
 
 
+def strip_control_chars(text: str) -> str:
+    """去除会干扰终端/日志的控制字符（保留 \\n \\t）。"""
+    return "".join(ch for ch in text if ch in "\n\t" or unicodedata.category(ch) != "Cc")
+
+
+def is_textual_media_type(content_type: str) -> bool:
+    """规范解析 MIME（忽略 charset 等参数），判断是否为文本类载体。"""
+    mime = content_type.partition(";")[0].strip().lower()
+    return (
+        mime.startswith("text/")
+        or mime.endswith(("+json", "+xml"))
+        or mime
+        in {
+            "application/json",
+            "application/xml",
+            "application/javascript",
+            "application/x-javascript",
+            "application/x-www-form-urlencoded",
+        }
+    )
+
+
+def declared_charset(content_type: str) -> str | None:
+    match = re.search(r"charset\s*=\s*['\"]?([A-Za-z0-9._-]+)", content_type, re.IGNORECASE)
+    return match.group(1).strip() if match else None
+
+
+def _trim_incomplete_utf8_tail(raw: bytes) -> tuple[bytes, bool]:
+    try:
+        raw.decode("utf-8")
+        return raw, False
+    except UnicodeDecodeError as exc:
+        if exc.reason == "unexpected end of data" and exc.end == len(raw) and len(raw) - exc.start <= 3:
+            return raw[: exc.start], True
+        raise
+
+
+def decode_text_preview(
+    raw: bytes,
+    *,
+    content_type: str = "text/plain",
+    truncated: bool = False,
+) -> tuple[str, str, str | None]:
+    """宽容解码外部文本预览，区分声明编码、UTF-8 截断裁剪、猜测编码与替换解码。
+
+    返回 `(preview_text, decode_status, encoding_note)`；二进制类型不强行解码。
+    """
+    if not is_textual_media_type(content_type):
+        return (
+            "",
+            "binary",
+            f"二进制内容（media_type={content_type}），未转换为文本。",
+        )
+
+    charset = declared_charset(content_type)
+    if charset and charset.lower() not in {"utf-8", "utf8"}:
+        try:
+            decoded = raw.decode(charset)
+            return strip_control_chars(decoded), f"declared:{charset}", None
+        except (UnicodeDecodeError, LookupError):
+            pass
+
+    try:
+        if truncated:
+            trimmed_raw, trimmed = _trim_incomplete_utf8_tail(raw)
+            return (
+                strip_control_chars(trimmed_raw.decode("utf-8")),
+                "utf8_tail_trimmed" if trimmed else "utf8",
+                None,
+            )
+        return strip_control_chars(raw.decode("utf-8")), "utf8", None
+    except UnicodeDecodeError:
+        pass
+
+    if not charset or charset.lower() not in {"utf-8", "utf8"}:
+        try:
+            decoded = raw.decode("gb18030")
+            return (
+                strip_control_chars(decoded),
+                "guessed_gb18030",
+                "原文非合法 UTF-8，按常见中文编码 GB18030 猜测预览（非声明编码）；原始字节已保留为工件。",
+            )
+        except UnicodeDecodeError:
+            pass
+
+    return (
+        strip_control_chars(raw.decode("utf-8", errors="replace")),
+        "lossy_utf8_replace",
+        "原文包含非 UTF-8 字节，已使用替换字符提供可读预览；原始字节已保留为工件。",
+    )
+
+
+def is_target_evidence_artifact(
+    *,
+    source_operation_id: object | None,
+    captured_by_identity: str | None,
+    sensitivity: str | None,
+    summary: str | None = None,
+) -> bool:
+    """区分被测目标/执行原件输出与控制端内部元数据/请求记录。"""
+    if sensitivity == "secret":
+        return False
+    identity = captured_by_identity or ""
+    if identity.startswith(("worker-request:", "worker-evidence:", "pi-worker:", "pi-visible:")):
+        return False
+    if source_operation_id is not None:
+        return True
+    return not identity and bool(summary and summary.startswith("资源 "))
+
+
 def redact_text(text: str) -> str:
     """按字段/路径脱敏（§10）。返回的文本仅用于展示与模型摘要。
 
@@ -324,7 +434,7 @@ def redact_text(text: str) -> str:
     令牌本身反而留在结果里（这正是本项目单元测试抓到过的泄漏）。
     """
     # 去除会干扰终端/日志的控制字符（保留 \n \t）
-    cleaned = "".join(ch for ch in text if ch in "\n\t" or unicodedata.category(ch) != "Cc")
+    cleaned = strip_control_chars(text)
     # 1) 先打掉认证方案后的令牌本体
     masked = _BEARER_PATTERN.sub(lambda m: f"{m.group(1)} <redacted>", cleaned)
     # 2) 再按字段名打码值；保留字段名便于理解结构

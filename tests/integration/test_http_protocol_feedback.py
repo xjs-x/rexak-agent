@@ -75,8 +75,10 @@ async def test_cookie_creation_reuse_change_and_raw_evidence(local_http):
         assert cookies[0]['value_id'] == b['http_hops'][0]['request_cookies'][0]['value_id']
         assert cookies[0]['value_id'] != c['http_hops'][0]['request_cookies'][0]['value_id']
         text = json.dumps([a, b, c])
-        for secret in ['COOKIE_SECRET', 'SECOND_SECRET', 'DIFFERENT_SECRET', 'REQUEST_SECRET', 'RESPONSE_SECRET']:
-            assert secret not in text
+        for request_secret in ['DIFFERENT_SECRET', 'REQUEST_SECRET']:
+            assert request_secret not in text
+        for response_secret in ['COOKIE_SECRET', 'SECOND_SECRET', 'RESPONSE_SECRET']:
+            assert response_secret in json.dumps(a['response_headers'])
         assert ['x-tech', 'mock-server'] in a['response_headers']
         assert len([h for h in a['response_headers'] if h[0] == 'set-cookie']) == 2
         assert 'COOKIE_SECRET' in json.dumps(first.headers)  # Raw immutable evidence unchanged.

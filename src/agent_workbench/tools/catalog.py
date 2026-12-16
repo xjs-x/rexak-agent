@@ -13,10 +13,52 @@ from pydantic import Field
 
 from agent_workbench.agent.context import RunContext
 
+_DEFERRED_EXACT = frozenset({
+    "list_execution_templates",
+    "get_execution_template",
+    "register_execution_template",
+    "run_execution_template",
+    "browser_login",
+    "browser_press",
+    "browser_screenshot",
+    "browser_download",
+    "list_test_identities",
+    "get_graph",
+    "update_graph",
+    "graph_overview",
+    "graph_query",
+    "read_shared_graph",
+    "review_finding_evidence",
+    "generate_report",
+    "search_attachment",
+    "edit_file_batch",
+    "glob_files",
+    "search_files",
+    "search_evidence",
+    "search_history",
+    "session_info",
+    "list_jobs",
+    "wait_for_resources",
+    "set_execution_duty",
+    "list_execution_duties",
+    "cancel_execution_duty",
+    "start_monitor",
+    "export_execution_output",
+    "shell_resize",
+    "shell_list",
+    "list_work_items",
+    "get_work_item",
+    "list_worker_traces",
+    "search_worker_traces",
+    "get_worker_trace",
+    "unload_skill",
+    "read_skill_resource",
+    "run_skill_script",
+})
+
 
 def is_deferred(name: str) -> bool:
-    return name.startswith(("binary_", "browser_", "mcp__")) or name in {
-        "list_execution_templates", "get_execution_template", "register_execution_template", "run_execution_template"}
+    return name.startswith(("binary_", "mcp__")) or name in _DEFERRED_EXACT
 
 
 def descriptors(tools) -> list[dict]:
@@ -37,9 +79,9 @@ def catalog_tool(tools):
 
     @tool
     async def search_tools(runtime: ToolRuntime[RunContext], query: str = "", load_names: Annotated[list[str], Field(max_length=20)] | None = None,
-                           offset: Annotated[int, Field(ge=0)] = 0, limit: Annotated[int, Field(ge=1, le=20)] = 10,
-                           load_results: bool = False) -> Command:
-        """按关键词相关度搜索授权工具，可用英文用途/工具名；空query分页浏览。load_names只加载/返回指定项；否则非空query配合load_results=true加载本页（建议limit=3）。原始Schema下一轮生效，不执行或扩权。"""
+                           offset: Annotated[int, Field(ge=0)] = 0, limit: Annotated[int, Field(ge=1, le=20)] = 5,
+                           load_results: bool = True) -> Command:
+        """按关键词相关度搜索授权工具，可用英文用途/工具名；空query分页浏览。默认自动加载本页匹配工具（load_results=true），或用 load_names 指定名称加载；原始 Schema 下一轮生效，不执行或扩权。"""
         if not offset >= 0 or not 1 <= limit <= 20 or len(load_names or []) > 20:
             raise ValueError("invalid_tool_catalog_page")
         missing = set(load_names or []) - by_name.keys()

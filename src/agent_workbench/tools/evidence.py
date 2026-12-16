@@ -19,6 +19,11 @@ from agent_workbench.agent.context import RunContext
 from agent_workbench.contracts.enums import ArtifactAvailability, ErrorCode, OperationStatus
 from agent_workbench.contracts.tool import ArtifactRef, ToolError, ToolResult
 from agent_workbench.domain.execution_provenance import execution_provenance
+from agent_workbench.evidence.artifacts import (
+    decode_text_preview,
+    is_target_evidence_artifact,
+    is_textual_media_type,
+)
 from agent_workbench.evidence.redaction import redact_api_value
 from agent_workbench.persistence.tables import ArtifactRow
 from agent_workbench.tools.runtime import Toolbox
@@ -114,53 +119,59 @@ async def read_artifact(
     total = int(row.byte_size)
     truncated = bounded_offset + len(raw) < total
 
-    mime = row.media_type.partition(";")[0].strip().lower()
-    if mime.startswith("text/") or mime.endswith(("+json", "+xml")) or mime in {
-        "application/json",
-        "application/xml",
-        "application/javascript",
-    }:
-        try:
-            text = raw.decode("utf-8")
-            encoding_note = None
-        except UnicodeDecodeError as exc:
-            text = ""
-            encoding_note = (
-                f"该段不是合法 UTF-8（首个非法位置 {exc.start}）。未做猜测性解码；"
-                "请按工件声明的字符集处理或下载原件。"
-            )
+    target_evidence = is_target_evidence_artifact(
+        source_operation_id=row.source_operation_id,
+        captured_by_identity=row.captured_by_identity,
+        sensitivity=row.sensitivity,
+        summary=row.summary,
+    )
+    is_execution_log_snapshot = (
+        target_evidence
+        and row.media_type == "application/octet-stream"
+        and (row.summary or "").startswith("资源 ")
+    )
+    if is_textual_media_type(row.media_type) or is_execution_log_snapshot:
+        text, decode_status, encoding_note = decode_text_preview(
+            raw,
+            content_type="text/plain" if is_execution_log_snapshot else row.media_type,
+            truncated=truncated,
+        )
+        if is_execution_log_snapshot and not encoding_note:
+            encoding_note = f"执行输出文本预览（decode_status={decode_status}，原始字节保持不变）。"
     else:
         text = ""
         encoding_note = (f"二进制内容（media_type={row.media_type}），未转换为文本。"
                          "已有执行结果可能在 Operation 元数据中，可用 search_history(kind=operation, query=source_operation_id) 读取；无需重新请求目标。")
 
     provenance = await execution_provenance(toolbox, row)
+    payload = redact_api_value({
+        **({"execution_provenance": provenance} if provenance is not None else {}),
+        "artifact_id": str(row.id),
+        "media_type": row.media_type,
+        "byte_size": total,
+        "sha256": row.sha256,
+        "sensitivity": row.sensitivity,
+        "captured_at": row.captured_at.isoformat(),
+        "captured_by_identity": row.captured_by_identity,
+        "source_url": row.source_url,
+        "source_operation_id": str(row.source_operation_id)
+        if row.source_operation_id
+        else None,
+        "view": "target_text" if target_evidence else "redacted_text",
+        "offset": bounded_offset,
+        "returned_bytes": len(raw),
+        "truncated": truncated,
+        "encoding_note": encoding_note,
+        "note": (
+            "目标输出与执行原件视图保留原始协议信息；哈希只证明内容一致性，不证明任何漏洞结论。"
+            if target_evidence
+            else "本视图已按字段脱敏；哈希只证明内容一致性，不证明任何漏洞结论。如需原始字节，请明确说明用途。"
+        ),
+    })
+    payload["text"] = text if target_evidence else redact_api_value(text)
     return _ok(
-        redact_api_value({
-            **({"execution_provenance": provenance} if provenance is not None else {}),
-            "artifact_id": str(row.id),
-            "media_type": row.media_type,
-            "byte_size": total,
-            "sha256": row.sha256,
-            "sensitivity": row.sensitivity,
-            "captured_at": row.captured_at.isoformat(),
-            "captured_by_identity": row.captured_by_identity,
-            "source_url": row.source_url,
-            "source_operation_id": str(row.source_operation_id)
-            if row.source_operation_id
-            else None,
-            "view": "redacted_text",
-            "offset": bounded_offset,
-            "returned_bytes": len(raw),
-            "truncated": truncated,
-            "encoding_note": encoding_note,
-            "text": text,
-            "note": (
-                "本视图已按字段脱敏；哈希只证明内容一致性，不证明任何漏洞结论。"
-                "如需原始字节，请明确说明用途。"
-            ),
-        }),
-        f"读取工件 {row.id} 的脱敏视图（{len(raw)}/{total} 字节）",
+        payload,
+        f"读取工件 {row.id}（{len(raw)}/{total} 字节）",
     )
 
 

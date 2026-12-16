@@ -33,10 +33,10 @@ def completed_model_message(state: Any) -> AIMessage | None:
 
 
 class SegmentMiddleware(AgentMiddleware[AgentGraphState, RunContext]):
-    def __init__(self, completed_round_limit: int = 4) -> None:
+    def __init__(self, completed_round_limit: int = 12) -> None:
         super().__init__()
-        if not 1 <= completed_round_limit <= 5:
-            raise ValueError("锁定 middleware 拓扑在 60 个图步数内每片段允许 1–5 个完整决策轮次")
+        if not 1 <= completed_round_limit <= 20:
+            raise ValueError("锁定 middleware 拓扑在 260 个图步数内每片段允许 1–20 个完整决策轮次")
         self.completed_round_limit = completed_round_limit
 
     @hook_config(can_jump_to=["end"])

@@ -47,7 +47,7 @@ async def test_at_least_three_segments_keep_plan_history_and_never_replay_tools(
     middleware = build_agent_middleware(
         model,
         ModelBinding(profile()),
-        get_settings(),
+        get_settings().model_copy(update={"segment_decision_rounds": 4}),
         [record_local_operation],
         default_price_catalog(),
     )
@@ -201,3 +201,59 @@ async def test_uncommitted_or_wrong_run_yield_is_rejected():
             cast(Any, run),
             cast(Any, task),
         )
+
+
+async def test_twenty_rounds_with_legacy_bridges_fit_recursion_limit(settings):
+    calls: list[int] = []
+
+    @tool
+    def noop_step(index: int) -> str:
+        """记录步进序号。"""
+        calls.append(index)
+        return str(index)
+
+    model = ScriptedChatModel(
+        responses=[
+            *[tool_call("noop_step", {"index": index}, f"call-{index}") for index in range(20)],
+            final_text("完成20轮最大拓扑验证"),
+        ]
+    )
+    middleware = build_agent_middleware(
+        model,
+        ModelBinding(profile()),
+        get_settings().model_copy(update={"segment_decision_rounds": 20}),
+        [noop_step],
+        default_price_catalog(),
+        legacy_finish_checkpoint=True,
+        legacy_skill_checkpoint=True,
+        legacy_protocol_checkpoint=True,
+    )
+    run = SimpleNamespace(id=uuid4(), session_id=uuid4(), objective="最大拓扑验证", config_snapshot={})
+    config = {"configurable": {"thread_id": str(uuid4())}, "recursion_limit": SEGMENT_RECURSION_LIMIT}
+    initial = next_input_state(
+        session_id=run.session_id, run_id=run.id, objective=run.objective, user_message=run.objective
+    )
+    async with open_checkpointer_connection(settings) as connection:
+        graph = create_agent(
+            model=model,
+            tools=[noop_step],
+            middleware=middleware,
+            state_schema=AgentGraphState,
+            checkpointer=AsyncPostgresSaver(connection),
+        )
+        first = await graph.ainvoke(cast(Any, initial), cast(Any, config))
+        assert first["segment_yield_reason"] == "completed_round_budget"
+        second = await graph.ainvoke(
+            cast(
+                Any,
+                {
+                    "segment_index": 1,
+                    "segment_completed_rounds": 0,
+                    "segment_yield_reason": None,
+                    "last_completed_model_message_id": None,
+                },
+            ),
+            cast(Any, config),
+        )
+        assert second["messages"][-1].content == "完成20轮最大拓扑验证"
+    assert len(calls) == 20

@@ -41,7 +41,11 @@ from agent_workbench.contracts.http import (
 from agent_workbench.contracts.planning import planning_digest
 from agent_workbench.contracts.tool import ArtifactRef, ToolError, ToolResult
 from agent_workbench.domain.scope import ScopeViolation, TargetMappingRequired
-from agent_workbench.evidence.artifacts import contains_secret_marker, redact_text
+from agent_workbench.evidence.artifacts import (
+    decode_text_preview,
+    is_textual_media_type,
+    strip_control_chars,
+)
 from agent_workbench.execution.client import (
     ExecutorConnectionError,
     ExecutorProtocolError,
@@ -122,54 +126,31 @@ async def _store_response_artifacts(
     return refs
 
 
-def _preview_text(raw: bytes, content_type: str, limit: int) -> tuple[str, bool]:
-    """生成给模型看的可读预览。
-
-    非法 UTF-8 **不做** GBK/Latin-1 兜底猜测，返回明确编码说明（§16.3）。
-    """
+def _preview_text(raw: bytes, content_type: str, limit: int) -> tuple[str, bool, str | None]:
+    """生成给模型看的可读预览（保留目标协议与正文原貌，非 UTF-8 提供宽容预览）。"""
     chunk = raw[:limit]
     truncated = len(raw) > limit
-    textual = content_type.startswith("text/") or content_type in {
-        "application/json",
-        "application/xml",
-        "application/javascript",
-        "application/x-www-form-urlencoded",
-    }
-    if not textual:
+    if not is_textual_media_type(content_type):
         return (
             f"[二进制响应] content-type={content_type} 字节数={len(raw)}；原始字节已保存为工件。",
             truncated,
+            None,
         )
-    try:
-        return redact_text(chunk.decode("utf-8")), truncated
-    except UnicodeDecodeError as exc:
-        return (
-            f"[编码问题] 响应体前 {len(chunk)} 字节不是合法 UTF-8（首个非法位置 {exc.start}）；"
-            "已保留原始字节为工件，未做猜测性解码。",
-            truncated,
-        )
+    text, _status, note = decode_text_preview(chunk, content_type=content_type, truncated=truncated)
+    return text, truncated, note
 
 
 def _protocol_feedback(payload: dict[str, Any]) -> dict[str, Any]:
-    """Project raw evidence to a readable view; retain duplicate headers."""
+    """Project raw target response headers & hops for the testing agent without over-redacting."""
+
     def headers(items: list[Any]) -> list[list[str]]:
-        result = []
-        for name, value in items:
-            key = str(name).lower()
-            if key in {"set-cookie", "cookie", "authorization", "proxy-authorization"}:
-                value = "<redacted; see cookie equality labels>" if "cookie" in key else "<redacted>"
-            elif contains_secret_marker(str(name)):
-                value = "<redacted>"
-            else:
-                value = redact_text(str(value))
-            result.append([str(name), str(value)])
-        return result
+        return [[strip_control_chars(str(name)), strip_control_chars(str(value))] for name, value in items]
 
     hops = []
     for hop in payload.get("protocol_hops", []):
         hops.append({
             **{k: hop.get(k) for k in ("method", "status_code", "request_cookies", "response_cookies", "cookie_id_scope")},
-            "url": redact_text(str(hop.get("url", ""))),
+            "url": strip_control_chars(str(hop.get("url", ""))),
             "headers": headers(hop.get("headers", [])),
         })
     return {"response_headers": headers(payload.get("headers", [])), "http_hops": hops}
@@ -593,12 +574,14 @@ async def run_http_request(
         if status is OperationStatus.SUCCEEDED:
             raw = await _read_body_preview(toolbox, receipt.job_id, payload)
             if raw is not None:
-                preview, truncated = _preview_text(
+                preview, truncated, encoding_note = _preview_text(
                     raw,
                     str(payload.get("content_type") or ""),
                     toolbox.settings.inline_output_limit_bytes,
                 )
                 data["body_preview"] = preview
+                if encoding_note:
+                    data["encoding_note"] = encoding_note
         if payload.get("decode_error"):
             data["decode_error"] = payload["decode_error"]
     if status in {OperationStatus.FAILED, OperationStatus.UNKNOWN}:

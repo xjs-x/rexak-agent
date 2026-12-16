@@ -41,6 +41,7 @@ from agent_workbench.persistence.tables import (
     RunRow,
     SessionRow,
     ToolOperationRow,
+    WorkItemRow,
 )
 from agent_workbench.runtime.commands import submit_control
 from agent_workbench.runtime.recovery import recover_stale_runs
@@ -489,7 +490,23 @@ async def test_public_mission_control_http_supports_sleeping_standard_session(
 
 
 async def test_g_idle_mission_gets_one_review_without_infinite_wakeup(database, settings):
-    _, run_id, mission_id, _ = await make_mission(database, settings)
+    session_id, run_id, mission_id, _ = await make_mission(database, settings)
+    async with database.transaction() as db:
+        db.add(
+            WorkItemRow(
+                id=uuid4(),
+                mission_id=mission_id,
+                session_id=session_id,
+                objective="async-review-item",
+                origin_kind="worker",
+                idempotency_key=f"idle-item-{uuid4()}",
+                request_digest="a" * 64,
+                state="queued",
+                budget_state="exhausted",
+                operations_used=1,
+                max_operations=1,
+            )
+        )
     await finalize_sleep(database, settings, run_id)
     async with database.session() as db:
         event = await db.scalar(select(MissionEventRow).where(MissionEventRow.mission_id == mission_id))

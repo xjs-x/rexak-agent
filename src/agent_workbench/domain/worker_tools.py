@@ -10,7 +10,7 @@ import logging
 from contextlib import asynccontextmanager
 from pathlib import PurePosixPath
 from time import perf_counter
-from typing import Any
+from typing import Any, cast
 from uuid import UUID, uuid5
 
 from sqlalchemy import select
@@ -24,7 +24,7 @@ from agent_workbench.contracts.skill_package import encode_package, safe_skill_p
 from agent_workbench.contracts.worker_tools import WorkerToolRequest
 from agent_workbench.domain.scope import ScopePolicy
 from agent_workbench.domain.worker_evidence import guard
-from agent_workbench.evidence.artifacts import ArtifactStore
+from agent_workbench.evidence.artifacts import ArtifactStore, decode_text_preview
 from agent_workbench.execution.a2a_worker import A2AWorkerClient
 from agent_workbench.execution.client import (
     ExecutorClient,
@@ -63,6 +63,14 @@ def tool_signature(secret: str, delegation_id: UUID, value: WorkerToolRequest) -
     return hmac.new(secret.encode(), f"tools:v1:{delegation_id}:{value.task_id}:{value.worker_id}:{value.context_id}".encode(), hashlib.sha256).hexdigest()
 
 
+def authenticate_worker_tool_request(
+    settings: Settings, delegation_id: UUID, value: WorkerToolRequest, bearer: str
+) -> None:
+    secret = settings.ultra_worker_token or read_worker_config(settings).get("token", "")
+    if len(secret) < 24 or not hmac.compare_digest(bearer, tool_signature(secret, delegation_id, value)):
+        raise ApiError(ErrorCode.UNAUTHENTICATED, "Worker 工具凭据无效")
+
+
 @asynccontextmanager
 async def open_executor(settings: Settings):
     tunnel = SshTunnel(settings)
@@ -86,9 +94,7 @@ class WorkerToolService:
         self.db, self.settings, self.executor = db, settings, executor
 
     async def handle(self, delegation_id: UUID, value: WorkerToolRequest, bearer: str) -> dict[str, Any]:
-        secret = self.settings.ultra_worker_token or read_worker_config(self.settings).get("token", "")
-        if len(secret) < 24 or not hmac.compare_digest(bearer, tool_signature(secret, delegation_id, value)):
-            raise ApiError(ErrorCode.UNAUTHENTICATED, "Worker 工具凭据无效")
+        authenticate_worker_tool_request(self.settings, delegation_id, value, bearer)
         async with A2AWorkerClient(self.settings) as a2a:
             remote = await a2a.lookup(delegation_id)
         if (not remote or remote.get("task_id") != value.task_id or remote.get("worker_id") != str(value.worker_id)
@@ -140,14 +146,14 @@ class WorkerToolService:
                     current.cancel_requested = True
                 current.authorization_snapshot = {**current.authorization_snapshot, "execution_revoked": True}
         attribution = await self._resolve_attribution(row, value)
-        if self.executor is None:
-            async with open_executor(self.settings) as client:
-                return await self._handle(
-                    client, row, run, parent, value, mission=mission, attribution=attribution
-                )
-        return await self._handle(
-            self.executor, row, run, parent, value, mission=mission, attribution=attribution
-        )
+        if self.executor is not None or value.phase == "finish":
+            return await self._handle(
+                self.executor, row, run, parent, value, mission=mission, attribution=attribution
+            )
+        async with open_executor(self.settings) as client:
+            return await self._handle(
+                client, row, run, parent, value, mission=mission, attribution=attribution
+            )
 
     async def _resolve_attribution(
         self, row: AgentDelegationRow, value: WorkerToolRequest
@@ -168,7 +174,7 @@ class WorkerToolService:
             raise ApiError(ErrorCode.CONFLICT, "内联尝试与当前活跃 Worker 身份不一致")
         return attempt
 
-    async def _handle(self, client: ExecutorClient, row: AgentDelegationRow, run: RunRow, parent: SessionRow, value: WorkerToolRequest, *, mission: MissionRow | None, attribution: AgentDelegationRow | None = None) -> dict[str, Any]:
+    async def _handle(self, client: ExecutorClient | None, row: AgentDelegationRow, run: RunRow, parent: SessionRow, value: WorkerToolRequest, *, mission: MissionRow | None, attribution: AgentDelegationRow | None = None) -> dict[str, Any]:
         async def control_check(*_args):
             async with self.db.session() as db:
                 current = await db.get(AgentDelegationRow, row.id)
@@ -186,7 +192,7 @@ class WorkerToolService:
         box = Toolbox(run_id=run.id, session_id=parent.id, owner=run.owner or "worker-cleanup",
             owner_generation=run.owner_generation, settings=self.settings, db=self.db,
             scope=ScopePolicy(ScopeSnapshot.model_validate(row.authorization_snapshot.get("scope") or {})),
-            executor=client, artifacts=ArtifactStore(self.settings), spans=SpanRecorder(), locks=ResourceLocks(self.settings),
+            executor=cast(ExecutorClient, client), artifacts=ArtifactStore(self.settings), spans=SpanRecorder(), locks=ResourceLocks(self.settings),
             control_version=int(row.authorization_snapshot.get("control_version", 0)), control_check=control_check,
             execution_delegation_id=str(row.id), execution_delegation_revision=1,
             identity_id=UUID(row.authorization_snapshot["identity_id"]) if row.authorization_snapshot.get("identity_id") else None,
@@ -194,13 +200,22 @@ class WorkerToolService:
         record_row = attribution or row
         root_key = namespace(record_row.id, value.tool_call_id)
         if value.phase == "settle":
+            assert client is not None
             return {"settled": await settle_worker(self.db, self.settings, row, client, cancel=bool(value.arguments.get("cancel")))}
         workspace = ""
         if value.phase in {"begin", "step"}:
+            assert client is not None
             caps = await client.capabilities()
             require_capability(caps, "worker_tools")
-            env = await client.execution_environment()
-            workspace = str(PurePosixPath(env["workspace_root"]) / str(parent.id) / ".rexak" / "workers" / str(row.id))
+            cached_fn = getattr(client, "cached_workspace_root", None)
+            workspace_root = cached_fn(caps.boot_id) if callable(cached_fn) else None
+            if not isinstance(workspace_root, str):
+                env = await client.execution_environment()
+                workspace_root = str(env["workspace_root"])
+                store_fn = getattr(client, "store_workspace_root", None)
+                if callable(store_fn):
+                    store_fn(caps.boot_id, workspace_root)
+            workspace = str(PurePosixPath(workspace_root) / str(parent.id) / ".rexak" / "workers" / str(row.id))
             if not workspace.startswith("/") or "\\" in workspace:
                 raise ApiError(ErrorCode.EXECUTOR_INCOMPATIBLE, "Executor 未返回实际 POSIX 工作区")
         if value.phase == "begin":
@@ -253,6 +268,7 @@ class WorkerToolService:
                 current.status = "failed" if result.get("isError") else "succeeded"
             return {"saved": True}
         if value.phase == "poll":
+            assert client is not None
             async with self.db.session() as db:
                 operation = await db.get(ToolOperationRow, value.operation_id)
                 if (not operation or operation.run_id != run.id or
@@ -265,6 +281,7 @@ class WorkerToolService:
             raise ApiError(ErrorCode.FORBIDDEN, "Pi Operations 动作与工具不匹配")
         file_action = action not in {"bash", "run"}
         if value.tool == "skill_script":
+            assert client is not None
             skill_id = str(args.get("skill_id", ""))
             version_id = str(args.get("version_id", ""))
             item = next((item for item in await SkillService(self.db, self.settings).catalog(run.id)
@@ -325,6 +342,7 @@ class WorkerToolService:
         else:
             command_args = {"command": str(args["command"]), "execution_timeout_seconds": args.get("timeout")}
         if value.tool == "skill_script":
+            assert client is not None
             command_args["completion_role"] = "work"
         else:
             command_args.update(workspace_id=str(parent.id), worker_workspace_id=str(row.id), cwd=".",
@@ -378,6 +396,8 @@ class WorkerToolService:
                     leaf.row.execution_context = {**(leaf.row.execution_context or {}),
                         "execution_request_artifact_id": str(request_id), "execution_cwd": workspace,
                         "execution_request_redacted": safe_source(command_args) != command_args}
+        assert client is not None
+        box.executor = client
         if leaf.replayed:
             if leaf.row.status == "failed" and leaf.row.job_id is None and (leaf.row.result_snapshot or {}).get("execution_certainty") == "not_applied":
                 return {"error": "worker_operation_not_applied", "operation_id": str(leaf.operation_id), "not_applied": True}
@@ -459,26 +479,31 @@ class WorkerToolService:
                 observed = int(page["observed_size"])
                 incomplete = start > 0 or offset < observed or bool(page.get("missing_ranges")) or bool(page.get("missing_ranges_truncated")) or not page.get("collection_metadata_known", False)
                 decode_status, text = "utf8", ""
-                try:
-                    text = captured.decode("utf-8")
-                except UnicodeDecodeError:
-                    # Only trim a known page boundary; invalid interior bytes remain raw.
-                    left = 0
-                    while start > 0 and left < min(3, len(captured)) and captured[left] & 0xC0 == 0x80:
-                        left += 1
-                    right = len(captured)
+                left = 0
+                while start > 0 and left < min(3, len(captured)) and captured[left] & 0xC0 == 0x80:
+                    left += 1
+                sliced = captured[left:]
+                if file_action:
                     try:
-                        text = captured[left:right].decode("utf-8")
+                        text = sliced.decode("utf-8")
                         decode_status = "boundary_trimmed" if left else "utf8"
                     except UnicodeDecodeError as exc:
                         if offset < observed and exc.reason == "unexpected end of data":
-                            right = left + exc.start
-                            text = captured[left:right].decode("utf-8")
+                            text = sliced[: exc.start].decode("utf-8")
                             decode_status = "boundary_trimmed"
                         else:
                             decode_status = "invalid_utf8"
                             text = "[Non-UTF-8 output retained as raw bytes; see output_refs]"
-                stored = box.artifacts.write_bytes(captured, media_type="application/octet-stream" if file_action or decode_status != "utf8" else "text/plain")
+                else:
+                    text, raw_status, _note = decode_text_preview(
+                        sliced, content_type="text/plain", truncated=offset < observed
+                    )
+                    decode_status = (
+                        "boundary_trimmed"
+                        if (left or raw_status == "utf8_tail_trimmed")
+                        else "utf8"
+                    ) if raw_status.startswith("utf8") else "invalid_utf8"
+                stored = box.artifacts.write_bytes(captured, media_type="application/octet-stream" if file_action else "text/plain")
                 ident = uuid5(operation_id, "executor-output:" + stream)
                 ref = {"operation_id": str(operation_id), "resource_id": str(job_id), "artifact_id": str(ident),
                     "stream": stream, "sha256": stored.sha256, "stored_offset": start, "next_offset": offset,
@@ -494,7 +519,7 @@ class WorkerToolService:
                             byte_size=stored.byte_size, media_type=stored.media_type, relative_key=stored.relative_key,
                             session_id=box.session_id, source_operation_id=operation_id, sensitivity="internal", availability="available",
                             captured_at=stored.captured_at, truncated=incomplete,
-                            captured_by_identity=f"worker-transport:{operation_id}" if file_action or decode_status != "utf8" else f"worker-output:{operation_id}",
+                            captured_by_identity=f"worker-transport:{operation_id}" if file_action else f"worker-output:{operation_id}",
                             summary=f"Worker {stream} stored bytes [{start},{offset}) of {observed}; decode={decode_status}")
                 chunks.append(captured)
                 texts.append(text)

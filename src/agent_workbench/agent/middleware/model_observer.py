@@ -66,9 +66,9 @@ class ModelObserverMiddleware(AgentMiddleware[AgentGraphState, RunContext]):
 
         def prepare_attempt() -> None:
             nonlocal outgoing
-            if context.run_timing is None:
+            if context.run_timing is None or context.run_timing.budget_seconds is None:
                 return
-            # 只从原始请求追加一条临时尾部消息；不进入 response/reducer/checkpoint。
+            # 仅在配置了任务预算时附带一次临时时间提示；不进入 response/reducer/checkpoint。
             timing = context.run_timing.message(self._clock())
             messages = [*request.messages, timing]
             outgoing = request.override(messages=messages)

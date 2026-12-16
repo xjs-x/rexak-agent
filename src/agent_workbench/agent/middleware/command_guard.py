@@ -11,6 +11,7 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from typing import Any
 
 from langchain.agents.middleware import AgentMiddleware
@@ -23,7 +24,6 @@ from agent_workbench.agent.state import AgentGraphState
 from agent_workbench.contracts.enums import CommandKind, CommandStatus, RunStatus
 from agent_workbench.contracts.events import EventType
 from agent_workbench.contracts.identity import ScopeSnapshot
-from agent_workbench.domain.run_state import is_current_owner
 from agent_workbench.domain.scope import ScopePolicy
 from agent_workbench.observability.events import append_event
 from agent_workbench.persistence.repositories import CommandRepository
@@ -42,37 +42,36 @@ class CommandGuardMiddleware(AgentMiddleware[AgentGraphState, RunContext]):
             return None
         toolbox = context.toolbox
 
-        # 1) 所有权复核：旧 owner 不得继续推进
+        # 1-2) 单条联合查询完成所有权校验、Run 暂停/取消检查及当前 Scope 刷新
         async with toolbox.db.session() as db:
-            alive = await is_current_owner(
-                db,
-                run_id=toolbox.run_id,
-                owner=toolbox.owner,
-                generation=toolbox.owner_generation,
-            )
-        if not alive:
+            joined = (
+                await db.execute(
+                    select(RunRow, SessionRow)
+                    .outerjoin(SessionRow, SessionRow.id == RunRow.session_id)
+                    .where(RunRow.id == toolbox.run_id)
+                )
+            ).first()
+        if joined is None:
             raise LeaseLostError(str(toolbox.run_id), toolbox.owner)
-
-        # 2) 暂停 / 取消：一致边界立即生效
-        async with toolbox.db.session() as db:
-            run = (
-                await db.execute(select(RunRow).where(RunRow.id == toolbox.run_id))
-            ).scalar_one_or_none()
-            task = (
-                await db.execute(select(SessionRow).where(SessionRow.id == toolbox.session_id))
-            ).scalar_one_or_none()
+        run, task = joined
+        now = datetime.now(UTC)
+        if (
+            run.owner != toolbox.owner
+            or int(run.owner_generation) != toolbox.owner_generation
+            or (run.lease_until is not None and run.lease_until <= now)
+        ):
+            raise LeaseLostError(str(toolbox.run_id), toolbox.owner)
         if task is None:
             raise RuntimeError("任务不存在，无法核对当前测试范围")
         current_scope = ScopeSnapshot.model_validate(task.scope_snapshot or {})
         if current_scope.revision != toolbox.scope_revision:
             toolbox.scope = ScopePolicy(current_scope)
             toolbox.scope_revision = current_scope.revision
-        if run is not None:
-            status = RunStatus(run.status)
-            if status in {RunStatus.CANCELLING, RunStatus.CANCELLED}:
-                raise GraphRunAborted("cancelled", detail="用户在一致边界请求取消")
-            if status in {RunStatus.PAUSING, RunStatus.PAUSED}:
-                raise GraphRunAborted("paused", detail="用户在一致边界请求暂停")
+        status = RunStatus(run.status)
+        if status in {RunStatus.CANCELLING, RunStatus.CANCELLED}:
+            raise GraphRunAborted("cancelled", detail="用户在一致边界请求取消")
+        if status in {RunStatus.PAUSING, RunStatus.PAUSED}:
+            raise GraphRunAborted("paused", detail="用户在一致边界请求暂停")
 
         # 3) **固定本轮的 control_version**。
         #

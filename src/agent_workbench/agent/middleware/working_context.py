@@ -25,10 +25,21 @@ class WorkingContextMiddleware(AgentMiddleware[AgentGraphState, RunContext]):
             attachments = await list_metadata(db, context.toolbox.session_id,
                 context.toolbox.settings, ArtifactStore(context.toolbox.db.settings), limit=5)
             if attachments["attachments"]:
-                view["user_attachments"] = {**attachments, "note": TRUST_NOTE,
-                    "read_hint": "目录只含元数据；需在 Kali 分析原件时用 materialize_attachment，委派可指定 attachment_ids。正文用 read_attachment/search_attachment；二进制用 binary_profile/binary_strings，必要时查询函数与引用；静态线索不构成执行授权。"}
-        if (context.toolbox.settings.session_graph_enabled
-            and getattr(context.toolbox.settings, "decision_memory_mode", "current") == "current"):
+                view["user_attachments"] = {
+                    **attachments,
+                    "note": TRUST_NOTE,
+                    "read_hint": "目录仅含元数据；读取正文或物化样本请使用附件工具。",
+                }
+        settings = context.toolbox.settings
+        if (
+            settings.session_graph_enabled
+            and getattr(settings, "decision_memory_mode", "current") == "current"
+            and (
+                getattr(settings, "graph_per_round_sync", False)
+                or settings.graph_inject_every_round
+                or settings.graph_bounded_review
+            )
+        ):
             view["session_memory"] = await graph_context(context.toolbox, completed_model_message(state))
         elif getattr(context.toolbox.settings, "decision_memory_mode", "current") == "blackboard_v1":
             context.toolbox.graph_review_window_id = None

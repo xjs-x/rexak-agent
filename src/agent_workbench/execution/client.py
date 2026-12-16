@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol, runtime_checkable
@@ -135,7 +136,12 @@ class HttpExecutorClient:
         self._control: httpx.AsyncClient | None = None
         self._data: httpx.AsyncClient | None = None
         self._preflight: ExecutorCapabilities | None = None
+        self._capabilities_checked_at: float = 0.0
+        self._capabilities_ttl_seconds: float = 30.0
+        self._workspace_root_cache: dict[str, str] = {}
         self._rebind_lock = asyncio.Lock()
+        self._capabilities_lock = asyncio.Lock()
+        self._rebind_epoch: int = 0
 
     # ---------------- 生命周期 ----------------
 
@@ -225,6 +231,10 @@ class HttpExecutorClient:
             if failed_client is not None and failed_client not in (self._control, self._data):
                 return  # another request has already replaced the failed pool
             old_control, old_data = self._control, self._data
+            self._rebind_epoch += 1
+            self._preflight = None
+            self._capabilities_checked_at = 0.0
+            self._workspace_root_cache.clear()
             base_url = await self._tunnel.reconnect_with_backoff()
             headers = {"Authorization": f"Bearer {self._token}"}
             self._control = httpx.AsyncClient(
@@ -279,61 +289,85 @@ class HttpExecutorClient:
         self._raise_for_status(response, context="健康检查")
         return ExecutorHealth.model_validate(response.json())
 
-    async def capabilities(self) -> ExecutorCapabilities:
+    async def capabilities(self, *, force_refresh: bool = False) -> ExecutorCapabilities:
         """能力预检。不兼容时返回**明确阻碍**，不默认远端一定支持。"""
-        if self._preflight is not None:
-            return self._preflight
-        response = await self._request("GET", "/capabilities")
-        self._raise_for_status(response, context="能力预检")
-        payload = response.json()
-        details = payload.get("details") or {}
-        execution = details.get("execution") if isinstance(details, dict) else None
-        if not isinstance(execution, dict):
-            execution = {}
-        caps = ExecutorCapabilities.model_validate(
-            {
-                "executor_id": payload["executor_id"],
-                "service_version": payload["service_version"],
-                "protocol_version": payload["protocol_version"],
-                "boot_id": payload["boot_id"],
-                "started_at": payload["started_at"],
-                "browser_available": payload["browser_available"],
-                "browser_version": payload.get("browser_version"),
-                "http_available": payload["http_available"],
-                "command_available": payload["command_available"],
-                "interpreter": payload.get("interpreter"),
-                "filesystem_available": payload["filesystem_available"],
-                "network_isolation": payload.get("network_isolation", "unavailable"),
-                "capabilities_version": payload.get("capabilities_version", "1"),
-                "body_modes": list(payload.get("body_modes") or ["raw", "json"]),
-                "execution_mode": str(
-                    execution.get("execution_mode")
-                    or details.get("execution_mode")
-                    or "disabled"
-                ),
-                "execution_runtime_versions": [
-                    int(item)
-                    for item in (execution.get("execution_runtime_versions") or [])
-                    if isinstance(item, (int, str)) and str(item).isdigit()
-                ],
-                "execution": {
-                    key: value
-                    for key, value in execution.items()
-                    if isinstance(key, str)
-                },
-            }
-        )
-        if caps.protocol_version != self._expected_protocol_version:
-            raise ExecutorProtocolError(
-                "执行岛协议版本不兼容："
-                f"期望 {self._expected_protocol_version}，实际 {caps.protocol_version}"
-            )
-        if self._expected_executor_id and caps.executor_id != self._expected_executor_id:
-            raise ExecutorProtocolError(
-                f"执行岛身份不匹配：期望 {self._expected_executor_id}，实际 {caps.executor_id}"
-            )
-        self._preflight = caps
-        return caps
+        async with self._capabilities_lock:
+            now = time.monotonic()
+            if (
+                not force_refresh
+                and self._preflight is not None
+                and (now - self._capabilities_checked_at) < self._capabilities_ttl_seconds
+            ):
+                return self._preflight
+            caps: ExecutorCapabilities | None = None
+            epoch = self._rebind_epoch
+            for _attempt in range(2):
+                epoch = self._rebind_epoch
+                response = await self._request("GET", "/capabilities")
+                self._raise_for_status(response, context="能力预检")
+                payload = response.json()
+                details = payload.get("details") or {}
+                execution = details.get("execution") if isinstance(details, dict) else None
+                if not isinstance(execution, dict):
+                    execution = {}
+                caps = ExecutorCapabilities.model_validate(
+                    {
+                        "executor_id": payload["executor_id"],
+                        "service_version": payload["service_version"],
+                        "protocol_version": payload["protocol_version"],
+                        "boot_id": payload["boot_id"],
+                        "started_at": payload["started_at"],
+                        "browser_available": payload["browser_available"],
+                        "browser_version": payload.get("browser_version"),
+                        "http_available": payload["http_available"],
+                        "command_available": payload["command_available"],
+                        "interpreter": payload.get("interpreter"),
+                        "filesystem_available": payload["filesystem_available"],
+                        "network_isolation": payload.get("network_isolation", "unavailable"),
+                        "capabilities_version": payload.get("capabilities_version", "1"),
+                        "body_modes": list(payload.get("body_modes") or ["raw", "json"]),
+                        "execution_mode": str(
+                            execution.get("execution_mode")
+                            or details.get("execution_mode")
+                            or "disabled"
+                        ),
+                        "execution_runtime_versions": [
+                            int(item)
+                            for item in (execution.get("execution_runtime_versions") or [])
+                            if isinstance(item, (int, str)) and str(item).isdigit()
+                        ],
+                        "execution": {
+                            key: value
+                            for key, value in execution.items()
+                            if isinstance(key, str)
+                        },
+                    }
+                )
+                if caps.protocol_version != self._expected_protocol_version:
+                    raise ExecutorProtocolError(
+                        "执行岛协议版本不兼容："
+                        f"期望 {self._expected_protocol_version}，实际 {caps.protocol_version}"
+                    )
+                if self._expected_executor_id and caps.executor_id != self._expected_executor_id:
+                    raise ExecutorProtocolError(
+                        f"执行岛身份不匹配：期望 {self._expected_executor_id}，实际 {caps.executor_id}"
+                    )
+                if self._rebind_epoch == epoch:
+                    break
+            assert caps is not None
+            if self._rebind_epoch == epoch:
+                if self._preflight is not None and caps.boot_id != self._preflight.boot_id:
+                    self._workspace_root_cache.clear()
+                self._preflight = caps
+                self._capabilities_checked_at = time.monotonic()
+            return caps
+
+    def cached_workspace_root(self, boot_id: str) -> str | None:
+        return self._workspace_root_cache.get(boot_id)
+
+    def store_workspace_root(self, boot_id: str, workspace_root: str) -> None:
+        if boot_id and workspace_root:
+            self._workspace_root_cache[boot_id] = workspace_root
 
     # ---------------- 执行子协议 ----------------
 

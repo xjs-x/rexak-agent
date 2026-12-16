@@ -501,8 +501,8 @@ def build_compaction_middleware(
     model: BaseChatModel,
     *,
     max_input_tokens: int,
-    trigger_fraction: float = 0.6,
-    keep_tokens: int = 20000,
+    trigger_fraction: float = 0.7,
+    keep_tokens: int = 100_000,
     profile: ProviderProfile | None = None,
     system_prompt: str = "",
     tools: list[Any] | None = None,
@@ -542,7 +542,7 @@ def build_compaction_middleware(
         idle_timeout_seconds=idle_timeout_seconds,
         price_catalog=price_catalog,
         trigger=("tokens", trigger_tokens),
-        keep=("tokens", max(1, min(keep_tokens, int(allowed * 0.3)))),
+        keep=("tokens", max(1, min(keep_tokens, int(allowed * 0.35)))),
         summary_prompt=DOMAIN_SUMMARY_PROMPT,
     )
 

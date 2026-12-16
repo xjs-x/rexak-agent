@@ -38,6 +38,7 @@ from agent_workbench.persistence.tables import (
     MissionEventRow,
     MissionRow,
     RunRow,
+    WorkItemRow,
 )
 from agent_workbench.runtime.runner import AgentRunner
 from agent_workbench.tools.registry import ToolSelection, build_tools
@@ -378,9 +379,37 @@ async def test_worker_settlement_uses_mission_anchor_across_main_runs(database, 
 async def test_idle_mission_keeps_bounded_review_then_declares_needs_user(
     database, settings, monkeypatch
 ):
-    """B：消费一次 no_work 后不能永久静默，也不能无限空转。"""
+    """P1：纯无后台工作的空 Mission 直接进入 needs_user；存在异步 WorkItem 时至多 1 次 no_work 复核后进入 needs_user。"""
     monkeypatch.setattr("agent_workbench.domain.missions.IDLE_REVIEW_DELAYS", (0.01,))
-    _, run_id, mission_id = await _make_mission(database)
+    # 1) 纯空 Mission（无 Worker / WorkItem）自然结束：不再生成虚假 no_work 自唤醒。
+    _, empty_run_id, empty_mission_id = await _make_mission(database)
+    await _finalize_stage(database, settings, empty_run_id)
+    async with database.session() as db:
+        empty_mission = await db.get(MissionRow, empty_mission_id)
+        assert empty_mission is not None
+        assert empty_mission.main_state == "needs_user"
+        assert empty_mission.idle_rounds == 0
+        assert empty_mission.next_review_at is None
+    assert await dispatch_due_missions(database) == []
+
+    # 2) 存在后台异步工作（如预算耗尽的 WorkItem）：保留 IDLE_REVIEW_LIMIT 次有界复核，然后进入 needs_user。
+    session_id, run_id, mission_id = await _make_mission(database)
+    async with database.transaction() as db:
+        db.add(
+            WorkItemRow(
+                id=uuid4(),
+                mission_id=mission_id,
+                session_id=session_id,
+                objective="blocked-async-item",
+                origin_kind="worker",
+                idempotency_key=f"idle-item-{uuid4()}",
+                request_digest="a" * 64,
+                state="queued",
+                budget_state="exhausted",
+                operations_used=1,
+                max_operations=1,
+            )
+        )
     await _finalize_stage(database, settings, run_id)
     async with database.session() as db:
         mission = await db.get(MissionRow, mission_id)

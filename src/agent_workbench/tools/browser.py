@@ -24,6 +24,7 @@ from langchain_core.tools import tool
 
 from agent_workbench.agent.context import RunContext
 from agent_workbench.contracts.enums import (
+    ArtifactAvailability,
     ErrorCode,
     ExecutionCertainty,
     OperationStatus,
@@ -31,7 +32,9 @@ from agent_workbench.contracts.enums import (
 )
 from agent_workbench.contracts.tool import ArtifactRef, ToolError, ToolResult
 from agent_workbench.domain.scope import ScopeViolation, TargetMappingRequired
+from agent_workbench.evidence.artifacts import ArtifactError, decode_text_preview
 from agent_workbench.execution.client import ExecutorRejected
+from agent_workbench.observability.logging import get_logger
 from agent_workbench.tools.remote import (
     download_result_json,
     json_text,
@@ -232,16 +235,88 @@ async def run_browser_action(
         refs=refs,
         snapshot=snapshot,
     )
+    model_data = _model_view(result)
+    if action in {"snapshot", "text"}:
+        _attach_inline_page_preview(toolbox, action=action, refs=refs, model_data=model_data)
     return ToolResult(
         operation_id=operation_id,
         job_id=receipt.job_id,
         status=OperationStatus.SUCCEEDED,
         summary=_summarize(action, result),
-        data=_model_view(result),
+        data=model_data,
         artifact_refs=refs,
         started_at=datetime.now(UTC),
         finished_at=datetime.now(UTC),
     )
+
+
+def _attach_inline_page_preview(
+    toolbox: Toolbox,
+    *,
+    action: str,
+    refs: list[ArtifactRef],
+    model_data: dict[str, Any],
+) -> None:
+    """在总预算内直接内联已同步可用 page.txt 预览；预览读取失败不影响主动作结果。"""
+    page_ref = next(
+        (
+            ref
+            for ref in refs
+            if str(ref.summary or "").startswith("page.txt")
+            and str(ref.availability) == str(ArtifactAvailability.AVAILABLE)
+            and ref.sha256
+        ),
+        None,
+    )
+    if page_ref is None:
+        return
+    base_bytes = len(
+        json.dumps(model_data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    )
+    cap = 16384 if action == "snapshot" else 32768
+    budget = max(0, min(toolbox.settings.inline_output_limit_bytes - base_bytes - 512, cap))
+    if budget <= 0:
+        model_data["text_truncated"] = True
+        return
+    try:
+        raw = toolbox.artifacts.read_bytes(
+            toolbox.artifacts._key_for(page_ref.sha256), limit=budget + 1
+        )
+    except (ArtifactError, OSError) as exc:
+        get_logger("agent_workbench.tools.browser").warning(
+            "browser_inline_preview_failed", error_type=type(exc).__name__
+        )
+        return
+    truncated = len(raw) > budget or page_ref.truncated
+    text, _status, note = decode_text_preview(
+        raw[:budget], content_type=page_ref.media_type, truncated=truncated
+    )
+    model_data["text_preview"] = text
+    model_data["text_truncated"] = truncated
+    if note:
+        model_data["text_encoding_note"] = note
+
+    def _serialized_bytes() -> int:
+        return len(json.dumps(model_data, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+
+    limit_bytes = toolbox.settings.inline_output_limit_bytes
+    if _serialized_bytes() > limit_bytes:
+        model_data["text_truncated"] = True
+        lo, hi = 0, len(text)
+        best = ""
+        while lo <= hi:
+            mid = (lo + hi) // 2
+            model_data["text_preview"] = text[:mid]
+            if _serialized_bytes() <= limit_bytes:
+                best = text[:mid]
+                lo = mid + 1
+            else:
+                hi = mid - 1
+        if best or _serialized_bytes() <= limit_bytes:
+            model_data["text_preview"] = best
+        else:
+            model_data.pop("text_preview", None)
+            model_data.pop("text_encoding_note", None)
 
 
 def _model_view(result: dict[str, Any]) -> dict[str, Any]:
@@ -497,7 +572,7 @@ async def browser_navigate(
 async def browser_snapshot(
     runtime: ToolRuntime[RunContext], max_elements: int = 200, identity_id: str = ""
 ) -> str:
-    """获取当前页面的结构化快照：可交互元素 + 正文（正文本体落工件）。
+    """获取当前页面的结构化快照：可交互元素 + 正文预览（完整正文同步保存在工件）。
 
     Args:
         max_elements: 最多返回多少个可交互元素。
@@ -505,7 +580,8 @@ async def browser_snapshot(
 
     Returns:
         ToolResult 的 JSON。`data.interactive[]` 每项带 `selector`，
-        **直接把它传给 browser_click / browser_fill 即可**，不需要自己猜 CSS。
+        **直接把它传给 browser_click / browser_fill 即可**，不需要自己猜 CSS；
+        `data.text_preview` 返回预算内的页面文本预览，`text_truncated=true` 时可用 `read_artifact` 读取完整 `page.txt`。
     """
     result = await run_browser_action(
         runtime.context.toolbox,
@@ -522,7 +598,7 @@ async def browser_snapshot(
 async def browser_text(
     runtime: ToolRuntime[RunContext], selector: str = "body", identity_id: str = ""
 ) -> str:
-    """读取页面（或某个元素）的可见文本；正文落工件，上下文里只给摘要与引用。
+    """读取页面（或某个元素）的可见文本预览，完整正文同时保存为工件。
 
     Args:
         selector: 要读取的元素选择器，默认整页正文。

@@ -74,8 +74,8 @@ from agent_workbench.tools.runtime import ResourceLocks, Toolbox
 
 log = get_logger("agent_workbench.runner")
 
-#: 单次 astream 调用的图步数上限。这是**片段内保护**，不是长期运行方案（§6.4）。
-SEGMENT_RECURSION_LIMIT = 60
+#: 单次 astream 调用的图步数上限。这是**片段内保护**（允许最多 20 个决策轮次及含兼容桥节点的图步数），不是长期运行方案（§6.4）。
+SEGMENT_RECURSION_LIMIT = 400
 
 #: 流式增量块的合并窗口：避免每 token 一次事务（§12.2）
 DELTA_FLUSH_INTERVAL_SECONDS = 0.25

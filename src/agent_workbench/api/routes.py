@@ -479,6 +479,8 @@ async def create_session(
                 "scope_mode_explicit": mode_explicit,
                 "decision_memory_mode": settings.decision_memory_mode,
                 "history_assistance_mode": settings.history_assistance_mode,
+                "task_planning_enabled": settings.task_planning_enabled,
+                "graph_per_round_sync": settings.graph_per_round_sync,
             },
         )
         await create_for_run(
@@ -613,8 +615,11 @@ async def post_message(
                 ErrorCode.CONFLICT, "当前阶段固定模型；请继续当前模型，或新建聊天选择其他模型"
             )
         config: dict[str, object] = {
-            "created_from": "message", "decision_memory_mode": settings.decision_memory_mode,
+            "created_from": "message",
+            "decision_memory_mode": settings.decision_memory_mode,
             "history_assistance_mode": settings.history_assistance_mode,
+            "task_planning_enabled": settings.task_planning_enabled,
+            "graph_per_round_sync": settings.graph_per_round_sync,
         }
         if active is None:
             try:

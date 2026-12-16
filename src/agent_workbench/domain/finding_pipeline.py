@@ -514,7 +514,20 @@ async def review_finding(
             or job.state not in {"succeeded", "exited"}
             or (
                 operation.tool_name
-                not in {"http_request", "run_command", "run_script", "bash", "pi.bash"}
+                not in {
+                    "http_request",
+                    "run_command",
+                    "run_script",
+                    "run_skill_script",
+                    "run_execution_template",
+                    "browser_navigate",
+                    "browser_snapshot",
+                    "browser_text",
+                    "browser_click",
+                    "browser_fill",
+                    "bash",
+                    "pi.bash",
+                }
                 and not operation.tool_name.startswith("pi.bash.")
             )
         ):

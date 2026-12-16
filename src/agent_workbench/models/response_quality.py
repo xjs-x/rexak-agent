@@ -37,10 +37,22 @@ REFUSAL_FINISH_REASONS = frozenset(
 )
 
 #: 供应商在额外字段里表达拒绝的键（OpenAI 兼容协议常见）。
-_REFUSAL_KEYS = ("refusal", "blocked_reason", "content_filter_result")
+_REFUSAL_KEYS = ("refusal", "blocked_reason")
 
-#: 同一批里最多允许一次 `update_plan`：多个会竞争图状态，不能靠 last-write-wins。
-BATCH_SINGLETON_TOOLS = ("update_plan",)
+
+def _content_filter_blocked(value: Any) -> bool:
+    """Azure/OpenAI 兼容接口正常返回 `content_filter_result` 字典时，仅 filtered=True 才算拒绝。"""
+    if not value:
+        return False
+    if isinstance(value, dict):
+        return any(
+            isinstance(entry, dict) and entry.get("filtered") is True for entry in value.values()
+        ) or value.get("filtered") is True
+    return True
+
+
+#: 批级别单工具互斥已下沉至 ToolDispatchMiddleware 逐工具拒单；不在此整批重采。
+BATCH_SINGLETON_TOOLS: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -125,6 +137,8 @@ def _refused(message: AIMessage, finish_reason: str | None) -> bool:
         for key in _REFUSAL_KEYS:
             if extra.get(key):
                 return True
+        if _content_filter_blocked(extra.get("content_filter_result")):
+            return True
     return False
 
 

@@ -120,7 +120,9 @@ async def test_session_boundary_changed_missing_binary_and_utf8(database, eviden
     ArtifactStore(cfg).resolve(key).unlink()
     assert (await call(artifact_id=ref))["error"] == "evidence_read_failed"
     invalid = await artifact(database, cfg, manager.session_id, b"\xff\xfe")
-    assert (await call(artifact_id=invalid))["error"] == "invalid_utf8_source"
+    lossy = await call(artifact_id=invalid)
+    assert lossy["ok"] and lossy["data"]["decode_status"] == "lossy_utf8_replace"
+    assert lossy["data"]["encoding_note"] and "\ufffd" in lossy["data"]["text"]
 
 
 @pytest.mark.parametrize("stop", ["cancel", "pause", "lease", "expiry", "generation", "control", "terminal", "permission"])

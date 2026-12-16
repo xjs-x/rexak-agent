@@ -285,7 +285,9 @@ async def test_checkpoint_reconnect_five_rounds_sync_and_compaction(database, un
     from tests.support.scripted_model import ScriptedChatModel, final_text, tool_call
 
     box = await fixture(database, unique_name)
-    box.settings = database.settings.model_copy(update={"graph_bounded_review": False})
+    box.settings = database.settings.model_copy(
+        update={"graph_bounded_review": False, "graph_per_round_sync": True}
+    )
     box.graph_sync_snapshot = None
     box.working_context = None
     views = []
@@ -632,8 +634,8 @@ async def test_operation_digest_artifact_read_and_multiple_sources(database, uni
         result = json.loads(
             await cast(Any, read_artifact).coroutine(runtime=runtime, artifact_id=str(artifact.id))
         )
-        assert "secret-value" not in json.dumps(result)
         if index == 0:
+            assert "secret-value" in result["data"]["text"]
             assert "ordinary" in result["data"]["text"]
         else:
             assert result["data"]["text"] == ""

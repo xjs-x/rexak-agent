@@ -26,55 +26,106 @@ from agent_workbench.persistence.tables import CommandRow, RunRow, SessionRow
 
 _TARGET = re.compile(
     r"https?://[^\s<>\"'`，。；）)]+"
+    r"|(?P<wildcard>(?<![\w.@/\\-])\*\.(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}(?::[0-9]{1,5})?(?:/[^\s<>\"'`，。；）)]*)?)(?![\w:])"
     r"|(?P<bare>(?<![\w.@/\\-])(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+"
     r"[a-z]{2,63}:[0-9]{1,5}(?:/[^\s<>\"'`，。；）)]*)?)(?![\w:])"
+    r"|(?P<bare_domain>(?<![\w.@/\\-])(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+"
+    r"[a-z]{2,63}(?:/[^\s<>\"'`，。；）)]*)?)(?![\w.:@])"
     r"|(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?![\w.])", re.I
 )
-_EXCLUSION = re.compile(r"不要|禁止|排除|不测试|不访问|例如|比如|仅作示例", re.I)
+_EXCLUSION = re.compile(
+    r"不要|禁止|不允许|不可|不能|不得|切勿|严禁|勿|排除|跳过|不测试|不访问|而不是|并非|不是"
+    r"|例如|比如|示例|样例|例子|参考|参照|仿照|写法|附件|文件|源码|脚本",
+    re.I,
+)
 _TARGET_CONTEXT = re.compile(r"目标|靶场|授权|测试|访问|连接|扫描", re.I)
+_EXPLICIT_TARGET_LABEL = re.compile(r"目标|靶场|域名", re.I)
+_NON_DOMAIN_TLDS = frozenset({
+    "py", "js", "ts", "tsx", "jsx", "json", "md", "txt", "yaml", "yml", "log",
+    "xml", "css", "scss", "sh", "bash", "ps1", "cmd", "bat", "exe", "dll", "php", "go",
+    "bin", "tar", "gz", "png", "jpg", "jpeg", "gif", "svg", "pdf", "doc",
+    "docx", "csv", "sql", "db", "env", "ini", "toml", "lock", "pyc", "cfg", "conf",
+})
 
 
-def instruction_hosts(texts: Iterable[str]) -> list[str]:
-    hosts: dict[str, None] = {}
+def instruction_targets(texts: Iterable[str]) -> list[tuple[str, bool]]:
+    """提取用户指令中的目标主机及是否显式包含子域（仅 `*.domain` 开启子域）。"""
+    targets: dict[str, bool] = {}
     for text in texts:
         for match in _TARGET.finditer(text):
             prefix = re.split(r"[\n，。；;]", text[: match.start()])[-1][-80:]
             if _EXCLUSION.search(prefix):
                 continue
             raw = match.group().rstrip(".,;!?，。；！？”)}")
-            if match.group("bare"):
-                # Labelled targets and standalone endpoints are user authority;
-                # an arbitrary file.py:123 reference is not a target grant.
+            include_subdomains = False
+            has_target_context = bool(_TARGET_CONTEXT.search(prefix))
+            explicit_label = bool(_EXPLICIT_TARGET_LABEL.search(prefix))
+            if match.group("wildcard"):
+                if not has_target_context:
+                    continue
+                raw = raw[2:]  # strip leading "*."
+                include_subdomains = True
+            elif match.group("bare") or match.group("bare_domain"):
+                # Labelled targets and standalone host:port endpoints are user authority;
+                # unlabelled references or file paths without target context are excluded.
                 line = text.splitlines()[text[:match.start()].count("\n")].strip()
-                if not _TARGET_CONTEXT.search(prefix) and line.rstrip(".,;!?，。；！？”)}") != raw:
+                standalone_bare = bool(match.group("bare")) and line.rstrip(".,;!?，。；！？”)}") == raw
+                if not has_target_context and not standalone_bare:
                     continue
             try:
                 target = parse_target(raw)
                 if match.group("bare"):
                     if not 1 <= int(urlsplit(f"http://{raw}").port or 0) <= 65535:
                         continue
-                elif "://" not in raw:
+                elif match.group("bare_domain"):
+                    tld = target.host.rsplit(".", 1)[-1].lower()
+                    if not explicit_label and tld in _NON_DOMAIN_TLDS:
+                        continue
+                elif "://" not in raw and not include_subdomains:
                     ipaddress.ip_address(target.host)
                 host = target.host.encode("idna").decode("ascii")
                 if host in METADATA_HOSTS or any(c in host for c in "*?[/\\"):
                     continue
+                if include_subdomains and host.count(".") == 0:
+                    continue
             except (ValueError, UnicodeError, ScopeViolation):
                 continue
-            hosts[host] = None
-    return list(hosts)
+            targets[host] = targets.get(host, False) or include_subdomains
+    return list(targets.items())
+
+
+def instruction_hosts(texts: Iterable[str]) -> list[str]:
+    return [host for host, _sub in instruction_targets(texts)]
 
 
 def scope_from_instructions(scope: ScopeSnapshot, texts: Iterable[str]) -> ScopeSnapshot:
     if scope.mode != "instruction":
         return scope
     rules = list(scope.rules)
-    for host in instruction_hosts(texts):
+    for host, include_subdomains in instruction_targets(texts):
         if host in scope.denied_metadata_hosts:
             continue
-        if any(rule.host == host and rule.scheme == "any" and rule.port is None for rule in rules):
+        existing_index = next(
+            (
+                idx
+                for idx, rule in enumerate(rules)
+                if rule.host == host and rule.scheme == "any" and rule.port is None
+            ),
+            None,
+        )
+        if existing_index is not None:
+            if include_subdomains and not rules[existing_index].include_subdomains:
+                rules[existing_index] = rules[existing_index].model_copy(
+                    update={"include_subdomains": True}
+                )
             continue
         rules.append(
-            ScopeRule(scheme="any", host=host, notes="来自用户目标指令；允许该主机的协议与端口探索")
+            ScopeRule(
+                scheme="any",
+                host=host,
+                include_subdomains=include_subdomains,
+                notes="来自用户目标指令；允许该主机的协议与端口探索",
+            )
         )
     updated = scope.model_copy(update={"rules": rules})
     validate_scope(updated)

@@ -214,13 +214,19 @@ class ResponseRecoveryMiddleware(AgentMiddleware[AgentGraphState, RunContext]):
         )
 
         box = context.toolbox
-        automatic_review = getattr(getattr(box, "settings", None), "decision_memory_mode", "current") == "current"
+        box_settings = getattr(box, "settings", None)
+        automatic_review = (
+            getattr(box_settings, "decision_memory_mode", "current") == "current"
+            and bool(getattr(box_settings, "graph_bounded_review", False))
+        )
         previous = next((m for m in reversed(request.messages) if isinstance(m, AIMessage)), None)
-        previous_window = (getattr(previous, "additional_kwargs", {}) or {}).get(
-            "workbench_graph_review_window"
+        previous_window = (
+            (getattr(previous, "additional_kwargs", {}) or {}).get("workbench_graph_review_window")
+            if automatic_review
+            else None
         )
         failures = []
-        if previous_window and previous is not None:
+        if automatic_review and previous_window and previous is not None:
             call_ids = {c["id"] for c in previous.tool_calls if c["name"] == "update_graph"}
             for message in request.messages:
                 if getattr(message, "tool_call_id", None) in call_ids:

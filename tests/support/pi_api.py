@@ -18,11 +18,15 @@ def main():
     configure_event_loop_policy()
     original = worker_tools.WorkerToolService
     executor = PiFakeExecutor(Path(os.environ["PI_FAKE_ROOT"]))
+    app = create_app()
     if os.environ.get("PI_REAL_EXECUTOR") != "true":
-        worker_tools.WorkerToolService = lambda db, settings: original(db, settings, cast(ExecutorClient, executor))
+        worker_tools.WorkerToolService = lambda db, settings, **_kw: original(
+            db, settings, cast(ExecutorClient, executor)
+        )
+        app.state.worker_executor_pool = None
 
     async def serve():
-        server = uvicorn.Server(uvicorn.Config(create_app(), host="127.0.0.1", port=int(os.environ["WORKBENCH_API_PORT"])))
+        server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=int(os.environ["WORKBENCH_API_PORT"])))
         await server.serve()
 
     asyncio.run(serve())

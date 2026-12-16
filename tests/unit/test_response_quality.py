@@ -43,6 +43,23 @@ def test_refusal_is_not_retried_and_visible_reason_is_preserved() -> None:
     assert classify_response(_response(by_metadata)).outcome == "refused"
     by_kwargs = AIMessage(content="无法协助", additional_kwargs={"refusal": "policy"})
     assert classify_response(_response(by_kwargs)).outcome == "refused"
+    benign_filter = AIMessage(
+        content="ok",
+        additional_kwargs={
+            "content_filter_result": {
+                "hate": {"filtered": False, "severity": "safe"},
+                "self_harm": {"filtered": False, "severity": "safe"},
+            }
+        },
+    )
+    assert classify_response(_response(benign_filter)).outcome == "usable"
+    blocked_filter = AIMessage(
+        content="blocked",
+        additional_kwargs={
+            "content_filter_result": {"hate": {"filtered": True, "severity": "medium"}}
+        },
+    )
+    assert classify_response(_response(blocked_filter)).outcome == "refused"
 
 
 def test_invalid_tool_calls_are_separated_from_valid_ones() -> None:
@@ -83,7 +100,7 @@ def test_blank_messages_without_ai_message_are_empty() -> None:
         .outcome == "empty"
 
 
-def test_batch_rejection_flags_duplicate_plan_updates_and_broken_calls() -> None:
+def test_batch_rejection_allows_duplicate_plan_updates_and_flags_broken_calls() -> None:
     duplicated = AIMessage(
         content="",
         tool_calls=[
@@ -91,7 +108,8 @@ def test_batch_rejection_flags_duplicate_plan_updates_and_broken_calls() -> None
             {"name": "update_plan", "args": {}, "id": "c2", "type": "tool_call"},
         ],
     )
-    assert "只保留一个" in (batch_rejection(_response(duplicated)) or "")
+    # P1: 重复 update_plan 由 ToolDispatchMiddleware 逐工具处理，不再整批打回。
+    assert batch_rejection(_response(duplicated)) is None
     no_id = AIMessage(
         content="",
         tool_calls=[{"name": "http_request", "args": {}, "id": "", "type": "tool_call"}],
