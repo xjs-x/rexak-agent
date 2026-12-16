@@ -8,54 +8,54 @@
   "extraModelCalls": 5,
   "requests": [
     {
-      "bytes": 26219,
+      "bytes": 24214,
       "initialMode": "overview",
       "toolResults": 0
     },
     {
-      "bytes": 18993,
+      "bytes": 16988,
       "toolResults": 0
     },
     {
-      "bytes": 19895,
+      "bytes": 17890,
       "toolResults": 1
     },
     {
-      "bytes": 20943,
+      "bytes": 18938,
       "toolResults": 2
     },
     {
-      "bytes": 22646,
+      "bytes": 20641,
       "toolResults": 3
     },
     {
-      "bytes": 23930,
+      "bytes": 21952,
       "toolResults": 4
     },
     {
-      "bytes": 34922,
+      "bytes": 32944,
       "toolResults": 5
     }
   ],
   "graphReads": [
     {
-      "durationMs": 71.441,
+      "durationMs": 66.085,
       "status": 200
     },
     {
-      "durationMs": 73.428,
+      "durationMs": 53.143,
       "status": 200
     },
     {
-      "durationMs": 81.489,
+      "durationMs": 68.771,
       "status": 200
     },
     {
-      "durationMs": 69.397,
+      "durationMs": 52.815,
       "status": 200
     },
     {
-      "durationMs": 80.446,
+      "durationMs": 57.009,
       "status": 200
     }
   ]
